@@ -1,0 +1,5 @@
+# Provisional W1 defaults; validate in pilot. Not consumed by runtime yet.
+backend: llama.cpp
+model: Qwen3-1.7B
+quantization: 4bit
+model_path: null

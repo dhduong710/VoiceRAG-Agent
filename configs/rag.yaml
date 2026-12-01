@@ -1,0 +1,7 @@
+# Provisional W1 defaults; validate in pilot. Not consumed by runtime yet.
+embedding_model: intfloat/multilingual-e5-small
+index_backend: faiss
+corpus_id: corpus_v1
+chunk_tokens: 350
+overlap_tokens: 60
+top_k: 5

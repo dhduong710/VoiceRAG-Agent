@@ -1,0 +1,2 @@
+# W1 development dependency only. Model dependencies: reviewed PRs.
+pytest==8.3.5

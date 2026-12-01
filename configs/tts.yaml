@@ -1,0 +1,5 @@
+# Provisional W1 defaults; validate in pilot. Not consumed by runtime yet.
+backend: piper
+voice_id: null
+model_path: null
+device: cpu

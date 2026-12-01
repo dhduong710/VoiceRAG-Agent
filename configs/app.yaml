@@ -1,0 +1,6 @@
+# Provisional W1 defaults; validate in pilot. Not consumed by runtime yet.
+host: 127.0.0.1
+port: 8000
+chat_db: runtime/chat.sqlite3
+auto_barge_in: false
+manual_interrupt: true

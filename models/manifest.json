@@ -1,0 +1,35 @@
+{
+  "status": "provisional",
+  "models": [
+    {
+      "module": "audio",
+      "candidate": "Silero VAD",
+      "revision": null,
+      "sha256": null
+    },
+    {
+      "module": "asr",
+      "candidate": "faster-whisper base/small",
+      "revision": null,
+      "sha256": null
+    },
+    {
+      "module": "rag",
+      "candidate": "intfloat/multilingual-e5-small",
+      "revision": null,
+      "sha256": null
+    },
+    {
+      "module": "llm",
+      "candidate": "Qwen3-1.7B quantized",
+      "revision": null,
+      "sha256": null
+    },
+    {
+      "module": "tts",
+      "candidate": "Piper Vietnamese voice",
+      "revision": null,
+      "sha256": null
+    }
+  ]
+}
