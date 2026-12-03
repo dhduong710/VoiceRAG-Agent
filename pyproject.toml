@@ -9,8 +9,16 @@ description = "IT3320E VoiceRAG-Agent team scaffold"
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+# TV5 TTS. Bản đã kiểm thử: requirements-tts.lock.txt
+tts = ["piper-tts>=1.3,<2"]
+tts-api = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"voicerag.tts" = ["web/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
