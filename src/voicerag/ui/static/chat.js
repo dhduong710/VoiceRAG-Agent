@@ -157,6 +157,38 @@ function citationCard(citation) {
   return item;
 }
 
+function addCopyControl(footer, text) {
+  const button = document.createElement("button");
+  button.className = "copy-reply-button";
+  button.type = "button";
+  button.setAttribute("aria-label", "Sao chép");
+  button.title = "Sao chép";
+
+  const status = document.createElement("span");
+  status.className = "sr-only";
+  status.setAttribute("role", "status");
+
+  let reset;
+  button.addEventListener("click", async () => {
+    clearTimeout(reset);
+    delete button.dataset.copied;
+    status.textContent = "";
+    try {
+      await navigator.clipboard.writeText(text);
+      button.dataset.copied = "true";
+      button.title = status.textContent = "Đã sao chép";
+    } catch {
+      button.title = status.textContent = "Không sao chép được";
+    }
+    reset = setTimeout(() => {
+      delete button.dataset.copied;
+      button.title = "Sao chép";
+      status.textContent = "";
+    }, 1600);
+  });
+  footer.append(button, status);
+}
+
 function message(role, text, { label, citations = [], interrupted = false, messageId } = {}) {
   const row = document.createElement("article");
   row.className = "message";
@@ -182,8 +214,12 @@ function message(role, text, { label, citations = [], interrupted = false, messa
   }
 
   row.append(name, body);
-  if (role === "assistant" && messageId !== undefined) {
-    row.append(narration.controls(activeId, messageId, locked));
+  if (role === "assistant" && text.trim() && (!interrupted || messageId !== undefined)) {
+    const footer = document.createElement("div");
+    footer.className = "message-actions";
+    addCopyControl(footer, text);
+    if (messageId !== undefined) narration.addControls(footer, activeId, messageId, locked);
+    row.append(footer);
   }
   empty.hidden = true;
   history.append(row);

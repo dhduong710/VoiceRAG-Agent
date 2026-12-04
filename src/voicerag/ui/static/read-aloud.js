@@ -80,9 +80,7 @@ export function readAloud(request) {
     }
   }
 
-  function controls(conversationId, messageId, disabled) {
-    const footer = document.createElement("div");
-    footer.className = "message-read";
+  function addControls(footer, conversationId, messageId, disabled) {
     const button = document.createElement("button");
     button.className = "read-aloud-button";
     button.type = "button";
@@ -93,8 +91,7 @@ export function readAloud(request) {
     status.setAttribute("role", "status");
     button.addEventListener("click", () => play({ button, footer, status }, conversationId, messageId));
     footer.append(button, status);
-    return footer;
   }
 
-  return { controls, stop };
+  return { addControls, stop };
 }
