@@ -22,7 +22,7 @@ class ContextSelection:
 
 def build_context(query: str, history: Sequence[ChatMessage], count_tokens: Callable,
                   max_output_tokens: int, policy: MemoryPolicy = MemoryPolicy(),
-                  profile: str = DEFAULT_PROFILE) -> ContextSelection:
+                  profile: str = DEFAULT_PROFILE, *, mark_interrupted: bool = False) -> ContextSelection:
     """Keep a contiguous suffix of complete turns; never truncate current input.
 
     Caller passes only prior committed messages (not current question), in order.
@@ -30,12 +30,12 @@ def build_context(query: str, history: Sequence[ChatMessage], count_tokens: Call
     Empty interrupted assistant turns are omitted as a pair, not invented.
     """
     return select_context(build_general_prompt(query, profile), history, count_tokens,
-                          max_output_tokens, policy)
+                          max_output_tokens, policy, mark_interrupted=mark_interrupted)
 
 
 def select_context(base: list[dict[str, str]], history: Sequence[ChatMessage],
                    count_tokens: Callable, max_output_tokens: int,
-                   policy: MemoryPolicy = MemoryPolicy()) -> ContextSelection:
+                   policy: MemoryPolicy = MemoryPolicy(), *, mark_interrupted: bool = False) -> ContextSelection:
     """Shared budget selection for a fixed system message and final user message."""
     if (len(base) != 2 or [m.get('role') for m in base] != ['system', 'user']
             or any(not isinstance(m.get('content'), str) or not m['content'].strip() for m in base)):
@@ -55,12 +55,22 @@ def select_context(base: list[dict[str, str]], history: Sequence[ChatMessage],
                 or not isinstance(u.content, str) or not u.content.strip()
                 or not isinstance(a.content, str)):
             raise ValueError('Invalid committed history pair')
+        if mark_interrupted and a.status == 'interrupted':
+            # Explicit metadata, not a claim that the marker was spoken.
+            content = ('[Playback interrupted; only the following text was confirmed played: ' +
+                       a.content + ']') if a.content.strip() else '[Playback interrupted; no assistant text was confirmed played.]'
+            pairs.append([{'role': 'user', 'content': u.content},
+                          {'role': 'assistant', 'content': content}])
+            continue
         if not a.content.strip():
             if a.status == 'interrupted':
                 continue
             raise ValueError('Empty completed assistant message')
         pairs.append([{'role': 'user', 'content': u.content},
                       {'role': 'assistant', 'content': a.content}])
+    if mark_interrupted and any(m.status == 'interrupted' for m in history):
+        base = [{'role': 'system', 'content': base[0]['content'] +
+                 "\nPlayback markers describe confirmed playback only, not spoken words. Do not infer unplayed content."}, base[-1]]
     n = count_tokens(base)
     if n > budget:
         raise ValueError('Current question exceeds context budget; shorten it')

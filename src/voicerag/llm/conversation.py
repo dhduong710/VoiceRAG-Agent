@@ -14,10 +14,10 @@ class ConversationResult:
 
 def answer_conversation(query: str, history: list[ChatMessage], backend: LocalLLMBackend,
                         policy: MemoryPolicy = MemoryPolicy(), profile: str = DEFAULT_PROFILE,
-                        cancel_token: CancelToken | None = None) -> ConversationResult:
+                        cancel_token: CancelToken | None = None, *, mark_interrupted: bool = False) -> ConversationResult:
     selection = build_context(query, history,
                               lambda messages: backend.count_prompt_tokens(messages, cancel_token),
-                              backend.config.max_tokens, policy, profile)
+                              backend.config.max_tokens, policy, profile, mark_interrupted=mark_interrupted)
     generation = backend.generate(selection.messages, cancel_token=cancel_token)
     # The estimated template count is verified against actual server usage for safety.
     if (generation.prompt_tokens is None or generation.prompt_tokens + backend.config.max_tokens

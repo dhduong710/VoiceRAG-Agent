@@ -37,7 +37,7 @@ def build_document_prompt(query: str, evidence: dict[str, Passage]) -> list[dict
 
 def answer_document(query: str, history: list[ChatMessage], passages: list[Passage],
                     backend: LocalLLMBackend, policy: MemoryPolicy = MemoryPolicy(),
-                    cancel_token: CancelToken | None = None) -> DocumentResult:
+                    cancel_token: CancelToken | None = None, *, mark_interrupted: bool = False) -> DocumentResult:
     _check_cancel(cancel_token)
     evidence = validate_passages(passages)
     base = build_document_prompt(query, evidence)
@@ -47,7 +47,7 @@ def answer_document(query: str, history: list[ChatMessage], passages: list[Passa
     # report the error rather than silently truncate evidence or switch route.
     context = select_context(base, history,
                              lambda m: backend.count_prompt_tokens(m, cancel_token),
-                             backend.config.max_tokens, policy)
+                             backend.config.max_tokens, policy, mark_interrupted=mark_interrupted)
     generation = backend.generate(context.messages, cancel_token=cancel_token)
     _check_cancel(cancel_token)
     if (type(generation.prompt_tokens) is not int or generation.prompt_tokens < 1
