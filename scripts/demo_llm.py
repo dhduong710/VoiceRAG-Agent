@@ -1,28 +1,29 @@
-"""Day 1 standalone single-turn demo; no ASR, RAG or persistent history."""
+"""Step 2 standalone single-turn demo; no ASR, RAG or persistent history."""
 import argparse
 import json
 from pathlib import Path
 
 from voicerag.llm.backend import LLMConfig, LocalLLMBackend
 from voicerag.common.errors import VoiceRAGError
+from voicerag.llm.general import answer_general
+from voicerag.llm.prompts import PROMPTS
 
 ROOT = Path(__file__).resolve().parents[1]
-SYSTEM = ("Bạn là VoiceRAG-Agent. Trả lời bằng tiếng Việt, ngắn gọn, dễ hiểu, "
-          "giữ thuật ngữ chuyên ngành tiếng Anh khi phù hợp. "
-          "Nếu không chắc chắn, hãy nói rõ. Không bịa nguồn trích dẫn.")
+# Preserve Step 1 benchmark import exactly.
+SYSTEM = PROMPTS["baseline_v1"]
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--config", type=Path, default=ROOT / "configs/llm.yaml")
     p.add_argument("--question")
+    p.add_argument("--profile", choices=tuple(PROMPTS), default="general_v2")
     args = p.parse_args()
     backend = LocalLLMBackend(LLMConfig.from_yaml(args.config))
 
     def ask(question):
         try:
-            r = backend.generate([{"role": "system", "content": SYSTEM},
-                                  {"role": "user", "content": question}])
+            r = answer_general(question, backend, args.profile)
         except (VoiceRAGError, ValueError) as exc:
             print(f"ERROR: {exc}")
             return False
@@ -35,7 +36,7 @@ def main():
 
     if args.question is not None:
         return 0 if ask(args.question) else 1
-    print("Single-turn demo; type /exit to quit.")
+    print(f"Single-turn demo ({args.profile}); type /exit to quit.")
     while True:
         try:
             q = input("You: ").strip()

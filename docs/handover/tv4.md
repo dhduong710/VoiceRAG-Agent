@@ -86,3 +86,13 @@ Run `python scripts/benchmark_llm_pilot.py --device gpu --repeats 3 --out artifa
 Benchmark outputs are stored locally under `artifacts/runs/`.
 
 Reviewer: TODO
+## Step 2 — General Q&A prompt pilot
+
+- `prompts.py` builds separate system/user messages; `prompt_templates/general.py` freezes baseline_v1 (exact Step 1) and candidate general_v2. No change to model or sampling config.
+- `general.py: answer_general(query, backend, profile, cancel_token)` is a standalone internal helper; shared `service.py` still pending explicit route contract. No history, RAG, query repair or automatic routing yet. The helper returns GenerationResult, not a fabricated document citation.
+- `python scripts/demo_llm.py --profile general_v2 --question 'CNN là gì?'` (use baseline_v1 to reproduce Step 1).
+- `python scripts/benchmark_llm_pilot.py` still uses exact baseline_v1.
+- `python scripts/benchmark_general_qa.py --device gpu --repeats 3 --out artifacts/runs/tv4_step2_gpu` compares two prompts on 16 development questions; 96 attempts plus two warmups. Start the same llama-server as Step 1.
+- Review randomized `review.csv` according to `evaluation/qa/general_pilot_rubric.md`; then `python scripts/benchmark_general_qa.py --score --out artifacts/runs/tv4_step2_gpu`.
+- Report accuracy and voice pass rate separately from technical success; retain all outputs. Step 2 quality and measured performance pending real local inference. No held-out QA or ASR robustness conclusion.
+- Step 1 environment/benchmark TODO values above still require actual local logs. This patch does not fabricate them.
