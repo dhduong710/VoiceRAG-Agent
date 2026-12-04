@@ -21,9 +21,10 @@
     },
     {
       "module": "llm",
-      "candidate": "Qwen3-1.7B quantized",
-      "revision": null,
-      "sha256": null
+      "candidate": "Qwen3-1.7B Q4_K_M",
+      "revision": "daeb8e2d528a760970442092f6bf1e55c3b659eb",
+      "sha256": "d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5",
+      "source": "https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/blob/daeb8e2d528a760970442092f6bf1e55c3b659eb/Qwen3-1.7B-Q4_K_M.gguf"
     },
     {
       "module": "tts",

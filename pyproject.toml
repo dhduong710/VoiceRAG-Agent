@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "voicerag-agent"
 version = "0.1.0"
-description = "IT3320E VoiceRAG-Agent team scaffold"
+description = "IT3320E Vietnamese voice assistant with retrieval and evaluation"
 requires-python = ">=3.10"
 dependencies = [
     "fastapi==0.121.3",

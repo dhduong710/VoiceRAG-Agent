@@ -9,8 +9,7 @@ An Intelligent Speech-to-Speech Conversational AI System with Retrieval-Augmente
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pip install -e .
+python -m pip install -e . -r requirements.txt -r requirements-tv4.txt
 python -m pytest -q
 python scripts/check_scaffold.py
 ```
@@ -29,11 +28,17 @@ On Windows PowerShell, an equivalent clean setup is:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e . -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -e . -r requirements.txt -r requirements-tv4.txt
 .\.venv\Scripts\python.exe scripts/run_local.py
 ```
 
-Open http://127.0.0.1:8000 in a browser. Ask `Overfitting là gì?`, then `Cái đó là gì?` in the same conversation. Ask `Bài giảng nói gì về học phí?` to check the insufficient-evidence response. For voice, click **Bắt đầu nói**, speak, then click **Gửi câu nói**. Expand a source chip in an answer to read its excerpt. Mock ASR gives the fixed overfitting question for detected speech. Audio replies are prerecorded Vietnamese demo clips. Click **Ngắt** during processing or playback to cancel. Text and voice use the same conversation. Click **Đọc thành tiếng** below an answer to listen to its saved text. Hover or focus a history row to open its three-dot menu and rename or delete that conversation.
+Open http://127.0.0.1:8000 in a browser.
+
+- Ask `Overfitting là gì?` and follow up with `Cái đó là gì?` in the same conversation. Expand a source to read its excerpt.
+- Click **Bắt đầu nói**, speak, and click **Gửi câu nói**. Click **Ngắt** to stop the voice turn or playback.
+- Use the buttons below a reply to copy it or read it aloud. Use the three-dot menu on a history row to rename or delete the conversation.
+
+Mock mode uses a fixed transcript, example passages and prerecorded replies. Pilot mode uses the same sample transcript and passages, with live Qwen and Piper inference. Complete voice evaluation requires the remaining modules and the reviewed dataset.
 
 `configs/app.yaml` sets the port, per-stage timeout, retrieval depth and local database/log paths. Mock, pilot and real runs use separate histories and logs. See [TV6 handover](docs/handover/tv6.md) for the local Qwen/Piper setup and how to try the pilot.
 
