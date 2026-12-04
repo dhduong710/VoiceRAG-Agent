@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: #17212c; background: #f6f8fa; }
+main { width: min(100% - 2rem, 48rem); margin: 2rem auto; }
+h1 { margin-bottom: 0; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1rem 0; }
+input, button, select { font: inherit; padding: .45rem .65rem; }
+input { flex: 1 1 12rem; min-width: 0; }
+section { background: #fff; border: 1px solid #d2dbe4; padding: 1rem; min-height: 9rem; }
+article + article { border-top: 1px solid #e2e8ef; padding-top: .65rem; }
+article p { margin: .3rem 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+article ul { margin: .3rem 0 .7rem; padding-left: 1.5rem; }
+button:disabled { opacity: .65; }
+#status { min-height: 1.5em; }

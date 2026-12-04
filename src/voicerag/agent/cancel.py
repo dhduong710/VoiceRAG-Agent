@@ -8,6 +8,10 @@ class CancelToken:
     def cancel(self) -> None:
         self._event.set()
 
+    def wait(self, timeout: float) -> bool:
+        """Wait for cancellation in demo fixtures and cooperative workers."""
+        return self._event.wait(timeout)
+
     @property
     def cancelled(self) -> bool:
         return self._event.is_set()

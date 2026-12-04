@@ -3,10 +3,85 @@
 Scope: shared schemas, SQLite, WebSocket, CI, E2E, split/experiment protocol.
 Source: src/voicerag/common, agent, storage, api, ui; evaluation/e2e/.
 
+## Current demo
+
+Follow the setup in [README](../../README.md) and start `python scripts/run_local.py`.
+Text and voice use one SQLite conversation history. Text replies are saved when
+generation finishes. Voice saves the transcript, then saves only the assistant
+segments acknowledged after playback. An interrupted turn retains earlier
+acknowledged segments and marks that assistant message as interrupted. Neither
+microphone recordings nor playback audio are written to disk at runtime.
+
+| Case | Expected behavior |
+|---|---|
+| Ask “Overfitting là gì?” | Shows the mock source and page |
+| Ask “Cái đó là gì?” afterward | Uses the first question from this conversation |
+| Ask “Bài giảng nói gì về học phí?” | Abstains when retrieval has no evidence |
+| Record speech and send | Fixed mock transcript, answer, sample playback |
+| Record silence and send | Offers to record again |
+| Deny microphone access | Explains how to retry |
+| Interrupt during playback | Keeps only segments already acknowledged |
+| Submit `demo:timeout` in text mock mode | Reports a stage timeout |
+
+The Ogg recordings are synthetic readings of fixed demo text using the local
+Windows Microsoft An voice. They contain no team recordings or course content.
+The demo buffers recorded input and synthesized segments, uses one background
+model worker and requires manual recording and interruption. Native model calls
+need to cooperate with cancellation to free the worker immediately.
+
+## Reproducing the evaluation
+
+Run a synthetic smoke test:
+
+```bash
+python scripts/run_experiment.py --mode mock
+```
+
+This writes `predictions.jsonl`, `scores.csv`, `summary.csv` and `manifest.json`
+to a new directory under `artifacts/runs/`. Mock scores check the harness,
+pairing and metrics and should not be reported as model performance.
+
+For a real run, add the files in the layout in [data/README.md](../../data/README.md).
+QA needs `source_version` matching `configs/experiment.yaml`. The split map needs
+`question_id,split` for every QA question. The audio manifest needs
+`audio_id,question_id,condition` and `source_audio_id` for augmented audio.
+Each ASR row needs `audio_id,model_id,transcript`; `confidence_proxy` and
+`elapsed_ms` are optional. Share an empty transcript as an explicit failed
+ASR case.
+
+```bash
+python scripts/validate_data.py --asr-model MODEL_ID
+python scripts/run_experiment.py --mode real --asr-model MODEL_ID
+```
+
+The real CLI expects the TV3 and TV4 service functions with the model and index
+configuration fixed. TV2 supplies precomputed outputs for the chosen model.
+For every recording, B0 uses the matched reference question, B1 uses the
+recorded ASR transcript and B2 calls query preparation before retrieval. B1
+and B2 give the same transcript to answer generation. All three use the same
+document route and top-k retrieval. A clarification or abstention by B2 is
+recorded as such. Aggregates are weighted by recording and grouped by condition.
+Retrieval and answer scores are reported only for answerable cases; correct
+abstention is reported separately. Exact match, token F1 and citation ID match
+should be supplemented with manual grounding review. Failed module calls or
+empty ASR transcripts remain in the results and give a nonzero exit. Experiment
+timings cover retrieval/QA, with recorded ASR timing in a separate column.
+
+Export text and voice timings after running the app:
+
+```bash
+python scripts/export_latency.py --mode mock --log runtime/mock_turns.jsonl --out artifacts/runs/mock-latency
+```
+
+This exports `E2E_latency.csv` and `latency_summary.csv`. Use `--mode real` and
+`runtime/turns.jsonl` for a real run. Voice timing starts after sending a recording
+and includes completed playback or the point of failure/interruption. The log
+excludes chat text and audio.
+
 ## Handover checklist
-- [ ] Owner / commit / model revision
-- [ ] Setup, dependencies, model/data download
-- [ ] Standalone run, sample I/O and unit tests
-- [ ] API, errors, device/config assumptions
-- [ ] Dataset/artifact paths, metrics and benchmark command
-- [ ] Limitations, integration notes, reviewer
+
+- [ ] TV1–TV5 commit, configuration, versions and sample payloads verified
+- [ ] Real setup and model/index download documented after handover
+- [ ] Text, voice and failure scenarios verified with real modules
+- [ ] Frozen split, corpus, ASR and B0–B2 results reviewed
+- [ ] Real latency, human grounding review and known limitations added to report

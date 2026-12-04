@@ -1,1 +1,57 @@
-"""api.main: implementation pending (W1 scaffold)."""
+"""Local integration app with no model loads in mock mode."""
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from voicerag.agent.orchestrator import Pipeline
+from voicerag.agent.services import load_services
+from voicerag.agent.session import ActiveTurns
+from voicerag.api.routes import router as chat_router
+from voicerag.api.voice_ws import router as voice_router
+from voicerag.common.logging import TurnLog
+from voicerag.storage.conversations import Conversations
+from voicerag.storage.db import Database
+
+UI = Path(__file__).resolve().parents[1] / "ui"
+
+
+@dataclass(frozen=True)
+class Settings:
+    mode: str = "mock"
+    db: Path = Path("runtime/mock_chat.sqlite3")
+    log: Path = Path("runtime/mock_turns.jsonl")
+    timeout: float = 10.0
+    top_k: int = 5
+    voice_id: str = "default"
+
+
+def create_app(settings=None, services=None):
+    settings = settings or Settings()
+
+    @asynccontextmanager
+    async def lifespan(app):
+        app.state.settings = settings
+        app.state.conversations = Conversations(Database(settings.db))
+        app.state.active = ActiveTurns()
+        app.state.log = TurnLog(settings.log, settings.mode)
+        app.state.pipeline = Pipeline(services or load_services(settings.mode),
+                                      settings.timeout, settings.top_k, settings.voice_id)
+        try:
+            yield
+        finally:
+            app.state.pipeline.close()
+
+    app = FastAPI(title="VoiceRAG-Agent", lifespan=lifespan)
+    app.include_router(chat_router)
+    app.include_router(voice_router)
+    app.mount("/static", StaticFiles(directory=UI / "static"), name="static")
+
+    @app.get("/", include_in_schema=False)
+    async def home():
+        return FileResponse(UI / "templates" / "index.html")
+
+    return app

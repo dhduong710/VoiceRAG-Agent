@@ -11,10 +11,12 @@ Shared types in `voicerag.common.schemas`; service entry points in each package.
 | llm.respond | query, history, passages, cancel_token -> Answer |
 | tts.synthesize | text, voice_id, response_id, cancel_token -> Iterator[AudioChunk] |
 
-TV6 to implement session-scoped service lifecycle, WebSocket event envelope and storage. Initial signatures are synchronous; blocking inference must run outside the event loop. Optional streaming LLM interface requires coordinated revision.
+TV6 calls these synchronous functions off the event loop. The integration demo uses injected mocks or the existing service entry points in real mode. Optional streaming LLM inference requires coordinated revision.
 
-Planned endpoints: POST /api/conversations; GET /api/conversations; GET /api/conversations/{id}/messages; POST /api/chat; DELETE /api/conversations/{id}; WS /ws/voice/{session_id}.
+Implemented endpoints: POST /api/conversations; GET /api/conversations; GET /api/conversations/{id}/messages; POST /api/chat; DELETE /api/conversations/{id}; WS /ws/voice/{session_id}. Text chat expects JSON with `conversation_id` and `text`.
 
-Events: start, audio_frame, stop, playback_ack/done, interrupt; state, transcript, answer_delta, audio_chunk, audio_end, message_committed, response_cancelled, error. Correlate conversation_id, session_id, turn_id, response_id/segment_id and timestamp/sequence as applicable.
+Voice input starts with JSON `{"type":"start","conversation_id":"…","sample_rate":16000}`, followed by binary little-endian mono PCM16 frames. Send `{"type":"end_input"}` to process the buffered utterance. The demo accepts one active turn per conversation and up to 30 seconds of audio. The VAD receives 20 ms frames and one second of trailing zero padding to flush the last segment. Owners should verify end-of-turn and resource cleanup behavior at handover.
+
+Responses use `state`, `transcript`, `answer_delta` (one complete text response in this demo), `audio_chunk`, `audio_end`, `message_committed`, `response_cancelled` and `error`. A JSON `audio_chunk` has a base64 `audio`, `format`, sample rate and identifiers. Each TTS chunk needs playable audio, its exact spoken `text`, a unique `segment_id` and increasing `sequence`. After playback finishes, reply with `playback_ack` and the matching `response_id`, `segment_id` and `sequence`. Send `interrupt` or `stop` to end the current recording/turn. Invalid or stale acknowledgments do not commit messages.
 
 NO_EVIDENCE is clarify/abstain, not a crash. Confidence proxy is not calibrated. CancelToken is cooperative only. Use actual playback acknowledgment to persist completed segments; never commit unplayed assistant text.

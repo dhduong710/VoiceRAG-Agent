@@ -1,4 +1,6 @@
-# Architecture — planned, not implemented
+# Architecture
+
+The TV6 demo implements text chat, push-to-talk, shared SQLite history and manual interruption. It buffers recorded audio until the user sends it and currently buffers generated TTS before sending chunks. The rest of this document describes the planned MVP and later work.
 
 Mic -> VAD -> ASR -> Harness/router -> LLM -> TTS -> Speaker -> LISTENING
 

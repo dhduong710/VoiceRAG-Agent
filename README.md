@@ -2,7 +2,7 @@
 
 An Intelligent Speech-to-Speech Conversational AI System with Retrieval-Augmented Generation (IT3320E).
 
-**Status:** W1 development scaffold. No model inference, database persistence, or running voice UI is implemented yet.
+**Status:** TV6 integration demo. Text chat and push-to-talk run with deterministic mock modules. Conversations share SQLite history. The real service entry points still need the TV1–TV5 implementations.
 
 ## Local setup (Ubuntu / WSL, Python 3.10+)
 
@@ -15,7 +15,27 @@ python -m pytest -q
 python scripts/check_scaffold.py
 ```
 
-The initial dependencies are for development/testing only. Module owners propose model-specific dependencies via reviewed PRs. Never commit downloaded weights, environments, raw data, or runtime logs.
+Module owners propose model-specific dependencies via reviewed PRs. Never commit downloaded weights, environments, raw data, or runtime logs.
+
+## Run the integration demo
+
+From the repository root, with the editable package installed:
+
+```bash
+python scripts/run_local.py
+```
+
+On Windows PowerShell, an equivalent clean setup is:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e . -r requirements.txt
+.\.venv\Scripts\python.exe scripts/run_local.py
+```
+
+Open http://127.0.0.1:8000 in a browser. Ask `Overfitting là gì?`, then `Cái đó là gì?` in the same conversation. Ask `Bài giảng nói gì về học phí?` to check the insufficient-evidence response. For voice, click **Bắt đầu ghi âm**, speak, then click **Dừng ghi âm và gửi**. Mock ASR gives the fixed overfitting question for detected speech. Audio replies are prerecorded Vietnamese demo clips. Click **Ngắt** during processing or playback to cancel. Text and voice use the same conversation.
+
+`configs/app.yaml` sets the port, per-stage timeout, retrieval depth and local database/log paths. `--mode real` loads the owners' existing service entry points directly and returns an unavailable error for unimplemented modules. Mock and real logs/databases use separate paths by default.
 
 ## Ownership
 
@@ -41,4 +61,4 @@ Use the 11 course lectures internally. Do not redistribute them or personal reco
 
 B0 clean text, B1 actual ASR transcript, B2 query repair are required; B3 fine-tuned retriever and B4 combined are optional. Keep test labels outside inference. Results belong under `artifacts/runs/<run_id>/`.
 
-The planned `run_local.py`, `validate_data.py`, `build_index.py` and `run_experiment.py` are intentionally unimplemented until their owners deliver them.
+Run the B0–B2 smoke test with `python scripts/run_experiment.py --mode mock`. Run details, grouped scores and the input manifest are written under `artifacts/runs/`. The mock results are synthetic. See [TV6 handover](docs/handover/tv6.md) for real-data validation, baseline interpretation and latency export. `build_index.py` and model setup still depend on module handover.

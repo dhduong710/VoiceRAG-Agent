@@ -7,10 +7,18 @@ name = "voicerag-agent"
 version = "0.1.0"
 description = "IT3320E VoiceRAG-Agent team scaffold"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "fastapi==0.121.3",
+    "uvicorn==0.38.0",
+    "websockets==15.0.1",
+    "PyYAML==6.0.3",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+voicerag = ["agent/*.ogg", "ui/static/*.js", "ui/static/*.css", "ui/templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

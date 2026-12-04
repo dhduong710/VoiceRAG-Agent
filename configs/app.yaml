@@ -1,6 +1,11 @@
-# Provisional W1 defaults; validate in pilot. Not consumed by runtime yet.
+# Local TV6 settings. Model-specific configuration belongs to the module owners.
 host: 127.0.0.1
 port: 8000
+mode: mock
+mock_chat_db: runtime/mock_chat.sqlite3
 chat_db: runtime/chat.sqlite3
-auto_barge_in: false
-manual_interrupt: true
+mock_turn_log: runtime/mock_turns.jsonl
+turn_log: runtime/turns.jsonl
+stage_timeout_s: 10
+top_k: 5
+voice_id: default

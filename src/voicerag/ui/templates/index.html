@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoiceRAG-Agent</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script type="module" src="/static/chat.js"></script>
+</head>
+<body>
+  <main>
+    <h1>VoiceRAG-Agent</h1>
+    <p id="mode"></p>
+    <div class="controls">
+      <label for="conversations">Cuộc trò chuyện</label>
+      <select id="conversations"></select>
+      <button id="new-chat" type="button">Cuộc trò chuyện mới</button>
+    </div>
+    <section id="messages" aria-label="Lịch sử hội thoại" aria-live="polite"></section>
+    <form id="chat-form" class="controls">
+      <label for="question">Câu hỏi</label>
+      <input id="question" maxlength="4000" placeholder="Overfitting là gì?" required>
+      <button id="send" type="submit">Gửi</button>
+    </form>
+    <div class="controls">
+      <button id="record" type="button">Bắt đầu ghi âm</button>
+      <button id="interrupt" type="button" disabled>Ngắt</button>
+    </div>
+    <audio id="playback" controls hidden></audio>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

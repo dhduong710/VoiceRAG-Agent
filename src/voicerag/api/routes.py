@@ -1,1 +1,95 @@
-"""api.routes: implementation pending (W1 scaffold)."""
+"""Text chat and shared conversation endpoints."""
+from dataclasses import asdict
+from time import perf_counter
+
+from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from voicerag.agent.cancel import CancelToken
+from voicerag.agent.orchestrator import StageFailure, Turn
+from voicerag.agent.session import ConversationBusy
+
+router = APIRouter(prefix="/api")
+
+
+class ChatInput(BaseModel):
+    conversation_id: str = Field(min_length=1, max_length=64)
+    text: str = Field(min_length=1, max_length=4_000)
+
+
+def require_conversation(app, conversation_id):
+    if not app.state.conversations.exists(conversation_id):
+        raise HTTPException(404, "Không tìm thấy cuộc trò chuyện.")
+
+
+def error_payload(exc):
+    return {"code": exc.code.value, "message": str(exc), "stage": exc.stage}
+
+
+def turn_payload(turn):
+    return {
+        "request_id": turn.request_id,
+        "transcript": turn.transcript,
+        "route": turn.route,
+        "answer": asdict(turn.answer) if turn.answer else None,
+        "stage_timings_ms": turn.timings,
+    }
+
+
+@router.get("/health")
+async def health(request: Request):
+    return {"mode": request.app.state.settings.mode}
+
+
+@router.post("/conversations", status_code=201)
+async def create_conversation(request: Request):
+    return request.app.state.conversations.create()
+
+
+@router.get("/conversations")
+async def conversations(request: Request):
+    return request.app.state.conversations.list()
+
+
+@router.get("/conversations/{conversation_id}/messages")
+async def messages(conversation_id: str, request: Request):
+    require_conversation(request.app, conversation_id)
+    return request.app.state.conversations.messages(conversation_id)
+
+
+@router.delete("/conversations/{conversation_id}", status_code=204)
+async def delete_conversation(conversation_id: str, request: Request):
+    state = request.app.state
+    try:
+        with state.active.claim(conversation_id):
+            if not state.conversations.delete(conversation_id):
+                raise HTTPException(404, "Không tìm thấy cuộc trò chuyện.")
+    except ConversationBusy:
+        raise HTTPException(409, "Cuộc trò chuyện đang xử lý một lượt.") from None
+    return Response(status_code=204)
+
+
+@router.post("/chat")
+async def chat(payload: ChatInput, request: Request):
+    question = payload.text.strip()
+    if not question:
+        raise HTTPException(422, "Hãy nhập câu hỏi.")
+    state = request.app.state
+    conversation_id = payload.conversation_id
+    require_conversation(request.app, conversation_id)
+    turn = Turn(transcript=question)
+    start = perf_counter()
+    try:
+        with state.active.claim(conversation_id):
+            history = state.conversations.history(conversation_id)
+            await state.pipeline.answer(turn, history, CancelToken())
+            state.conversations.save_text(conversation_id, turn)
+    except ConversationBusy:
+        raise HTTPException(409, "Cuộc trò chuyện đang xử lý một lượt.") from None
+    except StageFailure as exc:
+        state.log.write(turn, "failed", (perf_counter() - start) * 1000, exc.code.value, channel="text")
+        status = {"TIMEOUT": 504, "MODEL_UNAVAILABLE": 503}.get(exc.code.value, 422)
+        return JSONResponse(status_code=status, content=dict(turn_payload(turn), error=error_payload(exc)))
+    state.log.write(turn, "completed", (perf_counter() - start) * 1000, channel="text")
+    return turn_payload(turn)
