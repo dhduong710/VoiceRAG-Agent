@@ -278,22 +278,29 @@ question.addEventListener("keydown", event => {
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  const text = question.value.trim();
+  const draft = question.value;
+  const text = draft.trim();
   if (!text || !activeId || locked) return;
+  question.value = "";
+  resizeComposer();
   busy(true);
   chatStatus("Đang xử lý câu hỏi…");
   const pending = message("user", text);
   scrollToLatest();
+  let sent = false;
   try {
     await request("chat", "POST", { conversation_id: activeId, text });
-    question.value = "";
-    resizeComposer();
+    sent = true;
     await refresh();
     chatStatus("");
   } catch (error) {
-    pending.remove();
-    empty.hidden = history.childElementCount > 0;
-    chatStatus(error.message, true);
+    if (!sent) {
+      pending.remove();
+      empty.hidden = history.childElementCount > 0;
+      question.value = draft;
+      resizeComposer();
+    }
+    chatStatus(sent ? "Câu hỏi đã được gửi nhưng chưa tải lại được hội thoại." : error.message, true);
   } finally {
     busy(false);
     question.focus();
