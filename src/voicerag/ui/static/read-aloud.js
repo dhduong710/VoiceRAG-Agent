@@ -3,51 +3,67 @@ import { playback } from "./playback.js";
 export function readAloud(request) {
   let current;
   const player = document.createElement("audio");
-  player.controls = true;
   player.hidden = true;
-  player.setAttribute("aria-label", "Âm thanh câu trả lời");
 
-  const output = playback(player, message => {
-    if (current) current.status.textContent = message;
-  });
+  function setLabel(button, label, active = false) {
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    if (active) button.dataset.state = "active";
+    else delete button.dataset.state;
+  }
 
-  function stop() {
+  function needsGesture() {
+    if (!current) return;
+    current.needsGesture = true;
+    setLabel(current.button, "Bấm để phát");
+    current.status.textContent = "Bấm nút phát để bắt đầu đọc.";
+  }
+
+  const output = playback(player, needsGesture, { showPlayer: false });
+
+  function stop(error = "") {
     if (!current) return;
     current.controller.abort();
     output.stop();
     player.remove();
-    current.button.textContent = "Đọc thành tiếng";
-    delete current.button.dataset.state;
-    current.status.textContent = "";
+    setLabel(current.button, "Đọc thành tiếng");
+    current.status.textContent = error;
+    if (error) current.button.title = error;
     current = undefined;
   }
 
   async function play(controls, conversationId, messageId) {
-    const same = controls.button === current?.button;
+    if (current?.button === controls.button) {
+      if (current.needsGesture) {
+        const reading = current;
+        reading.needsGesture = false;
+        reading.status.textContent = "";
+        setLabel(reading.button, "Dừng đọc", true);
+        player.play().catch(() => {
+          if (current === reading) needsGesture();
+        });
+      } else {
+        stop();
+      }
+      return;
+    }
     stop();
-    if (same) return;
 
     const reading = { ...controls, controller: new AbortController() };
     current = reading;
     const { button, footer, status, controller } = reading;
-    status.textContent = "Đang tạo giọng đọc…";
-    button.textContent = "Hủy đọc";
-    button.dataset.state = "active";
-
-    function fail(message) {
-      stop();
-      status.textContent = message;
-    }
+    status.textContent = "Đang tạo giọng đọc.";
+    setLabel(button, "Hủy đọc", true);
 
     try {
       const { chunks } = await request(conversationId, messageId, controller.signal);
       if (current !== reading) return;
       if (!chunks.length) {
-        fail("Không có âm thanh để phát.");
+        stop("Không có âm thanh để phát.");
         return;
       }
       status.textContent = "";
-      button.textContent = "Dừng đọc";
+      setLabel(button, "Dừng đọc", true);
       footer.append(player);
       let index = 0;
       function next() {
@@ -56,12 +72,11 @@ export function readAloud(request) {
           stop();
           return;
         }
-        status.textContent = "";
-        output.play(chunks[index++], next, fail);
+        output.play(chunks[index++], next, stop);
       }
       next();
     } catch (error) {
-      if (current === reading) fail(error.message || "Không đọc được câu trả lời.");
+      if (current === reading) stop(error.message || "Không đọc được câu trả lời.");
     }
   }
 
@@ -71,10 +86,10 @@ export function readAloud(request) {
     const button = document.createElement("button");
     button.className = "read-aloud-button";
     button.type = "button";
-    button.textContent = "Đọc thành tiếng";
+    setLabel(button, "Đọc thành tiếng");
     button.disabled = disabled;
     const status = document.createElement("span");
-    status.className = "read-aloud-status";
+    status.className = "sr-only";
     status.setAttribute("role", "status");
     button.addEventListener("click", () => play({ button, footer, status }, conversationId, messageId));
     footer.append(button, status);

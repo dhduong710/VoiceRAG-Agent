@@ -3,7 +3,7 @@ const mimeTypes = {
   opus: "audio/ogg", mp3: "audio/mpeg", flac: "audio/flac",
 };
 
-export function playback(player, onStatus) {
+export function playback(player, onStatus, { showPlayer = true } = {}) {
   let url;
   function stop() {
     player.onended = null;
@@ -28,11 +28,11 @@ export function playback(player, onStatus) {
     url = URL.createObjectURL(new Blob([bytes], { type: mime }));
     const clipUrl = url;
     player.src = clipUrl;
-    player.hidden = false;
+    player.hidden = !showPlayer;
     player.onended = onComplete;
     player.onerror = () => onError("Trình duyệt không phát được đoạn âm thanh.");
     player.play().catch(() => {
-      if (url === clipUrl && !player.hidden) onStatus("Nhấn nút phát trên thanh âm thanh để nghe.");
+      if (url === clipUrl) onStatus("Nhấn nút phát trên thanh âm thanh để nghe.");
     });
   }
 
