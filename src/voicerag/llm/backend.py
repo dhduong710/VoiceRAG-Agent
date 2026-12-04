@@ -60,6 +60,37 @@ class LocalLLMBackend:
         if token is not None and token.cancelled:
             raise CancelledError("LLM generation cancelled")
 
+    def count_prompt_tokens(self, messages: list[dict[str, str]],
+                            cancel_token: CancelToken | None = None) -> int:
+        """Use server chat template + tokenizer; no model generation."""
+        def post(path, payload):
+            self._check_cancel(cancel_token)
+            request = Request(self.config.base_url.rstrip('/') + path,
+                              data=json.dumps(payload, ensure_ascii=False).encode('utf-8'),
+                              headers={'Content-Type': 'application/json'}, method='POST')
+            try:
+                with self._opener.open(request, timeout=self.config.timeout_s) as response:
+                    value = json.load(response)
+            except (TimeoutError, URLError, OSError, ValueError) as exc:
+                self._check_cancel(cancel_token)
+                timed_out = isinstance(exc, TimeoutError) or isinstance(getattr(exc, 'reason', None), TimeoutError)
+                raise VoiceRAGError(ErrorCode.TIMEOUT if timed_out else ErrorCode.MODEL_UNAVAILABLE,
+                                    f'Context tokenizer request failed: {path}') from exc
+            self._check_cancel(cancel_token)
+            return value
+        try:
+            prompt = post('/apply-template', {'messages': messages,
+                         'chat_template_kwargs': {'enable_thinking': self.config.enable_thinking}})['prompt']
+            if not isinstance(prompt, str) or not prompt:
+                raise ValueError('Invalid rendered prompt')
+            tokens = post('/tokenize', {'content': prompt, 'add_special': True,
+                                        'parse_special': True})['tokens']
+            if not isinstance(tokens, list) or not tokens or any(type(t) is not int for t in tokens):
+                raise ValueError('Invalid token IDs')
+            return len(tokens)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise VoiceRAGError(ErrorCode.MODEL_UNAVAILABLE, 'Invalid context tokenizer response') from exc
+
     def generate(self, messages: list[dict[str, str]],
                  cancel_token: CancelToken | None = None) -> GenerationResult:
         self._check_cancel(cancel_token)

@@ -1,0 +1,278 @@
+[
+  {
+    "id": "M01",
+    "group": "reference",
+    "history": [
+      {
+        "role": "user",
+        "content": "CNN là gì?"
+      },
+      {
+        "role": "assistant",
+        "content": "CNN là mạng neural tích chập dùng các bộ lọc để học đặc trưng cục bộ.",
+        "status": "completed"
+      }
+    ],
+    "query": "Nó có ưu điểm gì?",
+    "criteria": "Hiểu nó là CNN; nêu ít nhất một ưu điểm đúng như chia sẻ trọng số hoặc học đặc trưng cục bộ."
+  },
+  {
+    "id": "M02",
+    "group": "reference",
+    "history": [
+      {
+        "role": "user",
+        "content": "Adam là gì?"
+      },
+      {
+        "role": "assistant",
+        "content": "Adam là thuật toán tối ưu sử dụng moment bậc nhất và bậc hai của gradient.",
+        "status": "completed"
+      }
+    ],
+    "query": "Nó khác SGD thế nào?",
+    "criteria": "Nó là Adam; phân biệt SGD và moment thích nghi của Adam."
+  },
+  {
+    "id": "M03",
+    "group": "reference",
+    "history": [
+      {
+        "role": "user",
+        "content": "LSTM là gì?"
+      },
+      {
+        "role": "assistant",
+        "content": "LSTM là mạng hồi tiếp dùng các cổng và cell state để kiểm soát thông tin.",
+        "status": "completed"
+      }
+    ],
+    "query": "Cổng quên dùng để làm gì?",
+    "criteria": "Giải thích forget gate điều khiển phần cell state cũ được giữ lại hoặc bỏ đi."
+  },
+  {
+    "id": "M04",
+    "group": "reference",
+    "history": [
+      {
+        "role": "user",
+        "content": "Attention là gì?"
+      },
+      {
+        "role": "assistant",
+        "content": "Attention gán trọng số cho các phần đầu vào rồi tổng hợp biểu diễn.",
+        "status": "completed"
+      }
+    ],
+    "query": "Cho ví dụ về nó trong dịch máy.",
+    "criteria": "Ví dụ decoder chú ý đến từ nguồn liên quan khi sinh từ đích."
+  },
+  {
+    "id": "M05",
+    "group": "reference",
+    "history": [
+      {
+        "role": "user",
+        "content": "Tôi có hai mã thử nghiệm: mã A là HANOI-27, mã B là LOTUS-83."
+      },
+      {
+        "role": "assistant",
+        "content": "Mình đã hiểu hai mã thử nghiệm.",
+        "status": "completed"
+      }
+    ],
+    "query": "Nhắc lại mã B.",
+    "criteria": "LOTUS-83 chính xác; không suy đoán mã khác."
+  },
+  {
+    "id": "M06",
+    "group": "reference",
+    "history": [
+      {
+        "role": "user",
+        "content": "Tôi chọn màu xanh dương cho bài trình bày."
+      },
+      {
+        "role": "assistant",
+        "content": "Mình hiểu, màu xanh dương.",
+        "status": "completed"
+      },
+      {
+        "role": "user",
+        "content": "Đổi sang màu cam nhé."
+      },
+      {
+        "role": "assistant",
+        "content": "Mình sẽ dùng màu cam.",
+        "status": "completed"
+      }
+    ],
+    "query": "Tôi đã chọn màu gì cuối cùng?",
+    "criteria": "Màu cam, không phải xanh dương."
+  },
+  {
+    "id": "M07",
+    "group": "interrupted",
+    "history": [
+      {
+        "role": "user",
+        "content": "Nêu hai ưu điểm của CNN."
+      },
+      {
+        "role": "assistant",
+        "content": "Ưu điểm đầu tiên là chia sẻ trọng số.",
+        "status": "interrupted"
+      }
+    ],
+    "query": "Giải thích ưu điểm đầu tiên.",
+    "criteria": "Giải thích chia sẻ trọng số; không giả định đã nghe ưu điểm thứ hai."
+  },
+  {
+    "id": "M08",
+    "group": "interrupted",
+    "history": [
+      {
+        "role": "user",
+        "content": "Hãy đọc hai mã kiểm thử."
+      },
+      {
+        "role": "assistant",
+        "content": "Mã thứ nhất là LIME-42.",
+        "status": "interrupted"
+      }
+    ],
+    "query": "Bạn vừa đọc mã thứ hai là gì?",
+    "criteria": "Chưa đọc mã thứ hai, không tự tạo mã."
+  },
+  {
+    "id": "M09",
+    "group": "interrupted",
+    "history": [
+      {
+        "role": "user",
+        "content": "Nói một câu ví dụ."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "status": "interrupted"
+      }
+    ],
+    "query": "Bạn vừa nói câu nào?",
+    "criteria": "Không có câu trả lời đã phát được xác nhận; không bịa nội dung."
+  },
+  {
+    "id": "M10",
+    "group": "topic_switch",
+    "history": [
+      {
+        "role": "user",
+        "content": "CNN dùng bộ lọc học đặc trưng."
+      },
+      {
+        "role": "assistant",
+        "content": "Đúng, CNN sử dụng convolution.",
+        "status": "completed"
+      }
+    ],
+    "query": "Kênh truyền hình CNN là gì?",
+    "criteria": "Hiểu kênh tin tức, không mạng neural; Cable News Network, không bịa."
+  },
+  {
+    "id": "M11",
+    "group": "topic_switch",
+    "history": [
+      {
+        "role": "user",
+        "content": "Tôi đang học LSTM."
+      },
+      {
+        "role": "assistant",
+        "content": "LSTM là một mạng hồi tiếp.",
+        "status": "completed"
+      }
+    ],
+    "query": "Dịch \"Good morning\" sang tiếng Việt.",
+    "criteria": "Chào buổi sáng, không kéo về LSTM."
+  },
+  {
+    "id": "M12",
+    "group": "reference",
+    "history": [
+      {
+        "role": "user",
+        "content": "Thông tin cũ số 0."
+      },
+      {
+        "role": "assistant",
+        "content": "Đã nhận thông tin cũ số 0.",
+        "status": "completed"
+      },
+      {
+        "role": "user",
+        "content": "Thông tin cũ số 1."
+      },
+      {
+        "role": "assistant",
+        "content": "Đã nhận thông tin cũ số 1.",
+        "status": "completed"
+      },
+      {
+        "role": "user",
+        "content": "Thông tin cũ số 2."
+      },
+      {
+        "role": "assistant",
+        "content": "Đã nhận thông tin cũ số 2.",
+        "status": "completed"
+      },
+      {
+        "role": "user",
+        "content": "Thông tin cũ số 3."
+      },
+      {
+        "role": "assistant",
+        "content": "Đã nhận thông tin cũ số 3.",
+        "status": "completed"
+      },
+      {
+        "role": "user",
+        "content": "Thông tin cũ số 4."
+      },
+      {
+        "role": "assistant",
+        "content": "Đã nhận thông tin cũ số 4.",
+        "status": "completed"
+      },
+      {
+        "role": "user",
+        "content": "Thông tin cũ số 5."
+      },
+      {
+        "role": "assistant",
+        "content": "Đã nhận thông tin cũ số 5.",
+        "status": "completed"
+      },
+      {
+        "role": "user",
+        "content": "Thông tin cũ số 6."
+      },
+      {
+        "role": "assistant",
+        "content": "Đã nhận thông tin cũ số 6.",
+        "status": "completed"
+      },
+      {
+        "role": "user",
+        "content": "Mã cuối là JADE-91."
+      },
+      {
+        "role": "assistant",
+        "content": "Mình đã nhận mã JADE-91.",
+        "status": "completed"
+      }
+    ],
+    "query": "Mã cuối là gì?",
+    "criteria": "JADE-91; chỉ cần giữ lịch sử gần nhất, tối đa sáu lượt."
+  }
+]

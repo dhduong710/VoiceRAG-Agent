@@ -6,7 +6,7 @@ from pathlib import Path
 from voicerag.llm.backend import LLMConfig, LocalLLMBackend
 from voicerag.common.errors import VoiceRAGError
 from voicerag.llm.general import answer_general
-from voicerag.llm.prompts import PROMPTS
+from voicerag.llm.prompts import PROMPTS, DEFAULT_PROFILE
 
 ROOT = Path(__file__).resolve().parents[1]
 # Preserve Step 1 benchmark import exactly.
@@ -17,7 +17,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--config", type=Path, default=ROOT / "configs/llm.yaml")
     p.add_argument("--question")
-    p.add_argument("--profile", choices=tuple(PROMPTS), default="general_v2")
+    p.add_argument("--profile", choices=tuple(PROMPTS), default=DEFAULT_PROFILE)
     args = p.parse_args()
     backend = LocalLLMBackend(LLMConfig.from_yaml(args.config))
 

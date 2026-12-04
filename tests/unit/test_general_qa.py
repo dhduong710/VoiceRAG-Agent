@@ -22,7 +22,7 @@ def test_baseline_exact():
 def test_prompt_separates_user():
     q = 'CNN là gì?'
     messages = build_general_prompt(q)
-    assert messages == [{'role': 'system', 'content': PROMPTS['general_v2']}, {'role': 'user', 'content': q}]
+    assert messages == [{'role': 'system', 'content': PROMPTS['baseline_v1']}, {'role': 'user', 'content': q}]
     assert PROMPTS['general_v2'] != PROMPTS['baseline_v1']
 
 
