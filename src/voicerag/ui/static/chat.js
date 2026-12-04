@@ -1,5 +1,6 @@
 import { voiceControls } from "./voice.js";
 import { conversationActions } from "./conversation-actions.js";
+import { readAloud } from "./read-aloud.js";
 
 const byId = id => document.getElementById(id);
 const history = byId("messages");
@@ -17,6 +18,8 @@ let rows = [];
 let activeId = "";
 let locked = false;
 const actions = conversationActions({ rename: renameConversation, remove: deleteConversation });
+const narration = readAloud((conversationId, messageId, signal) =>
+  request(`conversations/${conversationId}/messages/${messageId}/speech`, "POST", undefined, signal));
 
 const modeLabels = {
   mock: ["Giả lập", "Bản giả lập dùng câu hỏi và câu trả lời mẫu."],
@@ -37,8 +40,9 @@ function voiceStatus(text, phase = "idle") {
 
 function busy(value) {
   locked = value;
+  if (value) narration.stop();
   for (const id of ["question", "send", "record", "new-chat"]) byId(id).disabled = value;
-  for (const button of document.querySelectorAll("#conversations button, .suggestions button")) {
+  for (const button of document.querySelectorAll("#conversations button, .suggestions button, .read-aloud-button")) {
     button.disabled = value;
   }
 }
@@ -61,9 +65,9 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && sidebar.dataset.open === "true" && !actions.isOpen()) toggleSidebar(false, true);
 });
 
-async function request(path, method = "GET", body) {
+async function request(path, method = "GET", body, signal) {
   const response = await fetch("/api/" + path, {
-    method,
+    method, signal,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -153,7 +157,7 @@ function citationCard(citation) {
   return item;
 }
 
-function message(role, text, { label, citations = [], interrupted = false } = {}) {
+function message(role, text, { label, citations = [], interrupted = false, messageId } = {}) {
   const row = document.createElement("article");
   row.className = "message";
   row.dataset.role = role;
@@ -178,6 +182,9 @@ function message(role, text, { label, citations = [], interrupted = false } = {}
   }
 
   row.append(name, body);
+  if (role === "assistant" && messageId !== undefined) {
+    row.append(narration.controls(activeId, messageId, locked));
+  }
   empty.hidden = true;
   history.append(row);
   return row;
@@ -198,12 +205,14 @@ function preview(role, text, details) {
 }
 
 function renderMessages(messages) {
+  narration.stop();
   history.replaceChildren();
   empty.hidden = messages.length > 0;
   for (const row of messages) {
     const interrupted = row.status === "interrupted";
     const content = interrupted && !row.content ? "Chưa có đoạn nào được phát xong." : row.content;
-    message(row.role, content, { citations: row.citations, interrupted });
+    const messageId = row.content.trim() ? row.id : undefined;
+    message(row.role, content, { citations: row.citations, interrupted, messageId });
   }
   const first = messages.find(row => row.role === "user");
   if (first) activeConversation().title = first.content.slice(0, 96);
@@ -249,6 +258,7 @@ async function deleteConversation(id) {
   }
 
   activeId = "";
+  narration.stop();
   history.replaceChildren();
   empty.hidden = false;
   chatStatus("");

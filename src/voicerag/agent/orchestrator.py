@@ -162,6 +162,11 @@ class Pipeline:
                              turn.answer.action)
         return turn
 
+    async def speak(self, turn, token):
+        turn.audio = await self.stage(turn, "tts", token, self._synthesize,
+                                      turn.answer.text, turn.request_id, token)
+        return turn.audio
+
     async def voice(self, turn, pcm, history, token, *, on_transcript=None, on_answer=None):
         segment = await self.stage(turn, "vad", token, self._segment, pcm, turn.request_id, token)
         asr = await self.stage(turn, "asr", token, self.services.transcribe, segment, "vi")
@@ -176,8 +181,7 @@ class Pipeline:
         if on_answer:
             await on_answer(turn)
         try:
-            turn.audio = await self.stage(turn, "tts", token, self._synthesize,
-                                          turn.answer.text, turn.request_id, token)
+            await self.speak(turn, token)
         except StageFailure as exc:
             turn.warning = exc
         return turn

@@ -1,4 +1,5 @@
 """Exercise the app boundary, pipeline, fixtures and shared SQLite history."""
+from base64 import b64decode
 from contextlib import closing
 from dataclasses import replace
 from functools import partial
@@ -255,3 +256,31 @@ def test_rename_and_delete_preserve_other_history_through_migration(tmp_path):
         assert history(client, other)[0]["content"] == "Xin chào"
     with closing(sqlite3.connect(path)) as db:
         assert db.execute("SELECT COUNT(*) FROM messages WHERE conversation_id='legacy'").fetchone() == (0,)
+
+
+
+def test_read_aloud_uses_only_stored_assistant_text_in_conversation(tmp_path):
+    spoken = []
+
+    def synthesize(text, voice_id, response_id, token):
+        spoken.append(text)
+        yield AudioChunk(b"first", "wav", 22050, 10, response_id, "first", 0, text[:20])
+        yield AudioChunk(b"second", "wav", 22050, 10, response_id, "second", 1, text[20:])
+
+    services = replace(load_services("mock"), synthesize=synthesize)
+    with TestClient(app(tmp_path, services=services)) as client:
+        cid, other = create(client), create(client)
+        assert chat(client, cid, QUESTION).status_code == 200
+        saved = history(client, cid)
+        user, assistant = saved
+        assert assistant["citations"]
+        assert client.post(f"/api/conversations/{cid}/messages/{user['id']}/speech").status_code == 404
+        assert client.post(f"/api/conversations/{other}/messages/{assistant['id']}/speech").status_code == 404
+        response = client.post(f"/api/conversations/{cid}/messages/{assistant['id']}/speech")
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-store"
+        chunks = response.json()["chunks"]
+        assert [chunk["sequence"] for chunk in chunks] == [0, 1]
+        assert [b64decode(chunk["audio"]) for chunk in chunks] == [b"first", b"second"]
+        assert spoken == [assistant["content"]]
+        assert history(client, cid) == saved

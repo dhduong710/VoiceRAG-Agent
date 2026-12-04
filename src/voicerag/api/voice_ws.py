@@ -1,6 +1,5 @@
 """Push-to-talk transport. A browser confirms playback one segment at a time."""
 import asyncio
-from base64 import b64encode
 import json
 from time import perf_counter
 from urllib.parse import urlsplit
@@ -11,7 +10,7 @@ from voicerag.agent.cancel import CancelToken
 from voicerag.agent.orchestrator import MAX_PCM_BYTES, StageFailure, Turn, TurnCancelled
 from voicerag.agent.session import ConversationBusy
 from voicerag.agent.state import AgentState
-from voicerag.api.routes import error_payload, turn_payload
+from voicerag.api.routes import audio_payload, error_payload, turn_payload
 
 router = APIRouter()
 
@@ -76,9 +75,7 @@ class VoiceConnection:
                         future = asyncio.get_running_loop().create_future()
                         key = (turn.request_id, chunk.segment_id, chunk.sequence)
                         self.awaiting = (key, future, turn, count)
-                        await self.send("audio_chunk", turn, segment_id=chunk.segment_id,
-                                        sequence=chunk.sequence, format=chunk.format,
-                                        sr_hz=chunk.sr_hz, audio=b64encode(chunk.audio).decode("ascii"))
+                        await self.send("audio_chunk", turn, **audio_payload(chunk))
                         await asyncio.wait_for(future, max(20, chunk.duration_ms / 1000 + 10))
                     await self.send("message_committed", turn)
                     status = "completed"

@@ -1,14 +1,17 @@
 """Text chat and shared conversation endpoints."""
+from base64 import b64encode
 from dataclasses import asdict
 from time import perf_counter
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Path, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from voicerag.agent.cancel import CancelToken
 from voicerag.agent.orchestrator import StageFailure, Turn
 from voicerag.agent.session import ConversationBusy
+from voicerag.common.schemas import Answer
 
 router = APIRouter(prefix="/api")
 
@@ -29,6 +32,16 @@ def require_conversation(app, conversation_id):
 
 def error_payload(exc):
     return {"code": exc.code.value, "message": str(exc), "stage": exc.stage}
+
+
+def audio_payload(chunk):
+    return {
+        "segment_id": chunk.segment_id,
+        "sequence": chunk.sequence,
+        "format": chunk.format,
+        "sr_hz": chunk.sr_hz,
+        "audio": b64encode(chunk.audio).decode("ascii"),
+    }
 
 
 def turn_payload(turn):
@@ -60,6 +73,26 @@ async def conversations(request: Request):
 async def messages(conversation_id: str, request: Request):
     require_conversation(request.app, conversation_id)
     return request.app.state.conversations.messages(conversation_id)
+
+
+@router.post("/conversations/{conversation_id}/messages/{message_id}/speech")
+async def read_aloud(
+    conversation_id: str, message_id: Annotated[int, Path(ge=1, le=2**63 - 1)], request: Request,
+):
+    state = request.app.state
+    text = state.conversations.assistant_text(conversation_id, message_id)
+    if text is None:
+        raise HTTPException(404, "Không tìm thấy câu trả lời trong cuộc trò chuyện.")
+    if not text.strip():
+        raise HTTPException(422, "Câu trả lời không có nội dung để đọc.")
+    turn = Turn(answer=Answer(text))
+    try:
+        chunks = await state.pipeline.speak(turn, CancelToken())
+    except StageFailure as exc:
+        status = {"TIMEOUT": 504, "MODEL_UNAVAILABLE": 503}.get(exc.code.value, 502)
+        return JSONResponse(status_code=status, content={"error": error_payload(exc)})
+    return JSONResponse(content={"chunks": [audio_payload(chunk) for chunk in chunks]},
+                        headers={"Cache-Control": "no-store"})
 
 
 @router.patch("/conversations/{conversation_id}")

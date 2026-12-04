@@ -47,6 +47,14 @@ class Conversations:
             rows = db.execute("SELECT * FROM messages WHERE conversation_id=? ORDER BY id", (conversation_id,))
             return [dict(row, citations=json.loads(row["citations"])) for row in rows]
 
+    def assistant_text(self, conversation_id, message_id):
+        with self.database.connect() as db:
+            row = db.execute(
+                "SELECT content FROM messages WHERE conversation_id=? AND id=? AND role='assistant'",
+                (conversation_id, message_id),
+            ).fetchone()
+            return row["content"] if row else None
+
     def history(self, conversation_id):
         with self.database.connect() as db:
             pairs = list(db.execute(

@@ -26,12 +26,13 @@ export function playback(player, onStatus) {
     const binary = atob(event.audio);
     const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
     url = URL.createObjectURL(new Blob([bytes], { type: mime }));
-    player.src = url;
+    const clipUrl = url;
+    player.src = clipUrl;
     player.hidden = false;
     player.onended = onComplete;
     player.onerror = () => onError("Trình duyệt không phát được đoạn âm thanh.");
     player.play().catch(() => {
-      if (!player.hidden) onStatus("Nhấn nút phát trên thanh âm thanh để nghe.");
+      if (url === clipUrl && !player.hidden) onStatus("Nhấn nút phát trên thanh âm thanh để nghe.");
     });
   }
 
