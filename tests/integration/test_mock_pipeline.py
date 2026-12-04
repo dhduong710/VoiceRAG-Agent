@@ -1,7 +1,9 @@
 """Exercise the app boundary, pipeline, fixtures and shared SQLite history."""
+from contextlib import closing
 from dataclasses import replace
 from functools import partial
 import json
+import sqlite3
 import struct
 
 from fastapi.testclient import TestClient
@@ -225,3 +227,31 @@ def test_tv4_history_uses_complete_pairs_after_failed_and_interrupted_voice(tmp_
         other = create(client)
         assert chat(client, other, "Cảm ơn bạn.").status_code == 200
         assert [m["role"] for m in backend.prompts[-1]] == ["system", "user"]
+
+
+
+def test_rename_and_delete_preserve_other_history_through_migration(tmp_path):
+    path = tmp_path / "chat.sqlite3"
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("CREATE TABLE conversations (id TEXT PRIMARY KEY, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)")
+        db.execute("INSERT INTO conversations (id) VALUES ('legacy')")
+
+    with TestClient(app(tmp_path)) as client:
+        other = create(client)
+        assert chat(client, "legacy", QUESTION).status_code == 200
+        assert chat(client, other, "Xin chào").status_code == 200
+        endpoint = "/api/conversations/legacy"
+        assert client.patch(endpoint, json={"title": "   "}).status_code == 422
+        renamed = client.patch(endpoint, json={"title": "  Ôn bài  Deep Learning  "})
+        assert renamed.json() == {"id": "legacy", "custom_title": "Ôn bài Deep Learning"}
+        assert history(client, "legacy")[0]["content"] == QUESTION
+
+    with TestClient(app(tmp_path)) as client:
+        rows = {row["id"]: row for row in client.get("/api/conversations").json()}
+        assert rows["legacy"]["custom_title"] == "Ôn bài Deep Learning"
+        assert rows[other]["title"] == "Xin chào"
+        assert client.delete(endpoint).status_code == 204
+        assert client.get(endpoint + "/messages").status_code == 404
+        assert history(client, other)[0]["content"] == "Xin chào"
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("SELECT COUNT(*) FROM messages WHERE conversation_id='legacy'").fetchone() == (0,)

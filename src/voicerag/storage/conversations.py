@@ -19,7 +19,7 @@ class Conversations:
     def list(self):
         with self.database.connect() as db:
             rows = db.execute(
-                """SELECT c.id, c.created_at,
+                """SELECT c.id, c.created_at, c.custom_title,
                           (SELECT substr(m.content, 1, 96)
                            FROM messages AS m
                            WHERE m.conversation_id = c.id AND m.role = 'user'
@@ -31,6 +31,12 @@ class Conversations:
     def exists(self, conversation_id):
         with self.database.connect() as db:
             return db.execute("SELECT 1 FROM conversations WHERE id=?", (conversation_id,)).fetchone() is not None
+
+    def rename(self, conversation_id, title):
+        with self.database.connect() as db:
+            return db.execute(
+                "UPDATE conversations SET custom_title = ? WHERE id = ?", (title, conversation_id)
+            ).rowcount > 0
 
     def delete(self, conversation_id):
         with self.database.connect() as db:

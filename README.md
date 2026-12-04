@@ -33,7 +33,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe scripts/run_local.py
 ```
 
-Open http://127.0.0.1:8000 in a browser. Ask `Overfitting là gì?`, then `Cái đó là gì?` in the same conversation. Ask `Bài giảng nói gì về học phí?` to check the insufficient-evidence response. For voice, click **Bắt đầu nói**, speak, then click **Gửi câu nói**. Expand a source chip in an answer to read its excerpt. Mock ASR gives the fixed overfitting question for detected speech. Audio replies are prerecorded Vietnamese demo clips. Click **Ngắt** during processing or playback to cancel. Text and voice use the same conversation.
+Open http://127.0.0.1:8000 in a browser. Ask `Overfitting là gì?`, then `Cái đó là gì?` in the same conversation. Ask `Bài giảng nói gì về học phí?` to check the insufficient-evidence response. For voice, click **Bắt đầu nói**, speak, then click **Gửi câu nói**. Expand a source chip in an answer to read its excerpt. Mock ASR gives the fixed overfitting question for detected speech. Audio replies are prerecorded Vietnamese demo clips. Click **Ngắt** during processing or playback to cancel. Text and voice use the same conversation. Hover or focus a history row to open its three-dot menu and rename or delete that conversation.
 
 `configs/app.yaml` sets the port, per-stage timeout, retrieval depth and local database/log paths. Mock, pilot and real runs use separate histories and logs. See [TV6 handover](docs/handover/tv6.md) for the local Qwen/Piper setup and how to try the pilot.
 

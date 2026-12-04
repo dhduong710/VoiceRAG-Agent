@@ -18,6 +18,10 @@ class ChatInput(BaseModel):
     text: str = Field(min_length=1, max_length=4_000)
 
 
+class ConversationRename(BaseModel):
+    title: str = Field(max_length=80)
+
+
 def require_conversation(app, conversation_id):
     if not app.state.conversations.exists(conversation_id):
         raise HTTPException(404, "Không tìm thấy cuộc trò chuyện.")
@@ -56,6 +60,16 @@ async def conversations(request: Request):
 async def messages(conversation_id: str, request: Request):
     require_conversation(request.app, conversation_id)
     return request.app.state.conversations.messages(conversation_id)
+
+
+@router.patch("/conversations/{conversation_id}")
+async def rename_conversation(conversation_id: str, payload: ConversationRename, request: Request):
+    title = " ".join(payload.title.split())
+    if not title:
+        raise HTTPException(422, "Hãy nhập tên hội thoại.")
+    if not request.app.state.conversations.rename(conversation_id, title):
+        raise HTTPException(404, "Không tìm thấy cuộc trò chuyện.")
+    return {"id": conversation_id, "custom_title": title}
 
 
 @router.delete("/conversations/{conversation_id}", status_code=204)

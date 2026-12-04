@@ -15,7 +15,7 @@ TV6 calls these synchronous functions off the event loop. `prepared.query` is se
 
 TV4 receives prior user/assistant pairs from the same conversation. Voice replies contain only acknowledged spoken segments, with `interrupted` status for a partial reply. Interruption with no confirmed segments stores an empty status marker. A failed turn with only a transcript can appear in UI history without entering the LLM's pair history.
 
-Implemented endpoints: POST /api/conversations; GET /api/conversations; GET /api/conversations/{id}/messages; POST /api/chat; DELETE /api/conversations/{id}; WS /ws/voice/{session_id}. Text chat expects JSON with `conversation_id` and `text`.
+Implemented endpoints: POST /api/conversations; GET /api/conversations; GET /api/conversations/{id}/messages; POST /api/chat; PATCH /api/conversations/{id}; DELETE /api/conversations/{id}; WS /ws/voice/{session_id}. Text chat expects JSON with `conversation_id` and `text`.
 
 Voice input starts with JSON `{"type":"start","conversation_id":"…","sample_rate":16000}`, followed by binary little-endian mono PCM16 frames. Send `{"type":"end_input"}` to process the buffered utterance. The demo accepts one active turn per conversation and up to 30 seconds of audio. The VAD receives 20 ms frames and one second of trailing zero padding to flush the last segment. Owners should verify end-of-turn and resource cleanup behavior at handover.
 

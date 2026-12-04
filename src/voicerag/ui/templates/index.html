@@ -87,5 +87,25 @@
       </div>
     </main>
   </div>
+  <div class="conversation-menu" id="conversation-menu" popover="auto" role="menu" aria-label="Thao tác hội thoại">
+    <button id="rename-action" type="button" role="menuitem">Đổi tên</button>
+    <button id="delete-action" type="button" role="menuitem" class="danger-text">Xóa hội thoại</button>
+  </div>
+
+  <dialog class="conversation-dialog" id="conversation-dialog" aria-labelledby="conversation-dialog-title">
+    <form id="conversation-dialog-form">
+      <h2 id="conversation-dialog-title"></h2>
+      <div class="rename-field" id="rename-field">
+        <label for="conversation-name">Tên hội thoại</label>
+        <input id="conversation-name" type="text" maxlength="80" autocomplete="off">
+      </div>
+      <p class="delete-description" id="delete-description" hidden></p>
+      <p class="dialog-error" id="dialog-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="cancel-action" type="button">Hủy</button>
+        <button id="confirm-action" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

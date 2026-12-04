@@ -1,4 +1,5 @@
 import { voiceControls } from "./voice.js";
+import { conversationActions } from "./conversation-actions.js";
 
 const byId = id => document.getElementById(id);
 const history = byId("messages");
@@ -15,6 +16,7 @@ const narrow = window.matchMedia("(max-width: 860px)");
 let rows = [];
 let activeId = "";
 let locked = false;
+const actions = conversationActions({ rename: renameConversation, remove: deleteConversation });
 
 const modeLabels = {
   mock: ["Giả lập", "Bản giả lập dùng câu hỏi và câu trả lời mẫu."],
@@ -42,6 +44,7 @@ function busy(value) {
 }
 
 function toggleSidebar(open, restoreFocus = false) {
+  if (!open) actions.closeMenu();
   sidebar.dataset.open = String(open);
   menu.setAttribute("aria-expanded", String(open));
   scrim.hidden = !open;
@@ -55,7 +58,7 @@ scrim.addEventListener("click", () => toggleSidebar(false, true));
 byId("sidebar-close").addEventListener("click", () => toggleSidebar(false, true));
 narrow.addEventListener("change", () => toggleSidebar(false));
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && sidebar.dataset.open === "true") toggleSidebar(false, true);
+  if (event.key === "Escape" && sidebar.dataset.open === "true" && !actions.isOpen()) toggleSidebar(false, true);
 });
 
 async function request(path, method = "GET", body) {
@@ -73,7 +76,7 @@ async function request(path, method = "GET", body) {
 }
 
 function titleOf(row) {
-  return row.title?.replace(/\s+/g, " ").trim() || "Cuộc trò chuyện mới";
+  return (row.custom_title ?? row.title)?.replace(/\s+/g, " ").trim() || "Cuộc trò chuyện mới";
 }
 
 function dateOf(row) {
@@ -86,13 +89,17 @@ function activeConversation() {
 
 function repaintHistoryLabels() {
   byId("chat-title").textContent = titleOf(activeConversation() ?? {});
-  for (const button of conversations.querySelectorAll("button")) {
-    const row = rows.find(item => item.id === button.dataset.id);
-    const label = row.title?.trim() ? titleOf(row) : "Chưa đặt câu hỏi";
+  for (const wrapper of conversations.querySelectorAll(".history-row")) {
+    const row = rows.find(item => item.id === wrapper.dataset.id);
+    const button = wrapper.querySelector(".history-item");
+    const trigger = wrapper.querySelector(".history-actions");
+    const named = (row.custom_title ?? row.title)?.trim();
+    const label = named ? titleOf(row) : "Chưa đặt câu hỏi";
     button.textContent = label;
     button.title = label + " · " + dateOf(row);
-    if (row.title?.trim()) button.removeAttribute("aria-label");
+    if (named) button.removeAttribute("aria-label");
     else button.setAttribute("aria-label", button.title);
+    trigger.setAttribute("aria-label", "Thao tác: " + label);
     if (row.id === activeId) button.setAttribute("aria-current", "true");
     else button.removeAttribute("aria-current");
   }
@@ -106,7 +113,25 @@ function renderConversations() {
     button.className = "history-item";
     button.dataset.id = row.id;
     button.disabled = locked;
-    fragment.append(button);
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "history-actions";
+    trigger.disabled = locked;
+    trigger.setAttribute("aria-haspopup", "menu");
+    trigger.setAttribute("aria-controls", "conversation-menu");
+    trigger.setAttribute("aria-expanded", "false");
+    const dots = document.createElement("span");
+    dots.className = "more-dots";
+    dots.setAttribute("aria-hidden", "true");
+    trigger.append(dots);
+    trigger.addEventListener("click", () => actions.open(trigger, row, titleOf(row)));
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "history-row";
+    wrapper.dataset.id = row.id;
+    wrapper.append(button, trigger);
+    fragment.append(wrapper);
   }
   conversations.replaceChildren(fragment);
   repaintHistoryLabels();
@@ -206,6 +231,36 @@ async function newChat() {
   renderConversations();
 }
 
+async function renameConversation(id, title) {
+  const updated = await request("conversations/" + id, "PATCH", { title });
+  rows.find(row => row.id === id).custom_title = updated.custom_title;
+  repaintHistoryLabels();
+}
+
+async function deleteConversation(id) {
+  await request("conversations/" + id, "DELETE");
+  const deletedIndex = rows.findIndex(row => row.id === id);
+  rows = rows.filter(row => row.id !== id);
+  if (id !== activeId) {
+    renderConversations();
+    return;
+  }
+
+  activeId = "";
+  history.replaceChildren();
+  empty.hidden = false;
+  chatStatus("");
+  voiceStatus("Micro đang tắt");
+  renderConversations();
+  try {
+    const next = rows[deletedIndex] ?? rows.at(-1);
+    if (next) await selectConversation(next.id);
+    else await newChat();
+  } catch (error) {
+    chatStatus(error.message, true);
+  }
+}
+
 function resizeComposer() {
   question.style.height = "";
   question.style.height = Math.min(question.scrollHeight, 128) + "px";
@@ -251,8 +306,9 @@ for (const button of document.querySelectorAll(".suggestions button")) {
   });
 }
 
+conversations.addEventListener("scroll", actions.closeMenu);
 conversations.addEventListener("click", async event => {
-  const target = event.target.closest("button[data-id]");
+  const target = event.target.closest(".history-item");
   if (!target || locked) return;
   if (target.dataset.id === activeId) {
     toggleSidebar(false, true);
