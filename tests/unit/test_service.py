@@ -9,7 +9,7 @@ from voicerag.llm.service import prepare_query, respond, respond_prepared, respo
 from voicerag.llm.guards import seed_conflict
 
 ROOT=Path(__file__).resolve().parents[2]
-CASES=json.loads((ROOT/'evaluation/qa/service_pilot_v1.json').read_text())
+CASES=json.loads((ROOT/'evaluation/qa/service_pilot_v1.json').read_text(encoding="utf-8"))
 
 class Fake:
     config=LLMConfig()
@@ -98,8 +98,8 @@ def test_benchmark(tmp_path,monkeypatch):
     from benchmark_service import run
     from voicerag.llm.memory import MemoryPolicy
     out=tmp_path/'run';assert run(Fake(),CASES,out,1,MemoryPolicy())==0
-    rows=[json.loads(l) for l in (out/'predictions.jsonl').read_text().splitlines()]
+    rows=[json.loads(l) for l in (out/'predictions.jsonl').read_text(encoding="utf-8").splitlines()]
     assert len(rows)==24 and len({r['case_id'] for r in rows})==24
     assert all(r['model_calls']==0 for r in rows if r['expected_reason'])
-    s=json.loads((out/'summary.json').read_text());assert s['route_correct']==s['route_attempts']==23
+    s=json.loads((out/'summary.json').read_text(encoding="utf-8"));assert s['route_correct']==s['route_attempts']==23
     assert s['required_reason_correct']==s['required_reason_attempts']

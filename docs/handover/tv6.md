@@ -29,6 +29,46 @@ The demo buffers recorded input and synthesized segments, uses one background
 model worker and requires manual recording and interruption. Native model calls
 need to cooperate with cancellation to free the worker immediately.
 
+## Pilot with the TV4 and TV5 releases
+
+TV4 `4b04759` (Qwen3-1.7B Q4_K_M) and TV5 `3cebd12` (Piper, Vietnamese
+`vi_VN-vais1000-medium`) are included in the TV6 integration branch. Start
+`llama-server` separately with the model and context settings in
+[TV4's handover](tv4.md). On Windows, the verified CPU pilot used the official
+[llama.cpp b12864 release](https://github.com/ggml-org/llama.cpp/releases/tag/b12864)
+on port 18080. The [pinned GGUF](https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/blob/daeb8e2d528a760970442092f6bf1e55c3b659eb/Qwen3-1.7B-Q4_K_M.gguf)
+was checked against TV4's recorded SHA-256. The pilot used Piper 1.8.0. TV5's
+download command checks its model and config hashes.
+
+```bash
+python -m pip install -e ".[tts]"
+python -m voicerag.tts download-voice
+llama-server -m models/llm/Qwen3-1.7B-Q4_K_M.gguf --alias qwen3-1.7b --host 127.0.0.1 --port 18080 -c 4096 -np 1 -ngl 0 --jinja
+```
+
+In a separate terminal in the repository root:
+
+```bash
+python scripts/run_local.py --mode pilot --llm-url http://127.0.0.1:18080
+```
+
+Try “Xin chào, hãy tự giới thiệu trong một câu.” for General, “CNN là gì?”
+in a new conversation for Clarify, “Theo tài liệu, overfitting là gì?” for a
+Document answer with sample evidence, and “Theo tài liệu, học phí học kỳ này
+là bao nhiêu?” for an empty-evidence abstention. Voice input still uses mock
+VAD and ASR, so detected speech generates a fixed transcript. Retrieval uses
+an example passage. The LLM then answers and Piper creates audio from the answer
+text at runtime. The pilot uses separate storage and cannot be selected for
+the real evaluation. TV1–TV3 handover is required for the full voice workflow.
+
+Windows pilot, 2026-12-04: 106 tests passed. The running app returned a General
+answer, a clarification, a Document answer with the sample citation, and an
+abstention on a retrieval miss. Chromium used a recorded microphone fixture and
+played the actual Piper WAV (22,050 Hz), then acknowledged it before the
+assistant message was saved. The mock evaluation passed all nine rows. These
+checks verify the integration with a fixture corpus, not inference quality on
+the locked dataset.
+
 ## Reproducing the evaluation
 
 Run a synthetic smoke test:
@@ -51,11 +91,13 @@ ASR case.
 
 ```bash
 python scripts/validate_data.py --asr-model MODEL_ID
-python scripts/run_experiment.py --mode real --asr-model MODEL_ID
+python scripts/run_experiment.py --mode real --baselines B0 B1 --asr-model MODEL_ID
 ```
 
 The real CLI expects the TV3 and TV4 service functions with the model and index
 configuration fixed. TV2 supplies precomputed outputs for the chosen model.
+Real B2 requires an explicit ASR-aware repair service and is gated until TV4
+hands it over. The router's context prefix is a separate feature.
 For every recording, B0 uses the matched reference question, B1 uses the
 recorded ASR transcript and B2 calls query preparation before retrieval. B1
 and B2 give the same transcript to answer generation. All three use the same
@@ -73,8 +115,9 @@ Export text and voice timings after running the app:
 python scripts/export_latency.py --mode mock --log runtime/mock_turns.jsonl --out artifacts/runs/mock-latency
 ```
 
-This exports `E2E_latency.csv` and `latency_summary.csv`. Use `--mode real` and
-`runtime/turns.jsonl` for a real run. Voice timing starts after sending a recording
+This exports `E2E_latency.csv` and `latency_summary.csv`. Use `--mode pilot` with
+`runtime/pilot_turns.jsonl` for pilot timings or `--mode real` with
+`runtime/turns.jsonl` for real timings. Voice timing starts after sending a recording
 and includes completed playback or the point of failure/interruption. The log
 excludes chat text and audio.
 

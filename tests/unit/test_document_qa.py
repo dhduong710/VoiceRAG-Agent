@@ -89,10 +89,10 @@ def test_special_token_escape():
 def test_benchmark_mock(tmp_path,monkeypatch):
     root=Path(__file__).resolve().parents[2];monkeypatch.syspath_prepend(str(root/'scripts'))
     from benchmark_document_qa import run
-    cases=json.loads((root/'evaluation/qa/document_pilot_v1.json').read_text());out=tmp_path/'run'
+    cases=json.loads((root/'evaluation/qa/document_pilot_v1.json').read_text(encoding="utf-8"));out=tmp_path/'run'
     assert run(Fake(),cases,out,1,MemoryPolicy())==0
-    rows=[json.loads(l) for l in (out/'predictions.jsonl').read_text().splitlines()]
+    rows=[json.loads(l) for l in (out/'predictions.jsonl').read_text(encoding="utf-8").splitlines()]
     assert len(rows)==24
     row=next(r for r in rows if r['case_id']=='D09' and r['arm']=='document')
     assert row['action']=='abstain' and row['model_called'] is False
-    assert len(json.loads((out/'review_key.json').read_text()))==24
+    assert len(json.loads((out/'review_key.json').read_text(encoding="utf-8")))==24

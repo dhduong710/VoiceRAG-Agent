@@ -26,7 +26,9 @@ class Settings:
     log: Path = Path("runtime/mock_turns.jsonl")
     timeout: float = 10.0
     top_k: int = 5
-    voice_id: str = "default"
+    voice_id: str = ""
+    llm_config: Path = Path("configs/llm.yaml")
+    llm_url: str | None = None
 
 
 def create_app(settings=None, services=None):
@@ -38,8 +40,10 @@ def create_app(settings=None, services=None):
         app.state.conversations = Conversations(Database(settings.db))
         app.state.active = ActiveTurns()
         app.state.log = TurnLog(settings.log, settings.mode)
-        app.state.pipeline = Pipeline(services or load_services(settings.mode),
-                                      settings.timeout, settings.top_k, settings.voice_id)
+        selected = services or load_services(
+            settings.mode, llm_config=settings.llm_config, llm_url=settings.llm_url,
+        )
+        app.state.pipeline = Pipeline(selected, settings.timeout, settings.top_k, settings.voice_id)
         try:
             yield
         finally:

@@ -10,7 +10,7 @@ STAGES = ("vad", "asr", "prepare_query", "retrieve", "respond", "tts", "playback
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", required=True, choices=("mock", "real"))
+    parser.add_argument("--mode", required=True, choices=("mock", "pilot", "real"))
     parser.add_argument("--log", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()

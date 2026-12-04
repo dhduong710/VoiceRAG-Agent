@@ -59,7 +59,7 @@ def test_paired_benchmark_and_manual_scores(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(root / 'scripts'))
     from benchmark_general_qa import run, score
     from benchmark_llm_pilot import QUESTIONS
-    cases = json.loads((root / 'evaluation/qa/general_pilot_v1.json').read_text())
+    cases = json.loads((root / 'evaluation/qa/general_pilot_v1.json').read_text(encoding="utf-8"))
     assert [(c['id'], c['question']) for c in cases[:10]] == QUESTIONS
     class FakeBackend:
         config = LLMConfig()
@@ -67,7 +67,7 @@ def test_paired_benchmark_and_manual_scores(tmp_path, monkeypatch):
             return GenerationResult('mock', 10, 20, 5, 'stop')
     out = tmp_path / 'run'
     assert run(FakeBackend(), cases, out, 1, 'gpu') == 0
-    summary = json.loads((out / 'summary.json').read_text())
+    summary = json.loads((out / 'summary.json').read_text(encoding="utf-8"))
     assert all(s['attempts'] == 16 for s in summary.values())
     with pytest.raises(ValueError, match='Incomplete'):
         score(out)
@@ -78,6 +78,6 @@ def test_paired_benchmark_and_manual_scores(tmp_path, monkeypatch):
     with (out / 'review.csv').open('w', encoding='utf-8-sig', newline='') as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(rows)
     score(out)
-    assert json.loads((out / 'quality_summary.json').read_text())['all']['general_v2']['full_correct_rate'] == 1
+    assert json.loads((out / 'quality_summary.json').read_text(encoding="utf-8"))['all']['general_v2']['full_correct_rate'] == 1
     with pytest.raises(FileExistsError):
         run(FakeBackend(), cases, out, 1, 'gpu')

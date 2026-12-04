@@ -35,11 +35,19 @@ class Conversations:
 
     def history(self, conversation_id):
         with self.database.connect() as db:
-            rows = list(db.execute(
-                "SELECT role, content, status FROM messages WHERE conversation_id=? ORDER BY id DESC LIMIT 24",
+            pairs = list(db.execute(
+                """SELECT u.content AS question, a.content AS answer, a.status AS answer_status
+                   FROM messages AS u
+                   JOIN messages AS a ON a.conversation_id = u.conversation_id
+                                     AND a.request_id = u.request_id AND a.role = 'assistant'
+                   WHERE u.conversation_id = ? AND u.role = 'user' AND u.status = 'completed'
+                   ORDER BY u.id DESC LIMIT 12""",
                 (conversation_id,),
             ))
-            return [ChatMessage(**dict(row)) for row in reversed(rows)]
+        return [message for pair in reversed(pairs) for message in (
+            ChatMessage("user", pair["question"]),
+            ChatMessage("assistant", pair["answer"], pair["answer_status"]),
+        )]
 
     @staticmethod
     def _write(db, conversation_id, request_id, role, content, status, citations):
@@ -61,6 +69,18 @@ class Conversations:
     def save_transcript(self, conversation_id, turn):
         with self.database.connect() as db:
             self._write(db, conversation_id, turn.request_id, "user", turn.transcript, "completed", [])
+
+    def mark_interrupted(self, conversation_id, turn):
+        # An empty status marker records an interrupted response with no confirmed playback.
+        # A previously confirmed portion (or an already completed reply) is left intact.
+        with self.database.connect() as db:
+            db.execute(
+                """INSERT INTO messages (conversation_id, request_id, role, content, status, citations)
+                   SELECT conversation_id, request_id, 'assistant', '', 'interrupted', '[]'
+                   FROM messages WHERE conversation_id=? AND request_id=? AND role='user'
+                   ON CONFLICT(conversation_id, request_id, role) DO NOTHING""",
+                (conversation_id, turn.request_id),
+            )
 
     def save_played(self, conversation_id, turn, played_count):
         complete = played_count == len(turn.audio)

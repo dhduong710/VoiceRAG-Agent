@@ -74,8 +74,8 @@ def test_benchmark_mock(tmp_path,monkeypatch):
         config=LLMConfig()
         def count_prompt_tokens(self,m,t=None):return count(m)
         def generate(self,m,cancel_token=None):return GenerationResult('ok',1,count(m),2,'stop')
-    cases=json.loads((root/'evaluation/qa/memory_pilot_v1.json').read_text());out=tmp_path/'run'
+    cases=json.loads((root/'evaluation/qa/memory_pilot_v1.json').read_text(encoding="utf-8"));out=tmp_path/'run'
     assert run(B(),cases,out,1,MemoryPolicy())==0
-    rows=[json.loads(l) for l in (out/'predictions.jsonl').read_text().splitlines()];assert len(rows)==24
+    rows=[json.loads(l) for l in (out/'predictions.jsonl').read_text(encoding="utf-8").splitlines()];assert len(rows)==24
     assert all(r['included_turns']==0 for r in rows if r['arm']=='no_memory')
     assert next(r for r in rows if r['case_id']=='M12' and r['arm']=='memory')['included_turns']==6

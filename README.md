@@ -2,7 +2,7 @@
 
 An Intelligent Speech-to-Speech Conversational AI System with Retrieval-Augmented Generation (IT3320E).
 
-**Status:** TV6 integration demo. Text chat and push-to-talk run with deterministic mock modules. Conversations share SQLite history. The real service entry points still need the TV1–TV5 implementations.
+**Status:** TV6 integration demo. Mock mode runs independently. Pilot mode connects the TV4 LLM/QA and TV5 TTS to the app, with mock VAD, ASR and retrieval. Full real mode requires TV1–TV3 handover.
 
 ## Local setup (Ubuntu / WSL, Python 3.10+)
 
@@ -35,7 +35,7 @@ python -m venv .venv
 
 Open http://127.0.0.1:8000 in a browser. Ask `Overfitting là gì?`, then `Cái đó là gì?` in the same conversation. Ask `Bài giảng nói gì về học phí?` to check the insufficient-evidence response. For voice, click **Bắt đầu ghi âm**, speak, then click **Dừng ghi âm và gửi**. Mock ASR gives the fixed overfitting question for detected speech. Audio replies are prerecorded Vietnamese demo clips. Click **Ngắt** during processing or playback to cancel. Text and voice use the same conversation.
 
-`configs/app.yaml` sets the port, per-stage timeout, retrieval depth and local database/log paths. `--mode real` loads the owners' existing service entry points directly and returns an unavailable error for unimplemented modules. Mock and real logs/databases use separate paths by default.
+`configs/app.yaml` sets the port, per-stage timeout, retrieval depth and local database/log paths. Mock, pilot and real runs use separate histories and logs. See [TV6 handover](docs/handover/tv6.md) for the local Qwen/Piper setup and how to try the pilot.
 
 ## Ownership
 

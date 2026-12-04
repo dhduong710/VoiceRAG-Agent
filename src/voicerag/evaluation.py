@@ -162,10 +162,10 @@ def score(case, row, top_k):
     return result
 
 
-async def evaluate(pipeline, cases, mode):
+async def evaluate(pipeline, cases, mode, baselines=BASELINES):
     rows = []
     for case in cases:
-        for baseline in BASELINES:
+        for baseline in baselines:
             turn = Turn(transcript=case.question if baseline == "B0" else case.transcript)
             turn.confidence = None if baseline == "B0" else case.confidence
             status, error = "ok", None
@@ -180,6 +180,7 @@ async def evaluate(pipeline, cases, mode):
             row = {
                 "mode": mode, "baseline": baseline, "question_id": case.question_id,
                 "audio_id": case.audio_id, "condition": case.condition, "answerable": case.answerable,
+                "route": turn.route,
                 "status": status, "error": error, "transcript": turn.transcript,
                 "retrieval_query": turn.query, "action": turn.answer.action if turn.answer else None,
                 "answer": turn.answer.text if turn.answer else None,
@@ -206,8 +207,8 @@ METRICS = (
 
 def summarize(rows):
     summary = []
-    for baseline in BASELINES:
-        for condition in (None, *sorted({r["condition"] for r in rows})):
+    for baseline in sorted({r["baseline"] for r in rows}):
+        for condition in (None, *sorted({r["condition"] for r in rows if r["baseline"] == baseline})):
             group = [r for r in rows if r["baseline"] == baseline
                      and (condition is None or r["condition"] == condition)]
             durations = [r["elapsed_ms"] for r in group]

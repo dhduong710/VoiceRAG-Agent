@@ -96,6 +96,8 @@ class VoiceConnection:
         except (asyncio.CancelledError, TurnCancelled):
             token.cancel()
             status = "interrupted"
+            if turn.transcript:
+                self.app.conversations.mark_interrupted(self.conversation_id, turn)
             await self.send("response_cancelled", turn)
         finally:
             self.awaiting = None

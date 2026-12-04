@@ -1,14 +1,13 @@
 """One shared pipeline for the app and the evaluation runner."""
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from time import perf_counter
 from uuid import uuid4
 
-from voicerag.agent.cancel import CancelToken
 from voicerag.agent.services import Services
 from voicerag.common.errors import ErrorCode, VoiceRAGError
-from voicerag.common.schemas import Answer, AudioChunk, Passage, SpeechSegment
+from voicerag.common.schemas import Answer, AudioChunk, Passage, PreparedQuery, SpeechSegment
 
 SAMPLE_RATE = 16_000
 MAX_PCM_BYTES = SAMPLE_RATE * 2 * 30
@@ -41,7 +40,7 @@ class Turn:
 
 class Pipeline:
     def __init__(self, services: Services, timeout_s: float = 10, top_k: int = 5,
-                 voice_id: str = "default"):
+                 voice_id: str = ""):
         self.services = services
         self.timeout_s = timeout_s
         self.top_k = top_k
@@ -132,33 +131,31 @@ class Pipeline:
         return chunks
 
     async def answer(self, turn, history, token, *, evaluation=None):
-        # B0/B1/B2 share the document route and generation input. Only B2 repairs
-        # the retrieval query; its clarification decision is recorded separately.
-        turn.query = turn.transcript
-        turn.route = "document" if evaluation else ""
-        if evaluation in (None, "B2"):
+        if evaluation is None:
             prepared = await self.stage(turn, "prepare_query", token, self.services.prepare_query,
                                         turn.transcript, history, turn.confidence)
-            turn.query = prepared.query
-            if not evaluation:
-                turn.route = prepared.route
-            if prepared.action in {"clarify", "abstain"} or prepared.route == "clarify":
-                if not evaluation:
-                    turn.route = "clarify"
-                action = "abstain" if prepared.action == "abstain" else "clarify"
-                turn.answer = (Answer("Mình chưa có đủ căn cứ trong tài liệu.", action="abstain")
-                               if action == "abstain" else
-                               Answer("Bạn có thể nói rõ hơn câu hỏi không?", action="clarify"))
-                return turn
+        elif evaluation in {"B0", "B1"}:
+            prepared = PreparedQuery(turn.transcript, turn.transcript, "document")
+        elif evaluation == "B2" and self.services.repair_query is not None:
+            repaired = await self.stage(turn, "repair_query", token, self.services.repair_query,
+                                        turn.transcript, history, turn.confidence)
+            # B2 changes retrieval input only, or explicitly asks for clarification.
+            clarify = repaired.action == "clarify" or repaired.route == "clarify"
+            prepared = replace(repaired, transcript=turn.transcript,
+                               route="clarify" if clarify else "document",
+                               action="clarify" if clarify else "answer")
+        else:
+            raise ValueError(f"Unsupported baseline or missing query-repair service: {evaluation}")
+
+        turn.query = prepared.query
+        turn.route = prepared.route
         if turn.route == "document":
             turn.passages = await self.stage(turn, "retrieve", token, self.services.retrieve,
                                              turn.query, self.top_k)
-            if not turn.passages:
-                turn.answer = Answer("Mình chưa tìm thấy căn cứ trong tài liệu.", action="abstain")
-                return turn
-        generation_query = turn.transcript if evaluation else turn.query
-        turn.answer = await self.stage(turn, "respond", token, self.services.respond,
-                                       generation_query, history, turn.passages, token)
+        # TV4 answers the original transcript and handles clarify/empty evidence.
+        # A retriever failure exits above as a stage error, not an empty result.
+        turn.answer = await self.stage(turn, "respond", token, self.services.respond_prepared,
+                                       prepared, history, turn.passages, token)
         allowed = {passage.chunk_id: passage for passage in turn.passages}
         turn.answer = Answer(turn.answer.text,
                              [allowed[p.chunk_id] for p in turn.answer.citations if p.chunk_id in allowed],

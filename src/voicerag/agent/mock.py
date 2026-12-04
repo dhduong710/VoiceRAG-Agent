@@ -48,7 +48,12 @@ class MockServices:
     def retrieve(self, query, top_k):
         return [PASSAGE][:top_k] if "overfitting" in query.casefold() else []
 
-    def respond(self, query, history, passages, cancel_token):
+    def respond_prepared(self, prepared, history, passages, cancel_token):
+        query = prepared.transcript
+        if prepared.route == "clarify":
+            return Answer("Bạn có thể nói rõ hơn câu hỏi không?", action="clarify")
+        if prepared.route == "document" and not passages:
+            return Answer("Mình chưa tìm thấy căn cứ trong tài liệu.", action="abstain")
         if query.casefold() == "demo:timeout":
             cancel_token.wait(15)
         if passages:

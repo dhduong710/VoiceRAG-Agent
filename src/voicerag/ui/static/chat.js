@@ -56,7 +56,8 @@ async function refresh() {
   history.replaceChildren();
   for (const row of rows) {
     const label = row.role === "user" ? "Bạn" : "VoiceRAG";
-    message(row.status === "interrupted" ? label + " (đã ngắt)" : label, row.content, row.citations);
+    const content = row.status === "interrupted" && !row.content ? "Chưa có đoạn nào được phát xong." : row.content;
+    message(row.status === "interrupted" ? label + " (đã ngắt)" : label, content, row.citations);
   }
 }
 
@@ -115,9 +116,11 @@ voiceControls({ record, interrupt: byId("interrupt"), player: byId("playback"),
 busy(true);
 try {
   const { mode } = await request("health");
-  byId("mode").textContent = mode === "mock"
-    ? "Chế độ giả lập · câu hỏi từ micro và câu trả lời dùng dữ liệu mẫu."
-    : "Chế độ module thật";
+  byId("mode").textContent = {
+    mock: "Chế độ giả lập · câu hỏi từ micro và câu trả lời dùng dữ liệu mẫu.",
+    pilot: "Thử TV4/TV5 · LLM và giọng đọc thật, nhận diện giọng nói và tài liệu dùng dữ liệu mẫu.",
+    real: "Chế độ module thật",
+  }[mode];
   await list();
   if (!conversations.options.length) await newChat();
   busy(false);

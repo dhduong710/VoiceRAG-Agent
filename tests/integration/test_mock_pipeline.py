@@ -1,5 +1,6 @@
 """Exercise the app boundary, pipeline, fixtures and shared SQLite history."""
 from dataclasses import replace
+from functools import partial
 import json
 import struct
 
@@ -9,6 +10,8 @@ from voicerag.agent.mock import ANSWER, QUESTION
 from voicerag.agent.services import load_services
 from voicerag.api.main import Settings, create_app
 from voicerag.common.schemas import ASRResult, AudioChunk
+from voicerag.llm.backend import GenerationResult, LLMConfig
+from voicerag.llm.service import prepare_query, respond_prepared
 
 
 def app(tmp_path, *, timeout=2, mode="mock", services=None):
@@ -127,6 +130,98 @@ def test_silence_tts_failure_and_timeout(tmp_path):
 
 def test_real_mode_exposes_missing_module_without_fallback(tmp_path):
     with TestClient(app(tmp_path, mode="real")) as client:
-        res = chat(client, create(client), QUESTION)
+        res = chat(client, create(client), "Theo tài liệu, Overfitting là gì?")
         assert res.status_code == 503
         assert res.json()["error"]["code"] == "MODEL_UNAVAILABLE"
+        assert res.json()["error"]["stage"] == "retrieve"
+
+
+class QAProbe:
+    config = LLMConfig()
+
+    def __init__(self):
+        self.prompts = []
+
+    def count_prompt_tokens(self, messages, cancel_token=None):
+        return 10 * len(messages)
+
+    def generate(self, messages, cancel_token=None):
+        self.prompts.append(messages)
+        if messages[-1]["content"].startswith("{"):
+            reply = json.dumps({"action": "answer", "answer": "Mô hình dễ dự đoán kém trên dữ liệu mới.",
+                                "citations": ["E1"]})
+        else:
+            reply = "Xin chào! Mình là trợ lý hỏi đáp."
+        return GenerationResult(reply, 1, 10 * len(messages), 8, "stop")
+
+
+def test_tv4_routes_and_uses_original_question_for_generation(tmp_path):
+    backend = QAProbe()
+    queries = []
+    demo = load_services("mock")
+
+    def retrieve(query, top_k):
+        queries.append(query)
+        return demo.retrieve(query, top_k)
+
+    services = replace(demo, retrieve=retrieve, prepare_query=prepare_query,
+                       respond_prepared=partial(respond_prepared, backend=backend))
+    with TestClient(app(tmp_path, mode="pilot", services=services)) as client:
+        cid = create(client)
+        general = chat(client, cid, "Xin chào!").json()
+        assert general["route"] == "general" and general["answer"]["action"] == "answer"
+        clarified = chat(client, create(client), "CNN là gì?").json()
+        assert clarified["answer"]["action"] == "clarify" and "kênh truyền hình" in clarified["answer"]["text"]
+        assert not queries and len(backend.prompts) == 1
+
+        doc = chat(client, cid, "Theo tài liệu, overfitting là gì?").json()
+        assert doc["route"] == "document" and doc["answer"]["citations"][0]["chunk_id"] == "mock-overfitting"
+        follow = "Nó có ưu điểm gì?"
+        assert chat(client, cid, follow).json()["answer"]["action"] == "answer"
+        assert queries[-1] == "Theo tài liệu, overfitting là gì?\n" + follow
+        assert json.loads(backend.prompts[-1][-1]["content"])["question"] == follow
+
+        missing = chat(client, cid, "Theo tài liệu, học phí là bao nhiêu?").json()
+        assert missing["route"] == "document" and missing["answer"]["action"] == "abstain"
+        assert not missing["answer"]["citations"] and len(backend.prompts) == 3
+
+
+def test_tv4_history_uses_complete_pairs_after_failed_and_interrupted_voice(tmp_path):
+    backend = QAProbe()
+
+    def transcribe(segment, language_hint):
+        return ASRResult("Xin chào!", language_hint)
+
+    def fail_first(text, voice_id, response_id, token):
+        if not played:
+            played.append(True)
+            raise RuntimeError("TTS not available")
+        yield AudioChunk(b"sample", "wav", 16000, 10, response_id, "w", 0, text)
+
+    played = []
+    services = replace(load_services("mock"), transcribe=transcribe, synthesize=fail_first,
+                       prepare_query=prepare_query,
+                       respond_prepared=partial(respond_prepared, backend=backend))
+    with TestClient(app(tmp_path, mode="pilot", services=services)) as client:
+        cid = create(client)
+        with client.websocket_connect("/ws/voice/history") as socket:
+            send_audio(socket, cid, struct.pack("<h", 2000) * 3200)
+            assert until(socket, "error")["error"]["code"] == "TTS_FAILED"
+            assert until(socket, "audio_end")["status"] == "failed"
+            send_audio(socket, cid, struct.pack("<h", 2000) * 3200)
+            until(socket, "audio_chunk")
+            socket.send_json({"type": "interrupt"})
+            assert until(socket, "audio_end")["status"] == "interrupted"
+
+        rows = history(client, cid)
+        assert [row["role"] for row in rows] == ["user", "user", "assistant"]
+        assert rows[-1]["status"] == "interrupted" and rows[-1]["content"] == ""
+        res = chat(client, cid, "Cảm ơn bạn.")
+        assert res.status_code == 200
+        messages = backend.prompts[-1]
+        assert [m["role"] for m in messages] == ["system", "user", "assistant", "user"]
+        assert "no assistant text was confirmed played" in messages[2]["content"]
+        assert "Xin chào! Mình là trợ lý hỏi đáp." not in messages[2]["content"]
+        other = create(client)
+        assert chat(client, other, "Cảm ơn bạn.").status_code == 200
+        assert [m["role"] for m in backend.prompts[-1]] == ["system", "user"]

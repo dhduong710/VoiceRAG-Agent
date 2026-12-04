@@ -8,10 +8,12 @@ Shared types in `voicerag.common.schemas`; service entry points in each package.
 | asr.transcribe | SpeechSegment, language_hint -> ASRResult |
 | rag.retrieve | query, top_k -> list[Passage] |
 | llm.prepare_query | transcript, history, confidence_proxy -> PreparedQuery |
-| llm.respond | query, history, passages, cancel_token -> Answer |
+| llm.respond_prepared | PreparedQuery, history, passages, cancel_token -> Answer |
 | tts.synthesize | text, voice_id, response_id, cancel_token -> Iterator[AudioChunk] |
 
-TV6 calls these synchronous functions off the event loop. The integration demo uses injected mocks or the existing service entry points in real mode. Optional streaming LLM inference requires coordinated revision.
+TV6 calls these synchronous functions off the event loop. `prepared.query` is sent to retrieval only. TV4 uses the original `prepared.transcript` to generate its answer. General and Clarify skip retrieval. Document passes an empty list to TV4 after a valid retrieval miss, which produces abstention. A retrieval exception is a stage failure. Only `Answer.text` goes to TTS.
+
+TV4 receives prior user/assistant pairs from the same conversation. Voice replies contain only acknowledged spoken segments, with `interrupted` status for a partial reply. Interruption with no confirmed segments stores an empty status marker. A failed turn with only a transcript can appear in UI history without entering the LLM's pair history.
 
 Implemented endpoints: POST /api/conversations; GET /api/conversations; GET /api/conversations/{id}/messages; POST /api/chat; DELETE /api/conversations/{id}; WS /ws/voice/{session_id}. Text chat expects JSON with `conversation_id` and `text`.
 

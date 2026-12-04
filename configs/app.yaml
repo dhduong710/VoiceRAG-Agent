@@ -3,9 +3,12 @@ host: 127.0.0.1
 port: 8000
 mode: mock
 mock_chat_db: runtime/mock_chat.sqlite3
+pilot_chat_db: runtime/pilot_chat.sqlite3
 chat_db: runtime/chat.sqlite3
 mock_turn_log: runtime/mock_turns.jsonl
+pilot_turn_log: runtime/pilot_turns.jsonl
 turn_log: runtime/turns.jsonl
 stage_timeout_s: 10
+model_stage_timeout_s: 60
 top_k: 5
-voice_id: default
+voice_id: null
