@@ -29,12 +29,22 @@ def build_context(query: str, history: Sequence[ChatMessage], count_tokens: Call
     Interrupted assistant content MUST already be the ACK-confirmed spoken prefix.
     Empty interrupted assistant turns are omitted as a pair, not invented.
     """
+    return select_context(build_general_prompt(query, profile), history, count_tokens,
+                          max_output_tokens, policy)
+
+
+def select_context(base: list[dict[str, str]], history: Sequence[ChatMessage],
+                   count_tokens: Callable, max_output_tokens: int,
+                   policy: MemoryPolicy = MemoryPolicy()) -> ContextSelection:
+    """Shared budget selection for a fixed system message and final user message."""
+    if (len(base) != 2 or [m.get('role') for m in base] != ['system', 'user']
+            or any(not isinstance(m.get('content'), str) or not m['content'].strip() for m in base)):
+        raise ValueError('Expected system and user base messages')
     if policy.max_history_turns < 0 or policy.safety_tokens < 0 or max_output_tokens < 1:
         raise ValueError('Invalid memory policy')
     budget = policy.context_size - max_output_tokens - policy.safety_tokens
     if budget <= 0:
         raise ValueError('Invalid context budget')
-    base = build_general_prompt(query, profile)
     if len(history) % 2:
         raise ValueError('History must contain prior complete user/assistant pairs')
     pairs = []
