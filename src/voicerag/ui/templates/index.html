@@ -3,31 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VoiceRAG-Agent</title>
+  <meta name="theme-color" content="#f5f6f2">
+  <title>VoiceRAG · Hỏi đáp bài giảng</title>
   <link rel="stylesheet" href="/static/app.css">
   <script type="module" src="/static/chat.js"></script>
 </head>
 <body>
-  <main>
-    <h1>VoiceRAG-Agent</h1>
-    <p id="mode"></p>
-    <div class="controls">
-      <label for="conversations">Cuộc trò chuyện</label>
-      <select id="conversations"></select>
-      <button id="new-chat" type="button">Cuộc trò chuyện mới</button>
-    </div>
-    <section id="messages" aria-label="Lịch sử hội thoại" aria-live="polite"></section>
-    <form id="chat-form" class="controls">
-      <label for="question">Câu hỏi</label>
-      <input id="question" maxlength="4000" placeholder="Overfitting là gì?" required>
-      <button id="send" type="submit">Gửi</button>
-    </form>
-    <div class="controls">
-      <button id="record" type="button">Bắt đầu ghi âm</button>
-      <button id="interrupt" type="button" disabled>Ngắt</button>
-    </div>
-    <audio id="playback" controls hidden></audio>
-    <p id="status" role="status"></p>
-  </main>
+  <div class="workspace">
+    <button type="button" class="sidebar-scrim" id="sidebar-scrim" tabindex="-1" aria-hidden="true" hidden></button>
+    <aside class="sidebar" id="sidebar" aria-labelledby="history-heading">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+        <span>VoiceRAG</span>
+        <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Đóng lịch sử">
+          <span class="icon icon-close" aria-hidden="true"></span>
+        </button>
+      </div>
+      <button type="button" class="new-chat" id="new-chat">
+        <span class="icon icon-plus" aria-hidden="true"></span> Cuộc trò chuyện mới
+      </button>
+      <h2 class="history-heading" id="history-heading">Lịch sử</h2>
+      <nav class="history-list" id="conversations" aria-label="Các cuộc trò chuyện"></nav>
+    </aside>
+
+    <main class="stage" id="stage">
+      <header class="page-header">
+        <div class="page-heading">
+          <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Mở lịch sử" aria-controls="sidebar" aria-expanded="false">
+            <span class="icon icon-menu" aria-hidden="true"></span>
+          </button>
+          <h1>Hỏi đáp bài giảng</h1>
+        </div>
+        <span class="mode" id="mode" hidden></span>
+      </header>
+
+      <div class="study">
+        <section class="chat-card" aria-label="Cuộc trò chuyện">
+          <div class="chat-header">
+            <h2 id="chat-title">Cuộc trò chuyện mới</h2>
+          </div>
+          <div class="thread" id="thread">
+            <div class="empty" id="empty">
+              <span class="empty-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+              <h3>Bạn muốn hỏi gì?</h3>
+              <p>Nói hoặc gõ câu hỏi để bắt đầu.</p>
+              <div class="suggestions" aria-label="Câu hỏi gợi ý">
+                <button type="button" data-question="Theo tài liệu, overfitting là gì?">Overfitting là gì?<span aria-hidden="true">↗</span></button>
+                <button type="button" data-question="CNN là gì?">CNN là gì?<span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+            <div id="messages" class="messages" role="log" aria-label="Tin nhắn" aria-live="polite"></div>
+          </div>
+          <form class="composer" id="chat-form">
+            <p class="chat-status" id="chat-status" role="status"></p>
+            <div class="composer-box">
+              <label class="sr-only" for="question">Nhập câu hỏi</label>
+              <textarea id="question" rows="1" maxlength="4000" placeholder="Nhập câu hỏi…" required></textarea>
+              <button class="send" id="send" type="submit" aria-label="Gửi câu hỏi" title="Gửi câu hỏi">
+                <span class="icon icon-arrow-up" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="voice-card" id="voice-card" data-phase="idle" aria-labelledby="voice-heading">
+          <h2 id="voice-heading">Hỏi bằng giọng nói</h2>
+          <p class="voice-status" id="status" role="status">Micro đang tắt</p>
+          <button type="button" class="voice-control" id="record" aria-describedby="status voice-note">
+            <span class="orbit" aria-hidden="true">
+              <span class="orb"></span>
+              <span class="wave"><i></i><i></i><i></i><i></i><i></i></span>
+            </span>
+            <span class="record-label" id="record-label">Bắt đầu nói</span>
+          </button>
+          <div class="voice-actions">
+            <button type="button" class="interrupt" id="interrupt" hidden disabled>
+              <span class="icon icon-stop" aria-hidden="true"></span> Ngắt
+            </button>
+            <audio id="playback" controls hidden aria-label="Phát câu trả lời"></audio>
+          </div>
+          <p class="voice-note" id="voice-note"></p>
+        </section>
+      </div>
+    </main>
+  </div>
 </body>
 </html>

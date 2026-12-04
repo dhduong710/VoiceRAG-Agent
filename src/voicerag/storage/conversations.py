@@ -18,7 +18,15 @@ class Conversations:
 
     def list(self):
         with self.database.connect() as db:
-            return [dict(row) for row in db.execute("SELECT * FROM conversations ORDER BY rowid DESC")]
+            rows = db.execute(
+                """SELECT c.id, c.created_at,
+                          (SELECT substr(m.content, 1, 96)
+                           FROM messages AS m
+                           WHERE m.conversation_id = c.id AND m.role = 'user'
+                           ORDER BY m.id LIMIT 1) AS title
+                   FROM conversations AS c ORDER BY c.rowid DESC"""
+            )
+            return [dict(row) for row in rows]
 
     def exists(self, conversation_id):
         with self.database.connect() as db:
