@@ -88,7 +88,9 @@ function activeConversation() {
 }
 
 function repaintHistoryLabels() {
-  byId("chat-title").textContent = titleOf(activeConversation() ?? {});
+  const title = titleOf(activeConversation() ?? {});
+  byId("chat-title").textContent = title;
+  document.title = "VoiceRAG · " + title;
   for (const wrapper of conversations.querySelectorAll(".history-row")) {
     const row = rows.find(item => item.id === wrapper.dataset.id);
     const button = wrapper.querySelector(".history-item");

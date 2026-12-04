@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f2">
-  <title>VoiceRAG · Hỏi đáp bài giảng</title>
+  <title>VoiceRAG · Cuộc trò chuyện mới</title>
   <link rel="stylesheet" href="/static/app.css">
   <script type="module" src="/static/chat.js"></script>
 </head>
@@ -32,16 +32,13 @@
           <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Mở lịch sử" aria-controls="sidebar" aria-expanded="false">
             <span class="icon icon-menu" aria-hidden="true"></span>
           </button>
-          <h1>Hỏi đáp bài giảng</h1>
+          <h1 id="chat-title">Cuộc trò chuyện mới</h1>
         </div>
         <span class="mode" id="mode" hidden></span>
       </header>
 
       <div class="study">
         <section class="chat-card" aria-label="Cuộc trò chuyện">
-          <div class="chat-header">
-            <h2 id="chat-title">Cuộc trò chuyện mới</h2>
-          </div>
           <div class="thread" id="thread">
             <div class="empty" id="empty">
               <span class="empty-mark" aria-hidden="true"><span></span><span></span><span></span></span>

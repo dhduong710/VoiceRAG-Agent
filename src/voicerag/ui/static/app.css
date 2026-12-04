@@ -79,6 +79,7 @@
   }
 
   .page-heading {
+    flex: 1 1 12rem;
     display: flex;
     align-items: center;
     gap: .8rem;
@@ -86,6 +87,8 @@
   }
 
   .page-heading h1 {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: clamp(1.45rem, 2.85vw, 2.25rem);
     letter-spacing: -.045em;
     line-height: 1.15;
@@ -342,6 +345,7 @@
   #confirm-action.danger-button { background: #9c3128; }
 
   .menu-toggle {
+    flex: none;
     display: none;
     place-items: center;
     width: 2.55rem;
@@ -372,22 +376,6 @@
     border-radius: 50%;
     background: #a17832;
     content: "";
-  }
-
-  .chat-header {
-    display: flex;
-    align-items: center;
-    min-height: 3.75rem;
-    padding: .85rem clamp(.95rem, 3vw, 1.65rem);
-    border-bottom: 1px solid #edf0ea;
-  }
-  .chat-header h2 {
-    min-width: 0;
-    overflow: hidden;
-    font-size: .93rem;
-    font-weight: 650;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .empty {
@@ -749,7 +737,6 @@
     .voice-note { grid-column: 1 / -1; margin-top: .5rem; padding: .45rem 0 0; }
     .chat-card { min-height: 24rem; }
     .thread { min-height: 16rem; max-height: max(21rem, 62dvh); }
-    .chat-header { min-height: 3rem; }
     .message-body { max-width: 98%; }
   }
 
