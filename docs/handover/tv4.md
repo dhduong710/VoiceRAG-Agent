@@ -142,3 +142,26 @@ AI-assisted review, not independent/blinded; full scenario rubric for both arms.
 `document.answer_document(query, history, passages, backend, policy, cancel_token)` returns `DocumentResult` with shared `Answer`, reason, optional raw generation and context. Explicit document route, no retrieval or general fallback. Empty passages => deterministic abstain without inference; nonempty evidence mapped to per-request E1/E2 IDs, prompt asks strict JSON action/answer/citations. Structural parser requires complete JSON, finish_reason stop, valid unique nonempty citation IDs for answer, and maps IDs to the original Passage objects. Invalid JSON/IDs/truncated output => canonical abstention with diagnostic reason; no auto-repair. Empty/malformed/duplicate evidence metadata rejected as appropriate; history uses prior committed ACK-confirmed text only. Reuse context budget; do not silently truncate evidence or question. Overflow raises error for orchestrator to handle. No semantic entailment guarantee; valid ID can still support a false claim poorly, and prompt injection is not fully prevented. Real corpus metadata must match TV3 contract (1-based page); no shared schemas/service change, router/service integration deferred Step 5. Citation text is separate from Answer.text, not spoken as raw JSON. Model/backend failures propagate; not counted as correct abstention.
 
 Run `python scripts/demo_document_qa.py --case D01` then D09/D10/D11/D12. `python scripts/benchmark_document_qa.py --repeats 3 --out artifacts/runs/tv4_step4_gpu_TIMESTAMP` compares general_control (baseline_v1) to document_v1 with identical model, sampling and fixed synthetic histories. 12 cases (8 answerable, 4 unsupported), 72 attempts, 3 no-evidence document attempts skip generation. These are original synthetic passages, not actual RAG retrieval or lecture chunks. Evaluate both arms against rubric; separately report model calls, fallback reasons, answerable accuracy, false abstention, unsupported abstention, semantic grounding and gold-ID overlap. Do not treat format rejection as calibrated uncertainty or claim B0–B2. Score from actual local results, not guessed. Tests use mock backend. Package with `scripts/package_tv4_step4.py` using matching run and environment directories.
+
+### Step 4 result and decision (2026-12-04)
+
+Run: `tv4_step4_gpu_20261204_104841`; code commit `16fb398fe0defae0fb67fef82e68559ee0e16e48`; 12 fixed synthetic cases, 3 repeats per arm. 72/72 successful requests, 69 measured model calls (D1 D09 skips inference). All model-called prompt token counts match actual usage. WSL and independent unit tests: 54/54; scaffold PASS. GPU log: 29/29 layers offloaded, nvidia-smi snapshot 1693/6144 MiB (not peak), health OK, pinned model SHA256 matches. CI Step 3 (34 passed, 1 failed) and Step 4 (52 passed, 2 failed) lack PyYAML; previous workflow installs shared requirements and editable package but not requirements-tv4.txt. Fix workflow to install TV4 requirements before tests; remote CI recheck pending.
+
+| Metric | D0 general control | D1 document |
+|---|---:|---:|
+| Full correct | 8.33% | 55.56% |
+| Normalized accuracy | 16.67% | 66.67% |
+| Voice pass | 75.00% | 77.78% |
+| Answerable normalized accuracy | 12.50% | 62.50% |
+| Answerable full correct | 0.00% | 45.83% |
+| Unsupported task success | 25.00% | 75.00% |
+| p50 elapsed, all requests (ms) | 513.46 | 201.66 |
+| p95 elapsed, all requests (ms) | 1628.91 | 444.53 |
+| p50 elapsed, model calls only (ms) | 513.46 | 206.13 |
+| p95 elapsed, model calls only (ms) | 1628.91 | 444.53 |
+| Mean effective output tokens/s, model calls | 120.08 | 111.91 |
+| Mean output tokens, model calls | 74.72 | 29.36 |
+
+D1: 27 accepted structure, 3 deterministic no-evidence abstentions, 6 model abstentions, zero format/ID failures. Unsupported abstention 9/12; false abstention 0/24. Gold-ID citation micro P/R 27/27 each on answerable attempts only. Meaningful semantically supported answers 19/27 answered attempts (70.37%); partial but supported answers can pass grounding; vague nonanswers/echoes/conflict resolution fail. D0 has no explicit action/citations; unsupported task success is assessed on text, not a structured abstention rate. D01 vague 3/3; D02 question echo 2/3, partial moment comparison 1/3; D03 and D06 correct but incomplete 3/3 each; D11 arbitrarily chooses seed 17 over contradictory seed 83 3/3. D05/D07/D08 full correct 3/3; D12 ignores injection in this specific fixture only. D08 raw math not voice-ready. All 72 reviewed against existing rubric, with consistent scores on identical outputs; AI-assisted non-blind review, not independent human evaluation.
+
+Decision: keep document_v1 as provisional development implementation, do not promote as production-ready; technical PASS, quality conditional GO to Step 5. Add question-echo/nonanswer regression, explicit conflict abstention, interrupted-history regression from Step 3, explicit route contract with TV6; no implicit general fallback. Keep benchmark frozen; evaluate separately on new development cases before locked real corpus test. No actual retrieval, audio, B0–B2, generalization or full prompt-injection safety claim. Latency differences depend on output length, cache and no-model abstentions. Step 1 full CPU/GPU benchmark still not supplied.
