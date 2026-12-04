@@ -116,6 +116,7 @@
   }
 
   .thread {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -727,6 +728,29 @@
 }
 
 @layer responsive {
+  @media (min-width: 621px) and (min-height: 480px) {
+    body { overflow: hidden; }
+    .workspace { height: 100dvh; grid-template-rows: minmax(0, 1fr); }
+    .stage {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      min-height: 0;
+    }
+    .page-header, .study { width: 100%; }
+    .study { align-items: stretch; min-height: 0; margin: 0 auto; }
+    .chat-card { min-height: 0; }
+    .thread { min-height: 0; max-height: none; overscroll-behavior-y: contain; }
+    .composer { flex: none; }
+    .voice-card {
+      position: static;
+      align-self: start;
+      max-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+    .voice-card > * { flex-shrink: 0; }
+  }
+
   @media (max-width: 1080px) {
     .workspace { grid-template-columns: 12.8rem minmax(0, 1fr); }
     .stage { padding-inline: 1.4rem; }
