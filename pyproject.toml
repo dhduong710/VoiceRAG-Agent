@@ -14,11 +14,16 @@ dependencies = [
     "PyYAML==6.0.3",
 ]
 
+[project.optional-dependencies]
+tts = ["piper-tts>=1.3,<2"]
+tts-api = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 voicerag = ["agent/*.ogg", "ui/static/*.js", "ui/static/*.css", "ui/templates/*.html"]
+"voicerag.tts" = ["web/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
