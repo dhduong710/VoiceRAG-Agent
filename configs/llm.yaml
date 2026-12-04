@@ -1,5 +1,17 @@
-# Provisional W1 defaults; validate in pilot. Not consumed by runtime yet.
+# TV4 Day 1 pilot; not a final benchmark configuration.
 backend: llama.cpp
 model: Qwen3-1.7B
-quantization: 4bit
-model_path: null
+quantization: Q4_K_M
+model_path: models/llm/Qwen3-1.7B-Q4_K_M.gguf
+base_url: http://127.0.0.1:8080
+model_alias: qwen3-1.7b
+context_size: 4096
+max_tokens: 256
+temperature: 0.7
+top_p: 0.8
+top_k: 20
+min_p: 0.0
+presence_penalty: 1.5
+seed: 42
+timeout_s: 120
+enable_thinking: false
