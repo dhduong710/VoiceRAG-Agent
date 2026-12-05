@@ -9,6 +9,14 @@ description = "IT3320E VoiceRAG-Agent team scaffold"
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+asr = [
+    "faster-whisper==1.2.1",
+    "jiwer>=4,<5",
+    "numpy>=1.26,<3",
+    "PyYAML>=6,<7",
+]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
