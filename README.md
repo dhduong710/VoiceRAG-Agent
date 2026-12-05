@@ -2,7 +2,7 @@
 
 An Intelligent Speech-to-Speech Conversational AI System with Retrieval-Augmented Generation (IT3320E).
 
-**Status:** W1 development scaffold. No model inference, database persistence, or running voice UI is implemented yet.
+**Status:** The ASR service can transcribe completed speech segments and run standalone benchmarks. The voice application and the other model services are in the development scaffold.
 
 ## Local setup (Ubuntu / WSL, Python 3.10+)
 
@@ -10,12 +10,12 @@ An Intelligent Speech-to-Speech Conversational AI System with Retrieval-Augmente
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pip install -e .
+python -m pip install -e ".[asr]"
 python -m pytest -q
 python scripts/check_scaffold.py
 ```
 
-The initial dependencies are for development/testing only. Module owners propose model-specific dependencies via reviewed PRs. Never commit downloaded weights, environments, raw data, or runtime logs.
+The ASR extra installs the dependencies for speech recognition and its benchmark. See [ASR progress and setup](docs/handover/tv2-progress.md) for the service contract and benchmark commands. Module owners propose model-specific dependencies via reviewed PRs. Never commit downloaded weights, environments, raw data, or runtime logs.
 
 ## Ownership
 
