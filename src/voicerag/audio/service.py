@@ -1,6 +1,7 @@
 from threading import Lock
 
 from voicerag.audio.barge_in import BargeInDetector
+from voicerag.audio.config import load_audio_config
 from voicerag.audio.endpoint import EndpointDetector
 from voicerag.audio.preprocess import PCMBuffer, normalize_pcm16
 from voicerag.audio.vad import SileroVAD
@@ -15,8 +16,20 @@ class AudioSession:
         self.session_id = session_id
         self.buffer = PCMBuffer()
         self.vad = SileroVAD()
-        self.endpoint = EndpointDetector(session_id)
-        self.barge_in = BargeInDetector()
+        config = load_audio_config()
+        self.endpoint = EndpointDetector(
+            session_id,
+            threshold=config["speech_threshold"],
+            pre_roll_ms=config["pre_roll_ms"],
+            min_speech_ms=config["min_speech_ms"],
+            silence_ms=config["silence_ms"],
+            tail_ms=config["tail_ms"],
+            max_segment_ms=config["max_segment_ms"],
+        )
+        self.barge_in = BargeInDetector(
+            threshold=config["barge_in_threshold"],
+            min_speech_ms=config["barge_in_min_speech_ms"],
+        )
         self.is_playing = False
         self.interrupted = False
 
