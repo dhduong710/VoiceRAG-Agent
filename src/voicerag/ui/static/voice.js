@@ -214,8 +214,13 @@ export function voiceControls({
       stream?.getTracks().forEach(track => track.stop());
       if (current !== generation) return;
       idle();
-      status(error.name === "NotAllowedError" ? "Bạn cần cấp quyền dùng micro." :
-             error.message || "Không mở được micro.", "error");
+      const micMessages = {
+        NotAllowedError: "Bạn cần cấp quyền dùng micro.",
+        SecurityError: "Bạn cần cấp quyền dùng micro.",
+        NotFoundError: "Không tìm thấy micro. Hãy cắm micro rồi thử lại.",
+        NotReadableError: "Micro đang được ứng dụng khác sử dụng.",
+      };
+      status(micMessages[error.name] ?? (error.message || "Không mở được micro."), "error");
     }
   });
   interrupt.addEventListener("click", () => {

@@ -12,3 +12,7 @@ stage_timeout_s: 10
 model_stage_timeout_s: 60
 top_k: 5
 voice_id: null
+# ASR for mock/pilot voice: mock (fixed transcript) or real (TV2 Whisper, needs .[asr]).
+# Real mode always uses TV2 ASR. asr_small.yaml is the model TV2 locked on FLEURS.
+asr: mock
+asr_config: configs/asr_small.yaml

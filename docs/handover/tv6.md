@@ -69,6 +69,61 @@ assistant message was saved. The mock evaluation passed all nine rows. These
 checks verify the integration with a fixture corpus, not inference quality on
 the locked dataset.
 
+## Real ASR from TV2
+
+TV2 `10c5213` (faster-whisper) is merged into the TV6 branch. Mock and pilot
+voice can use it instead of the fixed transcript:
+
+```bash
+python -m pip install -e ".[asr]"
+python scripts/run_local.py --mode pilot --asr real --llm-url http://127.0.0.1:18080
+```
+
+`configs/app.yaml` sets `asr` (mock/real) and `asr_config`; the default is
+`configs/asr_small.yaml`, the `small` beam 5 model TV2 locked on FLEURS. Real
+mode always uses TV2 ASR.
+
+- Whisper loads on a background thread at start-up and decodes one second of
+  silence. `/api/health` reports `asr.state` (`loading`, `ready`, `failed`) and
+  the UI shows “Đang nạp mô hình nhận dạng giọng nói…” until it is ready. Text
+  chat works meanwhile. The first start may download the weights; set `HF_HOME`.
+- Recognition runs on the pipeline worker thread, outside the event loop. The
+  UI shows “Đang nhận diện lời nói…” during the ASR stage.
+- `BAD_AUDIO`, `NO_SPEECH` and `MODEL_UNAVAILABLE` from TV2 reach the UI with
+  Vietnamese messages (`agent/asr_adapter.py`); any other ASR exception becomes
+  `MODEL_UNAVAILABLE`. Nothing is saved for a failed ASR turn.
+- Until TV1 hands over VAD, real ASR receives audio from a TV6 energy gate
+  (`agent/speech_gate.py`). It keeps the whole utterance from the first to the
+  last voiced frame with a 200 ms margin, ends after 800 ms of silence and
+  ignores bursts under 100 ms. It is a stopgap, not the TV1 deliverable.
+- On the benchmark Windows CPU TV2 measured 6.7 s p50 and 9.9 s p95 for ASR,
+  so `model_stage_timeout_s: 60` leaves room for the first call.
+
+## Measuring latency without a browser
+
+`scripts/measure_latency.py` starts the app in-process, sends WAV files
+(mono 16 kHz PCM16) through the voice WebSocket and text questions through the
+chat API, then writes `E2E_latency.csv`, `latency_summary.csv` (total and
+per-stage p50/p95, failed turns included) and `run.json`:
+
+```bash
+python scripts/measure_latency.py --mode pilot --asr real --llm-url http://127.0.0.1:18080 \
+    --wav runtime/mock_voice.wav --repeat 5 --out artifacts/runs/latency-pilot-asr
+```
+
+Playback is acknowledged immediately, so `playback_ms` is not listening time.
+Use the browser and `export_latency.py` for timings that include playback.
+
+## End-to-end tests
+
+`tests/integration/test_e2e_scenarios.py` runs the app with the ASR adapter and
+a fake TV2 service: noisy transcripts, TTS failure and recovery, multi-turn
+voice then text, silence and short clicks, the three ASR error codes, warm-up
+success and failure, and the latency export. `tests/browser/test_microphone.py`
+checks refused permission, a missing microphone and the loading status in
+Chromium. It is skipped unless Playwright is installed (`pip install playwright`
+and `python -m playwright install chromium`, or set `VOICERAG_CHROMIUM`).
+
 ## Reproducing the evaluation
 
 Run a synthetic smoke test:
@@ -109,7 +164,7 @@ should be supplemented with manual grounding review. Failed module calls or
 empty ASR transcripts remain in the results and give a nonzero exit. Experiment
 timings cover retrieval/QA, with recorded ASR timing in a separate column.
 
-Export text and voice timings after running the app:
+Export text and voice timings after running the app in the browser:
 
 ```bash
 python scripts/export_latency.py --mode mock --log runtime/mock_turns.jsonl --out artifacts/runs/mock-latency

@@ -29,6 +29,9 @@ class Settings:
     voice_id: str = ""
     llm_config: Path = Path("configs/llm.yaml")
     llm_url: str | None = None
+    asr: str = "mock"
+    asr_config: Path | None = None
+    asr_warmup: bool = True
 
 
 def create_app(settings=None, services=None):
@@ -39,11 +42,19 @@ def create_app(settings=None, services=None):
         app.state.settings = settings
         app.state.conversations = Conversations(Database(settings.db))
         app.state.active = ActiveTurns()
-        app.state.log = TurnLog(settings.log, settings.mode)
         selected = services or load_services(
             settings.mode, llm_config=settings.llm_config, llm_url=settings.llm_url,
+            asr_backend=settings.asr, asr_config=settings.asr_config,
         )
         app.state.pipeline = Pipeline(selected, settings.timeout, settings.top_k, settings.voice_id)
+        app.state.asr = selected.asr
+        asr_id = "mock"
+        if selected.asr is not None:
+            asr_id = "whisper:" + (Path(settings.asr_config).stem if settings.asr_config else "default")
+        app.state.log = TurnLog(settings.log, settings.mode, asr_id)
+        if selected.asr is not None and settings.asr_warmup:
+            # Load Whisper off the event loop; text chat stays available meanwhile.
+            selected.asr.start_warmup()
         try:
             yield
         finally:

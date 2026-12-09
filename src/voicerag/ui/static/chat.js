@@ -397,6 +397,28 @@ byId("new-chat").addEventListener("click", async () => {
   }
 });
 
+// Whisper loads in the background after start-up; tell the user before the first voice turn.
+// Only the idle message or this message is replaced, never a voice turn's status.
+async function watchSpeechModel(asr) {
+  const loading = "Đang nạp mô hình nhận dạng giọng nói…";
+  const idleText = () => ["Micro đang tắt", loading].includes(byId("status").textContent);
+  for (let state = asr?.state; state === "loading" || state === "idle"; state = asr?.state) {
+    if (idleText()) voiceStatus(loading, "processing");
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      ({ asr } = await request("health"));
+    } catch {
+      return;
+    }
+  }
+  if (!idleText()) return;
+  if (asr?.state === "failed") {
+    voiceStatus("Chưa nạp được mô hình nhận dạng giọng nói. Hãy kiểm tra cài đặt ASR.", "error");
+  } else {
+    voiceStatus("Micro đang tắt");
+  }
+}
+
 voiceControls({
   record, recordLabel: byId("record-label"), interrupt: byId("interrupt"), player: byId("playback"),
   conversation: () => activeId, status: voiceStatus, busy, preview, refresh,
@@ -404,11 +426,14 @@ voiceControls({
 
 busy(true);
 try {
-  const { mode } = await request("health");
+  const { mode, asr } = await request("health");
   const [label, note] = modeLabels[mode] ?? [mode, ""];
   byId("mode").textContent = label;
   byId("mode").hidden = false;
-  byId("voice-note").textContent = note;
+  byId("voice-note").textContent = asr?.backend === "whisper" && mode !== "real"
+    ? "Nhận dạng giọng nói dùng Whisper thật. Phần còn lại theo chế độ " + label.toLowerCase() + "."
+    : note;
+  watchSpeechModel(asr);
   rows = await request("conversations");
   renderConversations();
   if (rows.length) await selectConversation(rows[0].id);

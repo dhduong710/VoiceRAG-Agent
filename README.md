@@ -40,6 +40,8 @@ Open http://127.0.0.1:8000 in a browser.
 
 Mock mode uses a fixed transcript, example passages and prerecorded replies. Pilot mode uses the same sample transcript and passages, with live Qwen and Piper inference. Complete voice evaluation requires the remaining modules and the reviewed dataset.
 
+Add `--asr real` to use the TV2 Whisper ASR for voice in mock or pilot mode (install the `asr` extra first). See the TV6 handover for latency measurement and the end-to-end tests.
+
 `configs/app.yaml` sets the port, per-stage timeout, retrieval depth and local database/log paths. Mock, pilot and real runs use separate histories and logs. See [TV6 handover](docs/handover/tv6.md) for the local Qwen/Piper setup and how to try the pilot.
 
 ## Ownership

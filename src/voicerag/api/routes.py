@@ -56,7 +56,9 @@ def turn_payload(turn):
 
 @router.get("/health")
 async def health(request: Request):
-    return {"mode": request.app.state.settings.mode}
+    asr = getattr(request.app.state, "asr", None)
+    return {"mode": request.app.state.settings.mode,
+            "asr": asr.status() if asr is not None else {"backend": "mock", "state": "ready"}}
 
 
 @router.post("/conversations", status_code=201)

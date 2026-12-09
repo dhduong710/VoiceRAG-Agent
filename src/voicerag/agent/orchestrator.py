@@ -36,6 +36,7 @@ class Turn:
     audio: list[AudioChunk] = field(default_factory=list)
     timings: dict[str, float] = field(default_factory=dict)
     warning: StageFailure | None = None
+    audio_ms: float | None = None
 
 
 class Pipeline:
@@ -168,6 +169,7 @@ class Pipeline:
         return turn.audio
 
     async def voice(self, turn, pcm, history, token, *, on_transcript=None, on_answer=None):
+        turn.audio_ms = round(len(pcm) * 1000 / (SAMPLE_RATE * 2), 1)
         segment = await self.stage(turn, "vad", token, self._segment, pcm, turn.request_id, token)
         asr = await self.stage(turn, "asr", token, self.services.transcribe, segment, "vi")
         turn.transcript = asr.transcript.strip()

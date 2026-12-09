@@ -5,7 +5,7 @@ from pathlib import Path
 import uvicorn
 import yaml
 
-from voicerag.agent.services import MODES
+from voicerag.agent.services import ASR_BACKENDS, MODES
 from voicerag.api.main import Settings, create_app
 
 
@@ -18,6 +18,9 @@ def main():
     parser.add_argument("--log", type=Path)
     parser.add_argument("--llm-config", type=Path, default=Path("configs/llm.yaml"))
     parser.add_argument("--llm-url", help="Override the local llama-server URL")
+    parser.add_argument("--asr", choices=ASR_BACKENDS,
+                        help="mock: fixed transcript; real: TV2 Whisper (needs the asr extra)")
+    parser.add_argument("--asr-config", type=Path, help="TV2 ASR YAML (default from app.yaml)")
     args = parser.parse_args()
     try:
         config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
@@ -35,7 +38,11 @@ def main():
             log=args.log or Path(config[prefix + "turn_log"]),
             timeout=timeout, top_k=top_k, voice_id=str(config.get("voice_id") or ""),
             llm_config=args.llm_config, llm_url=args.llm_url,
+            asr="real" if mode == "real" else (args.asr or config.get("asr", "mock")),
+            asr_config=args.asr_config or Path(config.get("asr_config", "configs/asr_small.yaml")),
         )
+        if settings.asr not in ASR_BACKENDS:
+            raise ValueError("asr must be mock or real")
     except (OSError, KeyError, ValueError, TypeError, AttributeError, yaml.YAMLError) as exc:
         parser.error(str(exc))
     uvicorn.run(create_app(settings), host=config["host"], port=port, ws_max_size=1_000_000)
