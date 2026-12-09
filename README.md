@@ -2,19 +2,19 @@
 
 An Intelligent Speech-to-Speech Conversational AI System with Retrieval-Augmented Generation (IT3320E).
 
-**Status:** TV6 integration demo. Mock mode runs independently. Pilot mode connects the TV4 LLM/QA and TV5 TTS to the app, with mock VAD, ASR and retrieval. Full real mode requires TV1–TV3 handover.
+**Status:** TV6 integration demo. Mock mode runs independently. Pilot mode connects the TV4 LLM/QA and TV5 TTS to the app, with mock VAD and retrieval. Pilot voice uses the TV2 Whisper ASR when the `asr` extra is installed (`--asr real`). Full real mode requires TV1 and TV3 handover.
 
 ## Local setup (Ubuntu / WSL, Python 3.10+)
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e . -r requirements.txt -r requirements-tv4.txt
+python -m pip install -e ".[asr]" -r requirements.txt -r requirements-tv4.txt
 python -m pytest -q
 python scripts/check_scaffold.py
 ```
 
-Module owners propose model-specific dependencies via reviewed PRs. Never commit downloaded weights, environments, raw data, or runtime logs.
+The ASR extra installs the dependencies for speech recognition and its benchmark. See [ASR progress and setup](docs/handover/tv2-progress.md) for the service contract and benchmark commands. Module owners propose model-specific dependencies via reviewed PRs. Never commit downloaded weights, environments, raw data, or runtime logs.
 
 ## Run the integration demo
 
@@ -28,7 +28,7 @@ On Windows PowerShell, an equivalent clean setup is:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e . -r requirements.txt -r requirements-tv4.txt
+.\.venv\Scripts\python.exe -m pip install -e ".[asr]" -r requirements.txt -r requirements-tv4.txt
 .\.venv\Scripts\python.exe scripts/run_local.py
 ```
 
