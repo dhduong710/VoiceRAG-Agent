@@ -40,6 +40,7 @@ def main():
             llm_config=args.llm_config, llm_url=args.llm_url,
             asr="real" if mode == "real" else (args.asr or config.get("asr", "mock")),
             asr_config=args.asr_config or Path(config.get("asr_config", "configs/asr_small.yaml")),
+            documents=bool(config.get("documents", True)),
         )
         if settings.asr not in ASR_BACKENDS:
             raise ValueError("asr must be mock or real")

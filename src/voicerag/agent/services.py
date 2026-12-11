@@ -4,9 +4,12 @@ from functools import partial
 from pathlib import Path
 from typing import Callable
 
+from voicerag.common.schemas import Answer
 
 MODES = ("mock", "pilot", "real")
 ASR_BACKENDS = ("mock", "real")
+DOCUMENTS_PENDING = ("Phần hỏi đáp theo tài liệu môn học đang được hoàn thiện. "
+                     "Bạn có thể hỏi các câu hỏi chung trong lúc chờ nhé.")
 
 
 @dataclass(frozen=True)
@@ -27,9 +30,32 @@ def _real_asr(asr_config, asr):
     return asr or RealASR(asr_config)
 
 
+def without_documents(services: Services) -> Services:
+    """Answer document questions with a notice until TV3 hands over retrieval.
+
+    Used by the public demo, where the fixture lecture passages must not pose
+    as real course material. General questions still reach the LLM.
+    """
+    respond = services.respond_prepared
+
+    def respond_prepared(prepared, history, passages, cancel_token):
+        if prepared.route == "document":
+            return Answer(DOCUMENTS_PENDING, action="abstain")
+        return respond(prepared, history, passages, cancel_token)
+
+    return replace(services, retrieve=lambda query, top_k: [], respond_prepared=respond_prepared)
+
+
 def load_services(mode: str, *, llm_config: Path = Path("configs/llm.yaml"),
                   llm_url: str | None = None, asr_backend: str = "mock",
-                  asr_config: Path | None = None, asr=None) -> Services:
+                  asr_config: Path | None = None, asr=None, documents: bool = True) -> Services:
+    services = _load_services(mode, llm_config=llm_config, llm_url=llm_url,
+                              asr_backend=asr_backend, asr_config=asr_config, asr=asr)
+    return services if documents else without_documents(services)
+
+
+def _load_services(mode: str, *, llm_config: Path, llm_url: str | None, asr_backend: str,
+                   asr_config: Path | None, asr) -> Services:
     """Select module entry points.
 
     ``asr_backend="real"`` replaces the fixed mock transcript with TV2 Whisper in

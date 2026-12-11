@@ -58,6 +58,7 @@ def turn_payload(turn):
 async def health(request: Request):
     asr = getattr(request.app.state, "asr", None)
     return {"mode": request.app.state.settings.mode,
+            "documents": request.app.state.settings.documents,
             "asr": asr.status() if asr is not None else {"backend": "mock", "state": "ready"}}
 
 

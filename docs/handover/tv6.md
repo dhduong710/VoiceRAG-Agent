@@ -176,6 +176,35 @@ This exports `E2E_latency.csv` and `latency_summary.csv`. Use `--mode pilot` wit
 and includes completed playback or the point of failure/interruption. The log
 excludes chat text and audio.
 
+## Public demo on Hugging Face Spaces
+
+`deploy/space/` holds a Docker Space for the free CPU tier (2 vCPU, 16 GB RAM).
+The image builds `llama-server` from the llama.cpp sources vendored in the pinned
+`llama-cpp-python` release, installs the app with `.[asr,tts]`, and downloads the
+pinned Qwen3 GGUF, Whisper small and Piper voice with `scripts/setup_models.py`
+while building, so restarts do not download them again. `start.sh` starts
+`llama-server` on 127.0.0.1:8080 (the address in `configs/llm.yaml`), then the app on
+port 7860 with `configs/space.yaml`: pilot pipeline, TV2 Whisper, TV4 Qwen3, TV5 Piper.
+
+TV1 VAD and TV3 RAG are not ready, so the energy gate stands in for VAD and
+`documents: false` makes document questions return a notice instead of the
+fixture lecture passage. General questions reach the LLM. When TV1 and TV3 hand
+over, switch `configs/space.yaml` to `mode: real`, drop `documents: false`, add
+the index build to the Dockerfile, and deploy again.
+
+Deploy from a clean checkout of `feature/tv6-integration`:
+
+```powershell
+pip install huggingface_hub
+hf auth login                                   # token with write access
+python scripts/deploy_space.py <hf-user>/voicerag-agent --public
+```
+
+The script uploads only the Git-tracked files the image needs, with
+`deploy/space/Dockerfile` and `deploy/space/README.md` as the Space's root files.
+The first build takes about 15 minutes; the build log is on the Space page.
+Chat history on the Space lives in the container and resets on every restart.
+
 ## Handover checklist
 
 - [ ] TV1–TV5 commit, configuration, versions and sample payloads verified

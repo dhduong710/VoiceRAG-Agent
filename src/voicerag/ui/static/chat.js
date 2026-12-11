@@ -443,13 +443,15 @@ byId("theme-toggle").addEventListener("click", () => {
 
 busy(true);
 try {
-  const { mode, asr } = await request("health");
+  const { mode, asr, documents } = await request("health");
   const [label, note] = modeLabels[mode] ?? [mode, ""];
   byId("mode").textContent = label;
   byId("mode").hidden = false;
-  byId("voice-note").textContent = asr?.backend === "whisper" && mode !== "real"
-    ? "Nhận dạng giọng nói dùng Whisper thật. Phần còn lại theo chế độ " + label.toLowerCase() + "."
-    : note;
+  byId("voice-note").textContent = documents === false
+    ? "Bản demo: hỏi đáp chung đã dùng được, hỏi đáp theo tài liệu đang được hoàn thiện."
+    : asr?.backend === "whisper" && mode !== "real"
+      ? "Nhận dạng giọng nói dùng Whisper thật. Phần còn lại theo chế độ " + label.toLowerCase() + "."
+      : note;
   watchSpeechModel(asr);
   rows = await request("conversations");
   renderConversations();

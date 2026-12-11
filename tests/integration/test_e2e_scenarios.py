@@ -279,3 +279,27 @@ def test_latency_log_and_export_include_every_voice_stage(tmp_path):
     assert voice["asr_n"] == 3 and voice["tts_n"] == 2
     header = (tmp_path / "latency" / "E2E_latency.csv").read_text(encoding="utf-8").splitlines()[0]
     assert header.split(",")[-len(STAGES):] == [f"{s}_ms" for s in STAGES]
+
+
+def test_demo_without_documents_answers_document_questions_with_notice():
+    from voicerag.agent.services import DOCUMENTS_PENDING, load_services
+    from voicerag.common.schemas import PreparedQuery
+
+    services = load_services("mock", documents=False)
+    assert services.retrieve("overfitting là gì?", 5) == []
+    document = services.respond_prepared(PreparedQuery("Theo tài liệu, overfitting là gì?",
+                                                       "overfitting", "document"), [], [], None)
+    assert document.text == DOCUMENTS_PENDING and document.action == "abstain"
+    general = services.respond_prepared(PreparedQuery("Xin chào", "xin chào", "general"),
+                                        [], [], None)
+    assert general.text != DOCUMENTS_PENDING
+
+
+def test_health_reports_documents_flag(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from voicerag.api.main import Settings, create_app
+
+    settings = Settings(db=tmp_path / "chat.sqlite3", log=tmp_path / "turns.jsonl", documents=False)
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/api/health").json()["documents"] is False

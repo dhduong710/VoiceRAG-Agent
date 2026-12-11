@@ -32,6 +32,7 @@ class Settings:
     asr: str = "mock"
     asr_config: Path | None = None
     asr_warmup: bool = True
+    documents: bool = True  # False: document questions get a "coming soon" notice
 
 
 def create_app(settings=None, services=None):
@@ -45,6 +46,7 @@ def create_app(settings=None, services=None):
         selected = services or load_services(
             settings.mode, llm_config=settings.llm_config, llm_url=settings.llm_url,
             asr_backend=settings.asr, asr_config=settings.asr_config,
+            documents=settings.documents,
         )
         app.state.pipeline = Pipeline(selected, settings.timeout, settings.top_k, settings.voice_id)
         app.state.asr = selected.asr

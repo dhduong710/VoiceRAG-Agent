@@ -1,0 +1,15 @@
+# Public demo on Hugging Face Spaces (see deploy/space). Pilot pipeline with TV2
+# Whisper, TV4 Qwen3 and TV5 Piper. TV1 VAD and TV3 RAG are not ready yet, so the
+# energy gate stands in for VAD and document questions get a "coming soon" notice.
+host: 0.0.0.0
+port: 7860
+mode: pilot
+pilot_chat_db: runtime/space_chat.sqlite3
+pilot_turn_log: runtime/space_turns.jsonl
+stage_timeout_s: 10
+model_stage_timeout_s: 90
+top_k: 5
+voice_id: null
+asr: real
+asr_config: configs/asr_small.yaml
+documents: false
