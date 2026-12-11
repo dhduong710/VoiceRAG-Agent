@@ -112,3 +112,27 @@ def test_speech_model_loading_status(browser, tmp_path):
     finally:
         server.should_exit = True
         thread.join(5)
+
+
+def test_voice_mode_round_trip(browser, origin):
+    """Composer mic opens voice mode, a fake microphone turn plays, and closing returns to chat."""
+    context = browser.new_context(permissions=["microphone"])
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(origin)
+    card = page.locator("#voice-card")
+    sync_api.expect(page.locator("#record")).to_be_enabled(timeout=10_000)
+    sync_api.expect(card).to_have_attribute("data-open", "false")
+    page.locator("#record").click()
+    sync_api.expect(card).to_have_attribute("data-open", "true")
+    sync_api.expect(card).to_have_attribute("data-phase", "recording", timeout=10_000)
+    page.wait_for_timeout(600)
+    page.locator("#talk").click()
+    sync_api.expect(page.locator("#caption-user")).not_to_be_empty(timeout=15_000)
+    sync_api.expect(page.locator("#caption-answer")).not_to_be_empty(timeout=15_000)
+    page.locator("#voice-done").click()
+    sync_api.expect(card).to_have_attribute("data-open", "false")
+    sync_api.expect(page.locator(".message[data-role='user']").first).to_be_visible()
+    context.close()
+    assert errors == []

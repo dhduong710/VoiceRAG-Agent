@@ -403,6 +403,8 @@ async function watchSpeechModel(asr) {
   const loading = "Đang nạp mô hình nhận dạng giọng nói…";
   const idleText = () => ["Micro đang tắt", loading].includes(byId("status").textContent);
   for (let state = asr?.state; state === "loading" || state === "idle"; state = asr?.state) {
+    record.dataset.loading = "true";
+    record.title = loading;
     if (idleText()) voiceStatus(loading, "processing");
     await new Promise(resolve => setTimeout(resolve, 1000));
     try {
@@ -411,6 +413,8 @@ async function watchSpeechModel(asr) {
       return;
     }
   }
+  delete record.dataset.loading;
+  record.title = "Hỏi bằng giọng nói";
   if (!idleText()) return;
   if (asr?.state === "failed") {
     voiceStatus("Chưa nạp được mô hình nhận dạng giọng nói. Hãy kiểm tra cài đặt ASR.", "error");
@@ -420,8 +424,21 @@ async function watchSpeechModel(asr) {
 }
 
 voiceControls({
-  record, recordLabel: byId("record-label"), interrupt: byId("interrupt"), player: byId("playback"),
-  conversation: () => activeId, status: voiceStatus, busy, preview, refresh,
+  record, talk: byId("talk"), recordLabel: byId("record-label"), interrupt: byId("interrupt"),
+  player: byId("playback"), conversation: () => activeId, status: voiceStatus, busy, preview, refresh,
+  card: byId("voice-card"), closers: [byId("voice-close"), byId("voice-done")],
+  captions: { user: byId("caption-user"), answer: byId("caption-answer") },
+});
+
+// Light/dark theme: follows the system until the user picks one.
+byId("theme-toggle").addEventListener("click", () => {
+  const root = document.documentElement;
+  const current = root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = current === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  try {
+    localStorage.setItem("voicerag-theme", next);
+  } catch {}
 });
 
 busy(true);

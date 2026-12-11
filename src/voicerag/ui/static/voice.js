@@ -24,8 +24,97 @@ async function pcm16(blob) {
   }
 }
 
+// Live input/output level for the orb. Audio keeps playing normally if Web Audio is unavailable.
+function levelMeter(card, player) {
+  let context;
+  let micSource;
+  let playerAnalyser;
+  let current;
+  let frame;
+  const data = new Uint8Array(512);
+
+  function ensure() {
+    if (!context) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      context = new AudioCtx();
+    }
+    if (context.state === "suspended") context.resume().catch(() => {});
+    return context;
+  }
+
+  function analyser() {
+    const node = context.createAnalyser();
+    node.fftSize = 512;
+    node.smoothingTimeConstant = 0.7;
+    return node;
+  }
+
+  function loop() {
+    let level = 0;
+    if (current) {
+      current.getByteTimeDomainData(data);
+      let sum = 0;
+      for (const value of data) sum += (value - 128) ** 2;
+      level = Math.min(1, Math.sqrt(sum / data.length) / 40);
+    }
+    card.style.setProperty("--level", level.toFixed(3));
+    frame = current ? requestAnimationFrame(loop) : undefined;
+  }
+
+  function follow(node) {
+    current = node;
+    if (node && !frame) frame = requestAnimationFrame(loop);
+    if (!node) card.style.setProperty("--level", "0");
+  }
+
+  return {
+    // Called from the click that starts recording, so the AudioContext may start.
+    prepare() {
+      try {
+        ensure();
+      } catch {
+        context = undefined;
+      }
+    },
+    mic(stream) {
+      try {
+        if (!ensure()) return;
+        micSource?.disconnect();
+        micSource = context.createMediaStreamSource(stream);
+        const node = analyser();
+        micSource.connect(node);
+        follow(node);
+      } catch {
+        follow(null);
+      }
+    },
+    speaker() {
+      try {
+        // Route playback through the analyser only while the context runs, so audio is never muted.
+        if (!context || context.state !== "running") return;
+        if (!playerAnalyser) {
+          const source = context.createMediaElementSource(player);
+          playerAnalyser = analyser();
+          source.connect(playerAnalyser);
+          playerAnalyser.connect(context.destination);
+        }
+        follow(playerAnalyser);
+      } catch {
+        follow(null);
+      }
+    },
+    stop() {
+      micSource?.disconnect();
+      micSource = undefined;
+      follow(null);
+    },
+  };
+}
+
 export function voiceControls({
-  record, recordLabel, interrupt, player, conversation, status, busy, preview, refresh,
+  record, talk, recordLabel, interrupt, player, conversation, status, busy, preview, refresh,
+  card, closers = [], captions = {},
 }) {
   let socket;
   let recording;
@@ -35,8 +124,32 @@ export function voiceControls({
   let serverTurn = false;
   let generation = 0;
   const output = playback(player, message => {
-    if (!interrupted) status(message, "speaking");
+    if (interrupted) return;
+    card.dataset.needsTap = "true";
+    status(message, "speaking");
   });
+  const meter = levelMeter(card, player);
+
+  function caption(user, answer) {
+    if (user !== undefined && captions.user) captions.user.textContent = user;
+    if (answer !== undefined && captions.answer) captions.answer.textContent = answer;
+  }
+
+  function open() {
+    card.dataset.open = "true";
+    card.removeAttribute("aria-hidden");
+    card.inert = false;
+  }
+
+  function close() {
+    if (viaVoice || recording) abortVoice();
+    meter.stop();
+    card.dataset.open = "false";
+    card.setAttribute("aria-hidden", "true");
+    card.inert = true;
+    if (!record.disabled) record.focus({ preventScroll: true });
+  }
+  card.inert = card.dataset.open !== "true";
 
   function send(event) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(event));
@@ -47,14 +160,18 @@ export function voiceControls({
     serverTurn = false;
     interrupt.disabled = true;
     interrupt.hidden = true;
-    recordLabel.textContent = "Bắt đầu nói";
+    recordLabel.textContent = "Nhấn để nói";
+    talk.disabled = false;
+    delete card.dataset.needsTap;
+    meter.stop();
     busy(false);
   }
 
   function finishRecording() {
     if (recording?.state === "recording") {
       recordLabel.textContent = "Đang xử lý";
-      record.disabled = true;
+      talk.disabled = true;
+      meter.stop();
       recording.stop();
       if (!interrupted) status("Đang chuẩn bị câu hỏi…", "processing");
     }
@@ -75,11 +192,16 @@ export function voiceControls({
 
   function renderEvent(event) {
     if (event.conversation_id !== conversation() && event.conversation_id !== null) return;
-    if (!interrupted && event.type === "transcript") preview("user", event.text, { label: "Bạn · Giọng nói" });
+    if (!interrupted && event.type === "transcript") {
+      preview("user", event.text, { label: "Bạn · Giọng nói" });
+      caption(event.text, "");
+    }
     if (!interrupted && event.type === "answer_delta") {
       preview("assistant", event.answer.text, { citations: event.answer.citations });
+      caption(undefined, event.answer.text);
     }
     if (!interrupted && event.type === "audio_chunk" && viaVoice) {
+      meter.speaker();
       output.play(event, () => send({ type: "playback_ack", response_id: event.response_id,
                                      segment_id: event.segment_id, sequence: event.sequence }),
                   message => {
@@ -115,6 +237,7 @@ export function voiceControls({
     if (event.state === "SYNTHESIZING") status("Đang tạo giọng đọc…", "processing");
     if (event.state === "SPEAKING") {
       recordLabel.textContent = "Đang phát";
+      talk.disabled = true;
       status("Đang phát câu trả lời", "speaking");
     }
   }
@@ -139,12 +262,10 @@ export function voiceControls({
     return connection;
   }
 
-  record.addEventListener("click", async () => {
-    if (recording?.state === "recording") {
-      finishRecording();
-      return;
-    }
+  async function start() {
     if (viaVoice || !conversation()) return;
+    meter.prepare();
+    caption("", "");
     const activeConversation = conversation();
     const current = ++generation;
     let stream;
@@ -161,6 +282,7 @@ export function voiceControls({
         throw new Error("Trình duyệt chưa hỗ trợ micro ở địa chỉ này.");
       }
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      meter.mic(stream);
       if (current !== generation) {
         stream.getTracks().forEach(track => track.stop());
         return;
@@ -207,9 +329,9 @@ export function voiceControls({
       }
       recorder.start();
       timer = setTimeout(finishRecording, 29_000);
-      status("Đang nghe", "recording");
+      status("Đang nghe… nhấn để gửi", "recording");
       recordLabel.textContent = "Gửi câu nói";
-      record.disabled = false;
+      talk.disabled = false;
     } catch (error) {
       stream?.getTracks().forEach(track => track.stop());
       if (current !== generation) return;
@@ -222,6 +344,19 @@ export function voiceControls({
       };
       status(micMessages[error.name] ?? (error.message || "Không mở được micro."), "error");
     }
+  }
+
+  record.addEventListener("click", () => {
+    open();
+    start();
+  });
+  talk.addEventListener("click", () => {
+    if (recording?.state === "recording") finishRecording();
+    else start();
+  });
+  for (const button of closers) button.addEventListener("click", close);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && card.dataset.open === "true" && !document.querySelector("dialog[open]")) close();
   });
   interrupt.addEventListener("click", () => {
     abortVoice();
