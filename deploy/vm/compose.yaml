@@ -1,0 +1,37 @@
+# VoiceRAG-Agent on one VM (Oracle Cloud Always Free Ampere or any Linux box).
+# setup.sh writes .env with DOMAIN (<public-ip>.sslip.io by default), then runs
+#   docker compose -f deploy/vm/compose.yaml up -d --build
+# Caddy gets a Let's Encrypt certificate, because browsers allow the mic only on https.
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/space/Dockerfile
+      args:
+        GGML_CPU_FLAGS: "-DGGML_NATIVE=ON"
+    restart: unless-stopped
+    environment:
+      LLAMA_THREADS: "${LLAMA_THREADS:-4}"
+    volumes:
+      - runtime:/home/user/app/runtime  # chat history survives restarts
+    expose:
+      - "7860"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: "${DOMAIN:?set DOMAIN in deploy/vm/.env}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  runtime:
+  caddy_data:
+  caddy_config:

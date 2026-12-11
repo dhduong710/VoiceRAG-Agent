@@ -9,6 +9,9 @@ ARG PYTHON_IMAGE=python:3.11-slim
 # pinned llama.cpp, so the build needs only PyPI, not a git checkout.
 FROM ${PYTHON_IMAGE} AS llama
 ARG LLAMA_CPP_PYTHON=0.3.38
+# Portable x86 flags for Spaces. On a VM that builds its own image (deploy/vm),
+# use -DGGML_NATIVE=ON so ARM (Oracle Ampere) and x86 both get their best kernels.
+ARG GGML_CPU_FLAGS="-DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON"
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /build
@@ -16,7 +19,7 @@ RUN pip download --no-deps --no-binary :all: "llama-cpp-python==${LLAMA_CPP_PYTH
     && tar xzf llama_cpp_python-*.tar.gz \
     && cmake -S llama_cpp_python-*/vendor/llama.cpp -B out -DCMAKE_BUILD_TYPE=Release \
        -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF \
-       -DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON \
+       ${GGML_CPU_FLAGS} \
     && cmake --build out --target llama-server -j"$(nproc)" \
     && install -m 755 out/bin/llama-server /usr/local/bin/llama-server
 

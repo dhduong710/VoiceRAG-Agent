@@ -205,6 +205,21 @@ The script uploads only the Git-tracked files the image needs, with
 The first build takes about 15 minutes; the build log is on the Space page.
 Chat history on the Space lives in the container and resets on every restart.
 
+## Demo on a VM (Oracle Cloud Always Free)
+
+Hugging Face now requires PRO for Docker Spaces, so the free option is an Oracle
+Cloud Always Free Ampere VM (4 OCPU, 24 GB). `deploy/vm/compose.yaml` builds the
+same image with `-DGGML_NATIVE=ON` (ARM kernels) and puts Caddy in front for
+automatic https on `<public-ip>.sslip.io`; browsers allow the microphone only on
+https. On the VM, from a copy of this branch:
+
+```bash
+bash deploy/vm/setup.sh          # installs Docker, opens 80/443, builds and starts
+```
+
+The Oracle security list of the VM's subnet must allow TCP 80 and 443 from
+0.0.0.0/0. Run the same command again to redeploy after pulling new code.
+
 ## Handover checklist
 
 - [ ] TV1–TV5 commit, configuration, versions and sample payloads verified
