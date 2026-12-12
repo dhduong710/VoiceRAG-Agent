@@ -18,8 +18,10 @@ from voicerag.llm.service import prepare_query, respond_prepared
 
 
 def app(tmp_path, *, timeout=2, mode="mock", services=None):
-    return create_app(Settings(mode, tmp_path / "chat.sqlite3", tmp_path / "log.jsonl", timeout),
-                      services)
+    # No Whisper warm-up thread: real mode would otherwise download and load a model
+    # in the background while pytest exits, which aborted the CI process.
+    return create_app(Settings(mode, tmp_path / "chat.sqlite3", tmp_path / "log.jsonl", timeout,
+                               asr_warmup=False), services)
 
 
 def create(client):
