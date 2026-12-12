@@ -1,7 +1,7 @@
 # TV6 — Integration
 
 Scope: shared schemas, SQLite, WebSocket, CI, E2E, split/experiment protocol.
-Source: src/voicerag/common, agent, storage, api, ui; evaluation/e2e/.
+Source: src/voicerag/common, agent, storage, api, ui, evaluation.py; scripts/; tests/integration/, tests/browser/.
 
 ## Current demo
 
@@ -23,11 +23,9 @@ microphone recordings nor playback audio are written to disk at runtime.
 | Interrupt during playback | Keeps only segments already acknowledged |
 | Submit `demo:timeout` in text mock mode | Reports a stage timeout |
 
-The Ogg recordings are synthetic readings of fixed demo text using the local
-Windows Microsoft An voice. They contain no team recordings or course content.
-The demo buffers recorded input and synthesized segments, uses one background
-model worker and requires manual recording and interruption. Native model calls
-need to cooperate with cancellation to free the worker immediately.
+The Ogg replies are synthetic readings of fixed demo text (Windows Microsoft An
+voice), with no team recordings or course content. The app uses one background
+model worker; a cancelled native model call frees it only when the call returns.
 
 ## Pilot with the TV4 and TV5 releases
 
@@ -55,19 +53,13 @@ python scripts/run_local.py --mode pilot --llm-url http://127.0.0.1:18080
 Try “Xin chào, hãy tự giới thiệu trong một câu.” for General, “CNN là gì?”
 in a new conversation for Clarify, “Theo tài liệu, overfitting là gì?” for a
 Document answer with sample evidence, and “Theo tài liệu, học phí học kỳ này
-là bao nhiêu?” for an empty-evidence abstention. Voice input still uses mock
-VAD and ASR, so detected speech generates a fixed transcript. Retrieval uses
+là bao nhiêu?” for an empty-evidence abstention. By default voice input still
+uses the energy gate and mock ASR, so detected speech generates a fixed
+transcript (real ASR and Silero VAD are described below). Retrieval uses
 an example passage. The LLM then answers and Piper creates audio from the answer
 text at runtime. The pilot uses separate storage and cannot be selected for
-the real evaluation. TV1–TV3 handover is required for the full voice workflow.
-
-Windows pilot, 2026-12-04: 106 tests passed. The running app returned a General
-answer, a clarification, a Document answer with the sample citation, and an
-abstention on a retrieval miss. Chromium used a recorded microphone fixture and
-played the actual Piper WAV (22,050 Hz), then acknowledged it before the
-assistant message was saved. The mock evaluation passed all nine rows. These
-checks verify the integration with a fixture corpus, not inference quality on
-the locked dataset.
+the real evaluation. The full voice workflow still needs the TV3 handover
+(`rag/service.py` raises `NotImplementedError`).
 
 ## Real ASR from TV2
 
@@ -92,10 +84,12 @@ mode always uses TV2 ASR.
 - `BAD_AUDIO`, `NO_SPEECH` and `MODEL_UNAVAILABLE` from TV2 reach the UI with
   Vietnamese messages (`agent/asr_adapter.py`); any other ASR exception becomes
   `MODEL_UNAVAILABLE`. Nothing is saved for a failed ASR turn.
-- Until TV1 hands over VAD, real ASR receives audio from a TV6 energy gate
-  (`agent/speech_gate.py`). It keeps the whole utterance from the first to the
-  last voiced frame with a 200 ms margin, ends after 800 ms of silence and
-  ignores bursts under 100 ms. It is a stopgap, not the TV1 deliverable.
+- In mock and pilot mode the default `vad: energy` feeds ASR through a TV6
+  energy gate (`agent/speech_gate.py`). It keeps the whole utterance from the
+  first to the last voiced frame with a 200 ms margin, ends after 800 ms of
+  silence and ignores bursts under 100 ms. Set `vad: silero` in
+  `configs/app.yaml` to use TV1 Silero VAD instead (needs torch and
+  `requirements-audio.txt`). Real mode always uses Silero.
 - On the benchmark Windows CPU TV2 measured 6.7 s p50 and 9.9 s p95 for ASR,
   so `model_stage_timeout_s: 60` leaves room for the first call.
 
@@ -108,8 +102,10 @@ per-stage p50/p95, failed turns included) and `run.json`:
 
 ```bash
 python scripts/measure_latency.py --mode pilot --asr real --llm-url http://127.0.0.1:18080 \
-    --wav runtime/mock_voice.wav --repeat 5 --out artifacts/runs/latency-pilot-asr
+    --wav path/to/question.wav --repeat 5 --out artifacts/runs/latency-pilot-asr
 ```
+
+No WAV file is tracked; use your own recording.
 
 Playback is acknowledged immediately, so `playback_ms` is not listening time.
 Use the browser and `export_latency.py` for timings that include playback.
@@ -152,7 +148,7 @@ python scripts/run_experiment.py --mode real --baselines B0 B1 --asr-model MODEL
 The real CLI expects the TV3 and TV4 service functions with the model and index
 configuration fixed. TV2 supplies precomputed outputs for the chosen model.
 Real B2 requires an explicit ASR-aware repair service and is gated until TV4
-hands it over. The router's context prefix is a separate feature.
+hands it over.
 For every recording, B0 uses the matched reference question, B1 uses the
 recorded ASR transcript and B2 calls query preparation before retrieval. B1
 and B2 give the same transcript to answer generation. All three use the same
@@ -186,11 +182,12 @@ while building, so restarts do not download them again. `start.sh` starts
 `llama-server` on 127.0.0.1:8080 (the address in `configs/llm.yaml`), then the app on
 port 7860 with `configs/space.yaml`: pilot pipeline, TV2 Whisper, TV4 Qwen3, TV5 Piper.
 
-TV1 VAD and TV3 RAG are not ready, so the energy gate stands in for VAD and
-`documents: false` makes document questions return a notice instead of the
-fixture lecture passage. General questions reach the LLM. When TV1 and TV3 hand
-over, switch `configs/space.yaml` to `mode: real`, drop `documents: false`, add
-the index build to the Dockerfile, and deploy again.
+The image does not install torch, so the energy gate stands in for Silero VAD.
+TV3 RAG is not ready, so `documents: false` makes document questions return a
+notice instead of the fixture lecture passage. General questions reach the LLM.
+When TV3 hands over, switch `configs/space.yaml` to `mode: real`, drop
+`documents: false`, add the Silero dependencies and the index build to the
+Dockerfile, and deploy again.
 
 Deploy from a clean checkout of `feature/tv6-integration`:
 
@@ -207,8 +204,7 @@ Chat history on the Space lives in the container and resets on every restart.
 
 ## Demo on a VM (Oracle Cloud Always Free)
 
-Hugging Face now requires PRO for Docker Spaces, so the free option is an Oracle
-Cloud Always Free Ampere VM (4 OCPU, 24 GB). `deploy/vm/compose.yaml` builds the
+Free alternative: an Oracle Cloud Always Free Ampere VM (4 OCPU, 24 GB). `deploy/vm/compose.yaml` builds the
 same image with `-DGGML_NATIVE=ON` (ARM kernels) and puts Caddy in front for
 automatic https on `<public-ip>.sslip.io`; browsers allow the microphone only on
 https. On the VM, from a copy of this branch:
@@ -218,20 +214,22 @@ bash deploy/vm/setup.sh          # installs Docker, opens 80/443, builds and sta
 ```
 
 The Oracle security list of the VM's subnet must allow TCP 80 and 443 from
-0.0.0.0/0. Run the same command again to redeploy after pulling new code.
+0.0.0.0/0. Run the same command again to redeploy after pulling new code. Chat
+history is kept in a Docker volume and survives restarts.
 
 ## Hands-free voice mode
 
 One tap on the mic opens voice mode and the browser streams the microphone as
 16 kHz PCM16 (`mic-stream.js`, an AudioWorklet) to `/ws/voice/{session}` with
 `{"type": "start", "live": true}`. The server feeds 20 ms frames to the selected VAD
-(`vad: silero` for TV1, otherwise the energy gate). When the VAD closes an
+(`vad: silero` for TV1, otherwise the energy gate; real mode always uses Silero). When the VAD closes an
 utterance the turn runs by itself, so the transcript appears as soon as Whisper
 finishes and before the answer is generated. The connection ignores the microphone
 while an answer is processed or played, then listens again. The pause button mutes
 sending, the stop button cancels the current answer, `{"type": "stop"}` ends the session.
 Push-to-talk (`start` without `live`, then `end_input`) is still accepted.
-Not done yet: barge-in (talking over the answer), which needs echo handling on speakers,
+Not done yet: barge-in (talking over the answer; TV1's `audio/barge_in.py` is not
+connected to the app), which needs echo handling on speakers,
 and partial transcripts while speaking, which need streaming ASR.
 
 ## Handover checklist

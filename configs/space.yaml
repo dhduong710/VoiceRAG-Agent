@@ -1,6 +1,6 @@
 # Public demo on Hugging Face Spaces (see deploy/space). Pilot pipeline with TV2
-# Whisper, TV4 Qwen3 and TV5 Piper. TV1 VAD and TV3 RAG are not ready yet, so the
-# energy gate stands in for VAD and document questions get a "coming soon" notice.
+# Whisper, TV4 Qwen3 and TV5 Piper. The image has no torch, so the energy
+# gate replaces Silero VAD. TV3 RAG is not ready, so document questions get a notice.
 host: 0.0.0.0
 port: 7860
 mode: pilot
