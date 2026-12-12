@@ -1,0 +1,4 @@
+condition,samples,successful_interrupts,success_rate_pct,false_triggers,false_trigger_rate_pct,latency_p50_ms,latency_p95_ms,preserved_segments
+user-speech,10,10,100.0,0,0.0,345.0,535.0,10
+non-speech,10,,,0,0.0,,,
+simulated-playback-leakage,10,,,10,100.0,,,
