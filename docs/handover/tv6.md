@@ -220,6 +220,20 @@ bash deploy/vm/setup.sh          # installs Docker, opens 80/443, builds and sta
 The Oracle security list of the VM's subnet must allow TCP 80 and 443 from
 0.0.0.0/0. Run the same command again to redeploy after pulling new code.
 
+## Hands-free voice mode
+
+One tap on the mic opens voice mode and the browser streams the microphone as
+16 kHz PCM16 (`mic-stream.js`, an AudioWorklet) to `/ws/voice/{session}` with
+`{"type": "start", "live": true}`. The server feeds 20 ms frames to the selected VAD
+(`vad: silero` for TV1, otherwise the energy gate). When the VAD closes an
+utterance the turn runs by itself, so the transcript appears as soon as Whisper
+finishes and before the answer is generated. The connection ignores the microphone
+while an answer is processed or played, then listens again. The pause button mutes
+sending, the stop button cancels the current answer, `{"type": "stop"}` ends the session.
+Push-to-talk (`start` without `live`, then `end_input`) is still accepted.
+Not done yet: barge-in (talking over the answer), which needs echo handling on speakers,
+and partial transcripts while speaking, which need streaming ASR.
+
 ## Handover checklist
 
 - [ ] TV1–TV5 commit, configuration, versions and sample payloads verified

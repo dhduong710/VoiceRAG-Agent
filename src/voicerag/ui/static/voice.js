@@ -1,28 +1,5 @@
+import { openMic } from "./mic-stream.js";
 import { playback } from "./playback.js";
-
-async function pcm16(blob) {
-  const context = new AudioContext();
-  try {
-    const decoded = await context.decodeAudioData(await blob.arrayBuffer());
-    const samples = Math.ceil(decoded.duration * 16_000);
-    if (!samples || samples > 480_000) throw new Error("Chỉ nhận tối đa 30 giây ghi âm.");
-    const resampler = new OfflineAudioContext(1, samples, 16_000);
-    const source = resampler.createBufferSource();
-    source.buffer = decoded;
-    source.connect(resampler.destination);
-    source.start();
-    const mono = (await resampler.startRendering()).getChannelData(0);
-    const bytes = new ArrayBuffer(mono.length * 2);
-    const view = new DataView(bytes);
-    for (let i = 0; i < mono.length; i++) {
-      const sample = Math.min(1, Math.max(-1, mono[i]));
-      view.setInt16(i * 2, sample * (sample < 0 ? 32768 : 32767), true);
-    }
-    return bytes;
-  } finally {
-    await context.close();
-  }
-}
 
 // Live input/output level for the orb. Audio keeps playing normally if Web Audio is unavailable.
 function levelMeter(card, player) {
@@ -117,11 +94,13 @@ export function voiceControls({
   card, closers = [], captions = {},
 }) {
   let socket;
-  let recording;
-  let viaVoice = false;
+  let mic;
+  let live = false; // the microphone is open and the server is listening
+  let muted = false;
+  let serverTurn = false; // an utterance is being answered
   let hadError = false;
+  let errorText = "";
   let interrupted = false;
-  let serverTurn = false;
   let generation = 0;
   const output = playback(player, message => {
     if (interrupted) return;
@@ -142,8 +121,7 @@ export function voiceControls({
   }
 
   function close() {
-    if (viaVoice || recording) abortVoice();
-    meter.stop();
+    if (live) stopLive();
     card.dataset.open = "false";
     card.setAttribute("aria-hidden", "true");
     card.inert = true;
@@ -156,7 +134,8 @@ export function voiceControls({
   }
 
   function idle() {
-    viaVoice = false;
+    live = false;
+    muted = false;
     serverTurn = false;
     interrupt.disabled = true;
     interrupt.hidden = true;
@@ -167,31 +146,50 @@ export function voiceControls({
     busy(false);
   }
 
-  function finishRecording() {
-    if (recording?.state === "recording") {
-      recordLabel.textContent = "Đang xử lý";
-      talk.disabled = true;
-      meter.stop();
-      recording.stop();
-      if (!interrupted) status("Đang chuẩn bị câu hỏi…", "processing");
-    }
-  }
-
-  function abortVoice() {
-    generation += 1;
-    interrupted = true;
-    finishRecording();
-    output.stop();
-    if (serverTurn && socket?.readyState === WebSocket.OPEN) {
-      interrupt.disabled = true;
-      send({ type: "interrupt" });
+  // Waiting for the next thing the user says.
+  function listening(message) {
+    serverTurn = false;
+    hadError = false;
+    interrupted = false;
+    interrupt.disabled = true;
+    interrupt.hidden = true;
+    talk.disabled = false;
+    delete card.dataset.needsTap;
+    if (muted) {
+      recordLabel.textContent = "Nghe tiếp";
+      status("Đã tạm dừng micro. Nhấn để nghe tiếp.");
       return;
     }
+    recordLabel.textContent = "Tạm dừng";
+    status(message ?? "Đang nghe… cứ nói, mình tự gửi khi bạn dừng.", "recording");
+  }
+
+  function stopLive() {
+    generation += 1;
+    mic?.stop();
+    mic = undefined;
+    output.stop();
+    if (socket?.readyState === WebSocket.OPEN) send({ type: "stop" });
     idle();
   }
 
+  function stopTurn() {
+    if (!serverTurn) return;
+    interrupted = true;
+    output.stop();
+    interrupt.disabled = true;
+    send({ type: "interrupt" });
+    status("Đang ngắt phản hồi…");
+  }
+
   function renderEvent(event) {
+    if (!live) return;
     if (event.conversation_id !== conversation() && event.conversation_id !== null) return;
+    if (event.type === "speech_start" && !serverTurn && !muted) {
+      hadError = false;
+      status("Đang nghe bạn nói…", "recording");
+      caption("", "");
+    }
     if (!interrupted && event.type === "transcript") {
       preview("user", event.text, { label: "Bạn · Giọng nói" });
       caption(event.text, "");
@@ -200,44 +198,58 @@ export function voiceControls({
       preview("assistant", event.answer.text, { citations: event.answer.citations });
       caption(undefined, event.answer.text);
     }
-    if (!interrupted && event.type === "audio_chunk" && viaVoice) {
+    if (!interrupted && event.type === "audio_chunk") {
       meter.speaker();
       output.play(event, () => send({ type: "playback_ack", response_id: event.response_id,
                                      segment_id: event.segment_id, sequence: event.sequence }),
                   message => {
                     hadError = true;
-                    abortVoice();
+                    errorText = message;
+                    stopTurn();
                     status(message, "error");
                   });
     }
     if (event.type === "error") {
       hadError = true;
-      status(event.error.message, "error");
+      errorText = event.error.message;
+      status(errorText, "error");
     }
     if (event.type === "response_cancelled") {
       interrupted = true;
       output.stop();
-      if (!hadError) status("Đã ngắt phản hồi.");
     }
     if (event.type !== "state") return;
     if (event.state === "IDLE") {
       output.stop();
-      if (hadError) {
-        idle();
-      } else {
-        interrupt.disabled = true;
-        status(interrupted ? "Đã ngắt phản hồi." : "Micro đang tắt");
-        refresh().catch(error => status(error.message, "error")).finally(idle);
-      }
+      serverTurn = false;
+      const failed = hadError;
+      const wasInterrupted = interrupted;
+      interrupt.disabled = true;
+      refresh().catch(error => status(error.message, "error")).finally(() => {
+        if (!live) return;
+        if (failed) {
+          listening(errorText + " Cứ nói tiếp, mình đang nghe.");
+          status(errorText + " Cứ nói tiếp, mình đang nghe.", "error");
+        } else {
+          listening(wasInterrupted ? "Đã ngắt phản hồi. Mình đang nghe." : undefined);
+        }
+      });
       return;
     }
     if (interrupted) return;
-    if (event.state === "TRANSCRIBING") status("Đang nhận diện lời nói…", "processing");
+    if (event.state === "TRANSCRIBING") {
+      serverTurn = true;
+      recordLabel.textContent = "Đang xử lý";
+      talk.disabled = true;
+      interrupt.hidden = false;
+      interrupt.disabled = false;
+      meter.stop();
+      status("Đang nhận diện lời nói…", "processing");
+    }
     if (event.state === "ROUTING") status("Đang tìm câu trả lời…", "processing");
     if (event.state === "SYNTHESIZING") status("Đang tạo giọng đọc…", "processing");
     if (event.state === "SPEAKING") {
       recordLabel.textContent = "Đang phát";
-      talk.disabled = true;
       status("Đang phát câu trả lời", "speaking");
     }
   }
@@ -249,8 +261,8 @@ export function voiceControls({
     socket = connection;
     connection.addEventListener("message", ({ data }) => renderEvent(JSON.parse(data)));
     connection.addEventListener("close", () => {
-      if (socket === connection && viaVoice) {
-        abortVoice();
+      if (socket === connection && live) {
+        stopLive();
         status("Kết nối giọng nói đã đóng.", "error");
       }
     });
@@ -263,78 +275,39 @@ export function voiceControls({
   }
 
   async function start() {
-    if (viaVoice || !conversation()) return;
+    if (live || !conversation()) return;
     meter.prepare();
     caption("", "");
     const activeConversation = conversation();
     const current = ++generation;
-    let stream;
     try {
-      viaVoice = true;
+      live = true;
+      muted = false;
       hadError = false;
       interrupted = false;
+      serverTurn = false;
       busy(true);
-      interrupt.hidden = false;
-      interrupt.disabled = false;
       recordLabel.textContent = "Đang mở micro";
+      talk.disabled = true;
       status("Đang mở micro…", "processing");
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error("Trình duyệt chưa hỗ trợ micro ở địa chỉ này.");
-      }
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      meter.mic(stream);
-      if (current !== generation) {
-        stream.getTracks().forEach(track => track.stop());
-        return;
-      }
       const connection = await getSocket();
-      if (current !== generation) {
-        stream.getTracks().forEach(track => track.stop());
-        return;
-      }
-      const recorder = new MediaRecorder(stream);
-      recording = recorder;
-      const chunks = [];
-      let timer;
-      recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
-      recorder.onerror = () => {
-        abortVoice();
-        status("Ghi âm thất bại.", "error");
-      };
-      recorder.onstop = async () => {
-        clearTimeout(timer);
-        stream.getTracks().forEach(track => track.stop());
-        if (recording === recorder) recording = null;
-        if (current !== generation) return;
-        try {
-          const pcm = await pcm16(new Blob(chunks, { type: recorder.mimeType }));
-          if (current !== generation || activeConversation !== conversation()) return;
-          if (connection.readyState !== WebSocket.OPEN) throw new Error("Kết nối giọng nói đã đóng.");
-          status("Đang nhận diện lời nói…", "processing");
-          serverTurn = true;
-          send({ type: "start", conversation_id: activeConversation, sample_rate: 16000 });
-          for (let offset = 0; offset < pcm.byteLength; offset += 32_000) {
-            connection.send(pcm.slice(offset, offset + 32_000));
-          }
-          send({ type: "end_input" });
-        } catch (error) {
-          idle();
-          status(error.message || "Không đọc được đoạn ghi âm.", "error");
-        }
-      };
-      await refresh();
-      if (current !== generation) {
-        stream.getTracks().forEach(track => track.stop());
-        return;
-      }
-      recorder.start();
-      timer = setTimeout(finishRecording, 29_000);
-      status("Đang nghe… nhấn để gửi", "recording");
-      recordLabel.textContent = "Gửi câu nói";
-      talk.disabled = false;
-    } catch (error) {
-      stream?.getTracks().forEach(track => track.stop());
       if (current !== generation) return;
+      await refresh();
+      const opened = await openMic(chunk => {
+        if (live && !muted && !serverTurn && connection.readyState === WebSocket.OPEN) connection.send(chunk);
+      });
+      if (current !== generation) {
+        opened.stop();
+        return;
+      }
+      mic = opened;
+      meter.mic(opened.stream);
+      send({ type: "start", conversation_id: activeConversation, sample_rate: 16000, live: true });
+      listening();
+    } catch (error) {
+      if (current !== generation) return;
+      mic?.stop();
+      mic = undefined;
       idle();
       const micMessages = {
         NotAllowedError: "Bạn cần cấp quyền dùng micro.",
@@ -350,16 +323,19 @@ export function voiceControls({
     open();
     start();
   });
+  // Pause or resume listening; the microphone stays open but nothing is sent.
   talk.addEventListener("click", () => {
-    if (recording?.state === "recording") finishRecording();
-    else start();
+    if (!live) {
+      start();
+      return;
+    }
+    if (serverTurn) return;
+    muted = !muted;
+    listening();
   });
   for (const button of closers) button.addEventListener("click", close);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && card.dataset.open === "true" && !document.querySelector("dialog[open]")) close();
   });
-  interrupt.addEventListener("click", () => {
-    abortVoice();
-    status("Đã ngắt phản hồi.");
-  });
+  interrupt.addEventListener("click", stopTurn);
 }

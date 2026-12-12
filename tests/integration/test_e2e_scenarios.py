@@ -329,3 +329,72 @@ def test_load_services_rejects_unknown_vad():
 
     with pytest.raises(ValueError):
         load_services("mock", vad="webrtc")
+
+
+def _live_socket_frames(loud_ms, quiet_ms):
+    loud = (b"\x00\x10" * 320) * (loud_ms // 20)  # 20 ms frames at about 4000 amplitude
+    return loud, bytes(640) * (quiet_ms // 20)
+
+
+def test_live_voice_turn_ends_on_silence_and_listens_again(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from voicerag.api.main import Settings, create_app
+
+    settings = Settings(db=tmp_path / "chat.sqlite3", log=tmp_path / "turns.jsonl")
+    loud, quiet = _live_socket_frames(600, 400)
+    with TestClient(create_app(settings)) as client:
+        conversation = client.post("/api/conversations").json()["id"]
+        with client.websocket_connect("/ws/voice/live") as socket:
+            socket.send_json({"type": "start", "conversation_id": conversation,
+                              "sample_rate": 16000, "live": True})
+            assert socket.receive_json()["state"] == "LISTENING"
+            socket.send_bytes(loud)
+            socket.send_bytes(quiet)  # silence ends the utterance; no end_input is sent
+            seen = []
+            while True:
+                event = socket.receive_json()
+                seen.append(event["type"])
+                if event["type"] == "transcript":
+                    assert event["text"]
+                if event["type"] == "audio_chunk":
+                    socket.send_json({"type": "playback_ack", "response_id": event["response_id"],
+                                      "segment_id": event["segment_id"], "sequence": event["sequence"]})
+                if event["type"] == "state" and event["state"] == "IDLE":
+                    break
+            assert "transcript" in seen and "answer_delta" in seen and "message_committed" in seen
+            # After the answer the same connection takes a second utterance without a new start.
+            import time
+            time.sleep(0.5)
+            socket.send_bytes(loud)
+            socket.send_bytes(quiet)
+            again = []
+            while True:
+                event = socket.receive_json()
+                again.append(event["type"])
+                if event["type"] == "audio_chunk":
+                    socket.send_json({"type": "playback_ack", "response_id": event["response_id"],
+                                      "segment_id": event["segment_id"], "sequence": event["sequence"]})
+                if event["type"] == "state" and event["state"] == "IDLE":
+                    break
+            assert "transcript" in again
+            socket.send_json({"type": "stop"})
+
+
+def test_live_mode_ignores_silence_and_rejects_second_start(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from voicerag.api.main import Settings, create_app
+
+    settings = Settings(db=tmp_path / "chat.sqlite3", log=tmp_path / "turns.jsonl")
+    with TestClient(create_app(settings)) as client:
+        conversation = client.post("/api/conversations").json()["id"]
+        with client.websocket_connect("/ws/voice/quiet") as socket:
+            start = {"type": "start", "conversation_id": conversation, "sample_rate": 16000, "live": True}
+            socket.send_json(start)
+            assert socket.receive_json()["state"] == "LISTENING"
+            socket.send_bytes(bytes(640) * 100)  # two seconds of silence starts no turn
+            socket.send_json(start)
+            assert socket.receive_json()["error"]["code"] == "SESSION_BUSY"
+            socket.send_json({"type": "stop"})
+            assert socket.receive_json()["state"] == "IDLE"

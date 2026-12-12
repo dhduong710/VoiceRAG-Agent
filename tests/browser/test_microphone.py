@@ -115,7 +115,7 @@ def test_speech_model_loading_status(browser, tmp_path):
 
 
 def test_voice_mode_round_trip(browser, origin):
-    """Composer mic opens voice mode, a fake microphone turn plays, and closing returns to chat."""
+    """One click listens hands-free: the fake microphone is cut, sent and answered without more clicks."""
     context = browser.new_context(permissions=["microphone"])
     page = context.new_page()
     errors = []
@@ -127,9 +127,8 @@ def test_voice_mode_round_trip(browser, origin):
     page.locator("#record").click()
     sync_api.expect(card).to_have_attribute("data-open", "true")
     sync_api.expect(card).to_have_attribute("data-phase", "recording", timeout=10_000)
-    page.wait_for_timeout(600)
-    page.locator("#talk").click()
-    sync_api.expect(page.locator("#caption-user")).not_to_be_empty(timeout=15_000)
+    # No second click: the VAD ends the utterance and the transcript appears by itself.
+    sync_api.expect(page.locator("#caption-user")).not_to_be_empty(timeout=20_000)
     sync_api.expect(page.locator("#caption-answer")).not_to_be_empty(timeout=15_000)
     page.locator("#voice-done").click()
     sync_api.expect(card).to_have_attribute("data-open", "false")

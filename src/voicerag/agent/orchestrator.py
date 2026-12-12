@@ -173,9 +173,18 @@ class Pipeline:
                                       turn.answer.text, turn.request_id, token)
         return turn.audio
 
-    async def voice(self, turn, pcm, history, token, *, on_transcript=None, on_answer=None):
-        turn.audio_ms = round(len(pcm) * 1000 / (SAMPLE_RATE * 2), 1)
-        segment = await self.stage(turn, "vad", token, self._segment, pcm, turn.request_id, token)
+    async def voice(self, turn, pcm, history, token, *, segment=None,
+                    on_transcript=None, on_answer=None):
+        """Answer one spoken turn.
+
+        ``pcm`` is a whole recording that still needs VAD. A live connection has
+        already segmented the stream, so it passes ``segment`` and skips that stage.
+        """
+        if segment is None:
+            turn.audio_ms = round(len(pcm) * 1000 / (SAMPLE_RATE * 2), 1)
+            segment = await self.stage(turn, "vad", token, self._segment, pcm, turn.request_id, token)
+        else:
+            turn.audio_ms = round(len(segment.pcm16) * 1000 / (segment.sr_hz * 2), 1)
         asr = await self.stage(turn, "asr", token, self.services.transcribe, segment, "vi")
         turn.transcript = asr.transcript.strip()
         if not turn.transcript or asr.status != "ok":
