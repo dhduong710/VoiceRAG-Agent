@@ -2,7 +2,7 @@
 
 An Intelligent Speech-to-Speech Conversational AI System with Retrieval-Augmented Generation (IT3320E).
 
-**Status:** TV6 integration demo. Mock mode runs independently. Pilot mode connects the TV4 LLM/QA and TV5 TTS to the app, with mock VAD and retrieval. Pilot voice uses the TV2 Whisper ASR when the `asr` extra is installed (`--asr real`). Full real mode requires TV1 and TV3 handover.
+**Status:** TV6 integration. The app has text chat and hands-free voice (one tap, the VAD ends each utterance). TV2 Whisper, TV4 Qwen and TV5 Piper run for real in pilot mode; TV1 Silero VAD is wired in with `vad: silero` and is always used in real mode. Document questions wait for TV3: pilot retrieval is a fixture, and the public demo config answers document questions with a notice. See [TV6 handover](docs/handover/tv6.md) for running, measuring and deploying (Hugging Face Space or a VM with https).
 
 ## Local setup (Ubuntu / WSL, Python 3.10+)
 
@@ -35,7 +35,7 @@ python -m venv .venv
 Open http://127.0.0.1:8000 in a browser.
 
 - Ask `Overfitting là gì?` and follow up with `Cái đó là gì?` in the same conversation. Expand a source to read its excerpt.
-- Click **Bắt đầu nói**, speak, and click **Gửi câu nói**. Click **Ngắt** to stop the voice turn or playback.
+- Click the microphone once and speak. The app sends the question when you pause, shows what it heard, answers aloud and listens again. **Tạm dừng** mutes the microphone, **Ngắt** stops the current answer.
 - Use the buttons below a reply to copy it or read it aloud. Use the three-dot menu on a history row to rename or delete the conversation.
 
 Mock mode uses a fixed transcript, example passages and prerecorded replies. Pilot mode uses the same sample transcript and passages, with live Qwen and Piper inference. Complete voice evaluation requires the remaining modules and the reviewed dataset.
