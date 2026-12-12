@@ -1,0 +1,4 @@
+numpy>=1.26,<3
+scipy>=1.15,<2
+silero-vad==6.2.0
+PyYAML==6.0.3  # same pin as pyproject.toml, so one pip resolve works
