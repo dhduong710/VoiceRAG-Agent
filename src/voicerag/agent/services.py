@@ -8,6 +8,7 @@ from voicerag.common.schemas import Answer
 
 MODES = ("mock", "pilot", "real")
 ASR_BACKENDS = ("mock", "real")
+VAD_BACKENDS = ("energy", "silero")
 DOCUMENTS_PENDING = ("Phần hỏi đáp theo tài liệu môn học đang được hoàn thiện. "
                      "Bạn có thể hỏi các câu hỏi chung trong lúc chờ nhé.")
 
@@ -22,6 +23,7 @@ class Services:
     synthesize: Callable
     repair_query: Callable | None = None
     asr: object | None = None  # RealASR when TV2 Whisper is used; exposes warm-up status
+    reset_audio: Callable | None = None  # frees a VAD session after each recorded turn
 
 
 def _real_asr(asr_config, asr):
@@ -48,19 +50,29 @@ def without_documents(services: Services) -> Services:
 
 def load_services(mode: str, *, llm_config: Path = Path("configs/llm.yaml"),
                   llm_url: str | None = None, asr_backend: str = "mock",
-                  asr_config: Path | None = None, asr=None, documents: bool = True) -> Services:
+                  asr_config: Path | None = None, asr=None, documents: bool = True,
+                  vad: str = "energy") -> Services:
+    if vad not in VAD_BACKENDS:
+        raise ValueError(f"Unknown VAD backend: {vad}")
     services = _load_services(mode, llm_config=llm_config, llm_url=llm_url,
-                              asr_backend=asr_backend, asr_config=asr_config, asr=asr)
+                              asr_backend=asr_backend, asr_config=asr_config, asr=asr, vad=vad)
     return services if documents else without_documents(services)
 
 
+def _tv1_vad():
+    from voicerag.audio.service import feed, reset_session
+
+    return feed, reset_session
+
+
 def _load_services(mode: str, *, llm_config: Path, llm_url: str | None, asr_backend: str,
-                   asr_config: Path | None, asr) -> Services:
+                   asr_config: Path | None, asr, vad: str) -> Services:
     """Select module entry points.
 
     ``asr_backend="real"`` replaces the fixed mock transcript with TV2 Whisper in
     mock and pilot modes. Until TV1 hands over VAD, real ASR receives speech from
-    the TV6 energy gate. Real mode always uses TV2 ASR.
+    the TV6 energy gate, or TV1 Silero VAD with ``vad="silero"`` (needs torch and
+    requirements-audio.txt). Real mode always uses TV2 ASR and TV1 VAD.
     """
     if mode not in MODES:
         raise ValueError(f"Unknown service mode: {mode}")
@@ -72,15 +84,20 @@ def _load_services(mode: str, *, llm_config: Path, llm_url: str | None, asr_back
 
         demo = MockServices()
         feed, transcribe = demo.feed, demo.transcribe
+        reset_audio = None
         if asr_backend == "real":
-            from voicerag.agent.speech_gate import EnergySpeechGate
-
             real_asr = _real_asr(asr_config, asr)
-            feed, transcribe = EnergySpeechGate().feed, real_asr.transcribe
+            transcribe = real_asr.transcribe
+            if vad == "silero":
+                feed, reset_audio = _tv1_vad()
+            else:
+                from voicerag.agent.speech_gate import EnergySpeechGate
+
+                feed = EnergySpeechGate().feed
     if mode == "mock":
         return Services(feed, transcribe, demo.retrieve, demo.prepare_query,
                         demo.respond_prepared, demo.synthesize, repair_query=demo.prepare_query,
-                        asr=real_asr)
+                        asr=real_asr, reset_audio=reset_audio)
 
     from voicerag.llm.backend import LLMConfig, LocalLLMBackend
     from voicerag.llm.service import prepare_query, respond_prepared
@@ -92,10 +109,12 @@ def _load_services(mode: str, *, llm_config: Path, llm_url: str | None, asr_back
     qa = partial(respond_prepared, backend=LocalLLMBackend(config))
     if mode == "pilot":
         # TV4/TV5 inference with fixture input transcript and passages.
-        return Services(feed, transcribe, demo.retrieve, prepare_query, qa, synthesize, asr=real_asr)
+        return Services(feed, transcribe, demo.retrieve, prepare_query, qa, synthesize,
+                        asr=real_asr, reset_audio=reset_audio)
 
-    from voicerag.audio.service import feed
     from voicerag.rag.service import retrieve
 
+    feed, reset_audio = _tv1_vad()
     real_asr = _real_asr(asr_config, asr)
-    return Services(feed, real_asr.transcribe, retrieve, prepare_query, qa, synthesize, asr=real_asr)
+    return Services(feed, real_asr.transcribe, retrieve, prepare_query, qa, synthesize,
+                    asr=real_asr, reset_audio=reset_audio)

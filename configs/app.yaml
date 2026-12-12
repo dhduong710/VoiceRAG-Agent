@@ -16,3 +16,6 @@ voice_id: null
 # Real mode always uses TV2 ASR. asr_small.yaml is the model TV2 locked on FLEURS.
 asr: mock
 asr_config: configs/asr_small.yaml
+# VAD in front of real ASR in mock/pilot: energy (no extra deps) or silero (TV1,
+# needs torch and requirements-audio.txt). Real mode always uses TV1 Silero.
+vad: energy

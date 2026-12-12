@@ -99,12 +99,17 @@ class Pipeline:
         flush = bytes(frame_bytes * 50)
         data = pcm + bytes(-len(pcm) % frame_bytes) + flush
         segments = []
-        for i in range(0, len(data), frame_bytes):
-            if token.cancelled:
-                raise TurnCancelled()
-            for event in self.services.feed(data[i:i + frame_bytes], SAMPLE_RATE, session_id):
-                if event.segment is not None:
-                    segments.append(event.segment)
+        try:
+            for i in range(0, len(data), frame_bytes):
+                if token.cancelled:
+                    raise TurnCancelled()
+                for event in self.services.feed(data[i:i + frame_bytes], SAMPLE_RATE, session_id):
+                    if event.segment is not None:
+                        segments.append(event.segment)
+        finally:
+            # Each recorded turn is its own VAD session; free TV1's per-session state.
+            if self.services.reset_audio is not None:
+                self.services.reset_audio(session_id)
         if not segments:
             raise VoiceRAGError(ErrorCode.NO_SPEECH, "Không phát hiện giọng nói. Hãy thử ghi âm lại.")
         if any(s.sr_hz != SAMPLE_RATE for s in segments):

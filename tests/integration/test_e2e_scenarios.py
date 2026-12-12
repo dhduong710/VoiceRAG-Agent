@@ -303,3 +303,29 @@ def test_health_reports_documents_flag(tmp_path):
     settings = Settings(db=tmp_path / "chat.sqlite3", log=tmp_path / "turns.jsonl", documents=False)
     with TestClient(create_app(settings)) as client:
         assert client.get("/api/health").json()["documents"] is False
+
+
+def test_vad_session_is_released_after_each_voice_turn():
+    import asyncio
+
+    from voicerag.agent.cancel import CancelToken
+    from voicerag.agent.mock import MockServices
+    from voicerag.agent.orchestrator import Pipeline
+    from voicerag.agent.services import Services
+
+    demo, released = MockServices(), []
+    services = Services(demo.feed, demo.transcribe, demo.retrieve, demo.prepare_query,
+                        demo.respond_prepared, demo.synthesize, reset_audio=released.append)
+    pcm = (b"\x00\x10" * 8000) + bytes(16000)
+    segment = asyncio.run(asyncio.to_thread(Pipeline(services, 10, 5, "")._segment,
+                                            pcm, "turn-1", CancelToken()))
+    assert segment.pcm16 and released == ["turn-1"]
+
+
+def test_load_services_rejects_unknown_vad():
+    import pytest
+
+    from voicerag.agent.services import load_services
+
+    with pytest.raises(ValueError):
+        load_services("mock", vad="webrtc")
