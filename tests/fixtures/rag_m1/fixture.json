@@ -1,0 +1,113 @@
+{
+  "synthetic": true,
+  "corpus_id": "fixture_tv3_m1_v1",
+  "documents": [
+    {
+      "doc_id": "m1_regularization",
+      "title": "Ghi chú tổng hợp về regularization",
+      "source_type": "synthetic_authored_fixture",
+      "pages": [
+        {
+          "page": 2,
+          "text": "Dropout tạm thời bỏ ngẫu nhiên một số đơn vị của mạng neural trong quá trình huấn luyện. Kỹ thuật này giúp giảm overfitting. Khi suy luận, mạng sử dụng toàn bộ các đơn vị với cách điều chỉnh phù hợp."
+        }
+      ]
+    },
+    {
+      "doc_id": "m1_optimization",
+      "title": "Ghi chú tổng hợp về tối ưu",
+      "source_type": "synthetic_authored_fixture",
+      "pages": [
+        {
+          "page": 1,
+          "text": "Gradient descent cập nhật tham số theo hướng ngược gradient của hàm mất mát. Learning rate quyết định độ lớn bước cập nhật."
+        },
+        {
+          "page": 3,
+          "text": "Mini-batch là một nhóm nhỏ mẫu dữ liệu dùng trong một bước huấn luyện. Mỗi bước tính gradient trên mini-batch thay vì toàn bộ tập dữ liệu."
+        }
+      ]
+    },
+    {
+      "doc_id": "m1_attention",
+      "title": "Ghi chú tổng hợp về attention",
+      "source_type": "synthetic_authored_fixture",
+      "pages": [
+        {
+          "page": 1,
+          "text": "Attention tính trọng số để kết hợp thông tin từ các vị trí đầu vào. Trọng số cao cho phép mô hình tập trung hơn vào thông tin liên quan đến truy vấn."
+        }
+      ]
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "m1_regularization_p002_c001",
+      "doc_id": "m1_regularization",
+      "page_start": 2,
+      "page_end": 2,
+      "heading": "Ghi chú tổng hợp về regularization",
+      "text": "Dropout tạm thời bỏ ngẫu nhiên một số đơn vị của mạng neural trong quá trình huấn luyện. Kỹ thuật này giúp giảm overfitting. Khi suy luận, mạng sử dụng toàn bộ các đơn vị với cách điều chỉnh phù hợp.",
+      "source_hash": "1cdbca9ccd79c39779d9ccf38f06c4c19159823804eb0dfc24f01bc87f48abeb"
+    },
+    {
+      "chunk_id": "m1_optimization_p001_c001",
+      "doc_id": "m1_optimization",
+      "page_start": 1,
+      "page_end": 1,
+      "heading": "Ghi chú tổng hợp về tối ưu",
+      "text": "Gradient descent cập nhật tham số theo hướng ngược gradient của hàm mất mát. Learning rate quyết định độ lớn bước cập nhật.",
+      "source_hash": "8b316032b36f6e96d9b91978b45d297ef86a6bdfc62662a7693692450bc42450"
+    },
+    {
+      "chunk_id": "m1_optimization_p003_c001",
+      "doc_id": "m1_optimization",
+      "page_start": 3,
+      "page_end": 3,
+      "heading": "Ghi chú tổng hợp về tối ưu",
+      "text": "Mini-batch là một nhóm nhỏ mẫu dữ liệu dùng trong một bước huấn luyện. Mỗi bước tính gradient trên mini-batch thay vì toàn bộ tập dữ liệu.",
+      "source_hash": "8b316032b36f6e96d9b91978b45d297ef86a6bdfc62662a7693692450bc42450"
+    },
+    {
+      "chunk_id": "m1_attention_p001_c001",
+      "doc_id": "m1_attention",
+      "page_start": 1,
+      "page_end": 1,
+      "heading": "Ghi chú tổng hợp về attention",
+      "text": "Attention tính trọng số để kết hợp thông tin từ các vị trí đầu vào. Trọng số cao cho phép mô hình tập trung hơn vào thông tin liên quan đến truy vấn.",
+      "source_hash": "bacc73615bbd3768a6579077a8c0969beea525ec208c281b33c16e700b0a426a"
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "m1_q_dropout",
+      "question_text": "Dropout giảm overfitting bằng cách nào trong lúc huấn luyện?",
+      "answerable": true,
+      "gold_chunk_ids": [
+        "m1_regularization_p002_c001"
+      ]
+    },
+    {
+      "question_id": "m1_q_gradient",
+      "question_text": "Learning rate quyết định điều gì trong bước cập nhật gradient descent?",
+      "answerable": true,
+      "gold_chunk_ids": [
+        "m1_optimization_p001_c001"
+      ]
+    },
+    {
+      "question_id": "m1_q_attention",
+      "question_text": "Attention dùng trọng số để tập trung vào thông tin liên quan như thế nào?",
+      "answerable": true,
+      "gold_chunk_ids": [
+        "m1_attention_p001_c001"
+      ]
+    },
+    {
+      "question_id": "m1_q_unsupported",
+      "question_text": "Học phí học kỳ tới là bao nhiêu?",
+      "answerable": false,
+      "gold_chunk_ids": []
+    }
+  ]
+}

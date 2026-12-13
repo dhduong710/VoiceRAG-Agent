@@ -16,8 +16,20 @@
     {
       "module": "rag",
       "candidate": "intfloat/multilingual-e5-small",
-      "revision": null,
-      "sha256": null
+      "model_id": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "sha256": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+      "checksum_file": "model.safetensors",
+      "source": "https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "device": "cpu",
+      "embedding_dimension": 384,
+      "max_input_tokens": 512,
+      "query_prefix": "query: ",
+      "passage_prefix": "passage: ",
+      "normalize_embeddings": true,
+      "cache_path": "models/rag/hub",
+      "download_command": "python scripts/smoke_rag_m1.py --download-model",
+      "validation_scope": "M1 synthetic fixture only; production corpus/index pending"
     },
     {
       "module": "llm",

@@ -1,0 +1,11 @@
+# TV3 M1 pins, verified on Windows x64 / Python 3.11; see the handover.
+# Install CPU PyTorch first (see docs/handover/tv3.md). Keep TV6 runtime pins.
+torch==2.11.0
+sentence-transformers==5.1.2
+transformers==4.55.4
+huggingface-hub==0.34.4
+faiss-cpu==1.16.1
+numpy==2.2.6
+pypdf==6.14.2
+psutil==7.2.2
+PyYAML==6.0.3
