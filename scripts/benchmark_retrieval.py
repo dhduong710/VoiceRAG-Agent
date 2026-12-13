@@ -3,6 +3,7 @@ import argparse
 import gc
 from hashlib import sha256
 import json
+import sys
 from pathlib import Path
 from statistics import median
 from time import perf_counter
@@ -20,6 +21,9 @@ def p95(values):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "evaluate":
+        from voicerag.rag.eval_cli import main as evaluate_main
+        return evaluate_main(sys.argv[2:])
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--config", type=Path, default=ROOT / "configs/rag.yaml")
     p.add_argument("--queries", type=Path, default=ROOT / "tests/fixtures/rag_m3/probes.jsonl")

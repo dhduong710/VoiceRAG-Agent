@@ -1,6 +1,13 @@
 # TV3 — RAG và neural retrieval
 
-## Tiến độ mới nhất: M4, phần TV3 sẵn sàng; chờ model thật
+## Tiến độ mới nhất: M5, công cụ sẵn sàng; chờ dữ liệu chính thức
+
+Đã triển khai validator và benchmark retrieval-only B0/B1 với top10, metric
+Recall@5/MRR@10, paired aggregation question/audio, coverage và error cases.
+Theo xác nhận của người dùng, kiểm chứng bằng fixture có nhãn rõ; chưa có dữ
+liệu QA/ASR/split khóa để nghiệm thu M5. Xem [bàn giao M5](tv3-m5.md).
+
+### M4: phần TV3 sẵn sàng; chờ model thật
 
 Đã thêm readiness, harness API/WebSocket/SQLite và 11 nhóm ca M4 trên fixture
 và index lecture thật. Service-test pass, model LLM/ASR/TTS còn giả lập;

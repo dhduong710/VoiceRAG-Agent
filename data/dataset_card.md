@@ -31,3 +31,7 @@ Updated 2026-12-13. Owner of corpus preparation: TV3. QA/gold: TV4; split: TV6.
   and measured limits: [TV3 M3 handover](../docs/handover/tv3-m3.md).
 - Freeze: TV4 must review gold evidence/coverage and TV6 coordinate split/release.
   Changes after locking require a new corpus version and reviewed gold mapping.
+- M5 tooling: retrieval-only B0/B1 validator and metrics are available; official
+  QA/split/audio/ASR files and reviewed evaluation lock are still absent.
+  Synthetic fixture results are not lecture/ASR accuracy. See
+  [TV3 M5 handover](../docs/handover/tv3-m5.md).
