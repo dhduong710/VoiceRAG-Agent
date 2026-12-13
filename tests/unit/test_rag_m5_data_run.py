@@ -62,6 +62,7 @@ def load(f, **kwargs):
     ("asr_question", "join metadata"), ("asr_status", "Explicit ASR"),
     ("nonfinite", "Nonfinite JSON"), ("group_split", "group crosses"),
     ("bool_decoder", "Mixed ASR"),
+    ("split_group_alias", "group crosses"),
 ])
 def test_rejects_integrity_and_leakage_defects(tmp_path, defect, pattern):
     f = fixture(tmp_path)
@@ -85,6 +86,9 @@ def test_rejects_integrity_and_leakage_defects(tmp_path, defect, pattern):
     elif defect == "nonfinite": f.asr[0]["elapsed_ms"] = float("nan")
     elif defect == "group_split":
         f.questions[0]["group_id"] = f.questions[1]["group_id"] = "same-family"
+        f.questions[1]["split"] = "test"
+    elif defect == "split_group_alias":
+        f.questions[0]["split_group"] = f.questions[1]["split_group"] = "same-owner-family"
         f.questions[1]["split"] = "test"
     publish(f)
     with pytest.raises(ValueError, match=pattern): load(f)

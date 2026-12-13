@@ -35,3 +35,7 @@ Updated 2026-12-13. Owner of corpus preparation: TV3. QA/gold: TV4; split: TV6.
   QA/split/audio/ASR files and reviewed evaluation lock are still absent.
   Synthetic fixture results are not lecture/ASR accuracy. See
   [TV3 M5 handover](../docs/handover/tv3-m5.md).
+- M6 term candidates are exported from corpus text only and require TV4 review;
+  they are not approved ASR corrections. B1 error sidecars are validation-only,
+  separate from extraction. Real B2 remains blocked by owner handoff/data:
+  [TV3 M6 handover](../docs/handover/tv3-m6.md).

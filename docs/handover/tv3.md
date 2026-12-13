@@ -1,6 +1,13 @@
 # TV3 — RAG và neural retrieval
 
-## Tiến độ mới nhất: M5, công cụ sẵn sàng; chờ dữ liệu chính thức
+## Tiến độ mới nhất: M6, phần TV3 hoàn thiện; B2 thật BLOCKED
+
+Đã chuẩn bị term/error support pack, paired B2 replay, semantic audit và actual
+TV6 boundary tests. TV4 query repair và Services real trong snapshot vẫn chưa
+bàn giao; giữ B1 mặc định, không gọi scripted fixture là B2 thật. Xem
+[bàn giao M6](tv3-m6.md) và [ticket phụ thuộc](tv3-m6-dependencies.md).
+
+### M5: công cụ sẵn sàng; chờ dữ liệu chính thức
 
 Đã triển khai validator và benchmark retrieval-only B0/B1 với top10, metric
 Recall@5/MRR@10, paired aggregation question/audio, coverage và error cases.

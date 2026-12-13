@@ -135,7 +135,7 @@ def load_dataset(data_dir, *, index_manifest, index_rows, split, model_id, scope
         if action not in ({"answer"} if q["answerable"] else {"abstain", "clarify"}):
             raise ValueError("Invalid expected_action: " + qid)
         q["expected_action"] = action
-        for key in ("group_id", "topic_family"):
+        for key in ("group_id", "topic_family", "split_group"):
             if q.get(key):
                 identity = key, text(q, key)
                 if identity in groups and groups[identity] != q["split"]:
