@@ -1,7 +1,17 @@
-# TV3 M2: prepare_corpus.py uses model/chunk/overlap settings. Runtime retrieval pending M3.
+# TV3 M3 standalone CPU retrieval over the M2 candidate, not a frozen QA corpus.
 embedding_model: intfloat/multilingual-e5-small
 index_backend: faiss
 corpus_id: corpus_v1
 chunk_tokens: 350
 overlap_tokens: 60
 top_k: 5
+embedding_revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+model_cache: models/rag/hub
+embedding_batch_size: 16
+cpu_threads: 4
+corpus_dir: data/corpus/builds/corpus_v1-m2-candidate
+corpus_hash: c6f1a207af795948bd95db57acfe7817191f8b7b7d0d9cf72cf5a0f644f5c475
+index_dir: artifacts/indexes/corpus_v1-m3-v1
+# No cutoff has been calibrated. Out-of-corpus questions can still have neighbors.
+min_score: null
+threshold_validation_id: null

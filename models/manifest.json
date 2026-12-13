@@ -29,7 +29,10 @@
       "normalize_embeddings": true,
       "cache_path": "models/rag/hub",
       "download_command": "python scripts/smoke_rag_m1.py --download-model",
-      "validation_scope": "M1 synthetic embedding smoke; M2 pinned-tokenizer corpus preparation; retrieval/index pending M3"
+      "weight_loading": "safetensors_pread_meta_v1",
+      "safetensors_version": "0.8.0",
+      "snapshot_checksums": "src/voicerag/rag/embeddings.py:SNAPSHOT_HASHES",
+      "validation_scope": "M3 real CPU E5/FAISS over 660 M2 candidate chunks; synthetic fixture rebuild/reload and TV6 retrieval boundary; not frozen QA accuracy or full voice integration"
     },
     {
       "module": "llm",

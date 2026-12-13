@@ -1,6 +1,13 @@
 # TV3 — RAG và neural retrieval
 
-## Tiến độ mới nhất: M2
+## Tiến độ mới nhất: M3
+
+Đã triển khai E5/FAISS retrieval và API đồng bộ trên CPU cho toàn bộ 660 chunk
+lecture ứng viên, có manifest/checksum, CLI build/probe và test ranh giới TV6.
+Xem [bàn giao M3](tv3-m3.md) cho kết quả kiểm chứng, vấn đề Windows/RAM và lệnh
+chạy lại. Người khác phụ trách merge TV6; chưa coi đây là voice end-to-end M4.
+
+### Corpus M2
 
 Đã triển khai ingest/chunking/validator và xử lý 11 lecture do người dùng cung cấp:
 658 trang PDF, 660 chunk. Xem [bàn giao M2](tv3-m2.md) cho lệnh chạy, fingerprint,
@@ -17,7 +24,7 @@ xác nhận/review của TV6.
 
 M1 chuẩn bị môi trường, contract, fixture và log kiểm chứng. Ingest/chunking,
 production index/retrieval và đánh giá corpus thật thuộc các milestone sau.
-`rag.service.retrieve` vẫn là skeleton; mock runner trên main cũng chưa triển khai.
+Tại thời điểm M1, `rag.service.retrieve` vẫn là skeleton; M3 đã thay bằng service thật.
 
 Đã đối chiếu với snapshot TV6 `b1fdfef641b3109b96af7b196c82bd7104dad613`
 và bốn snapshot Audio/ASR/LLM/TTS do người dùng cung cấp. Chi tiết nguồn,
@@ -116,7 +123,7 @@ snapshot TV6 dùng để kiểm thử nằm riêng trong `artifacts/runs/tv3-m1/
 M1 được bàn giao trong phạm vi branch TV3 theo chỉ đạo của người dùng. TV6 chưa
 review/merge; phần xác nhận tích hợp trong gate gốc vẫn do người tích hợp thực hiện.
 Đây là trạng thái bàn giao M1. Tiến độ M2 được cập nhật riêng phía trên;
-M3–M8 chưa nghiệm thu.
+M3 được cập nhật trong báo cáo riêng phía trên; M4–M8 chưa nghiệm thu.
 
 ## Phụ thuộc và việc bàn giao tiếp
 
@@ -124,8 +131,8 @@ M3–M8 chưa nghiệm thu.
   audio/ASR/split chính thức; TV4 vẫn cần review evidence và các ca nội dung ảnh.
 - TV4 có QA draft riêng chưa phát hành, chưa chốt gold chunk IDs; chỉ tìm ứng viên
   theo trang không đủ để coi là gold. Không tự dùng draft/test labels cho inference.
-- M2 triển khai ingest/chunking; M3 triển khai index/service. Đề xuất index path
-  `artifacts/indexes/corpus_v1/`, chưa tạo production index ở M1.
+- M2 triển khai ingest/chunking; M3 đã triển khai index/service tại
+  `artifacts/indexes/corpus_v1-m3-v1/`, vẫn gắn trạng thái corpus ứng viên.
 - M5 cần ASR gắn đúng `question_id`/`audio_id` và split; FLEURS không thay thế QA
   theo corpus. Runtime top_k=5 khác MRR@10; benchmark TV3 cần search top-10 riêng.
 - M6 chờ query repair thật của TV4 và adapter của TV6; không dùng mock làm B2 thật.

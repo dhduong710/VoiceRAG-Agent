@@ -25,5 +25,9 @@ Updated 2026-12-13. Owner of corpus preparation: TV3. QA/gold: TV4; split: TV6.
 - Labels/splits: official QA/gold/audio/ASR/split files have not been supplied.
   No train/validation/test assignment or final evaluation is claimed. Pilot
   synthetic sources are separate and excluded from this candidate.
+- M3 dense index: `artifacts/indexes/corpus_v1-m3-v1/`, all 660
+  candidate chunks with original quality flags retained, CPU E5 + IndexFlatIP.
+  Building an index does not approve or freeze the source text/gold. Commands
+  and measured limits: [TV3 M3 handover](../docs/handover/tv3-m3.md).
 - Freeze: TV4 must review gold evidence/coverage and TV6 coordinate split/release.
   Changes after locking require a new corpus version and reviewed gold mapping.
