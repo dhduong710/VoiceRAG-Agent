@@ -1,5 +1,12 @@
 # TV3 — RAG và neural retrieval
 
+## Tiến độ mới nhất: M2
+
+Đã triển khai ingest/chunking/validator và xử lý 11 lecture do người dùng cung cấp:
+658 trang PDF, 660 chunk. Xem [bàn giao M2](tv3-m2.md) cho lệnh chạy, fingerprint,
+audit 20 chunk và các gate còn mở. Corpus đang là ứng viên, chưa freeze/duyệt gold;
+112 trang có cờ ít text thân bài cần phân loại thêm. Branch vẫn là `feature/tv3-rag`.
+
 ## M1: phạm vi và branch
 
 Owner theo kế hoạch: Nguyễn Anh Đức (TV3). Ngày thực hiện: 13/12/2026.
@@ -108,13 +115,13 @@ snapshot TV6 dùng để kiểm thử nằm riêng trong `artifacts/runs/tv3-m1/
 
 M1 được bàn giao trong phạm vi branch TV3 theo chỉ đạo của người dùng. TV6 chưa
 review/merge; phần xác nhận tích hợp trong gate gốc vẫn do người tích hợp thực hiện.
-Không đánh dấu M2–M8 hoàn tất.
+Đây là trạng thái bàn giao M1. Tiến độ M2 được cập nhật riêng phía trên;
+M3–M8 chưa nghiệm thu.
 
 ## Phụ thuộc và việc bàn giao tiếp
 
-- M2 cần lecture PDF được cấp quyền, registry/source version và TV4 review gold.
-  Chưa có corpus/QA/audio/ASR/split chính thức trong các ZIP. Có thể dùng pilot
-  được phép chia sẻ, nhưng phải tách khỏi dữ liệu nghiệm thu.
+- Đã nhận 11 lecture PDF và tạo registry/corpus ứng viên ở M2. Chưa nhận QA/gold,
+  audio/ASR/split chính thức; TV4 vẫn cần review evidence và các ca nội dung ảnh.
 - TV4 có QA draft riêng chưa phát hành, chưa chốt gold chunk IDs; chỉ tìm ứng viên
   theo trang không đủ để coi là gold. Không tự dùng draft/test labels cho inference.
 - M2 triển khai ingest/chunking; M3 triển khai index/service. Đề xuất index path

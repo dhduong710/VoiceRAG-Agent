@@ -29,7 +29,7 @@
       "normalize_embeddings": true,
       "cache_path": "models/rag/hub",
       "download_command": "python scripts/smoke_rag_m1.py --download-model",
-      "validation_scope": "M1 synthetic fixture only; production corpus/index pending"
+      "validation_scope": "M1 synthetic embedding smoke; M2 pinned-tokenizer corpus preparation; retrieval/index pending M3"
     },
     {
       "module": "llm",

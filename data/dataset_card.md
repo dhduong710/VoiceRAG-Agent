@@ -1,3 +1,29 @@
-# Dataset card — template
+# Dataset card - TV3 M2 candidate
 
-TODO: version, sources/license, consent, splits, annotation, limitations, checksums. No data collected by scaffold.
+Updated 2026-12-13. Owner of corpus preparation: TV3. QA/gold: TV4; split: TV6.
+
+- Sources: 11 Deep Learning lecture PDFs supplied by the user in
+  `DL-20261213T042453Z-1-001.zip`, authorized for this local project work.
+  The archive also contains 4 notebooks, which were not executed.
+- Scope: internal local candidate `corpus_v1`, not frozen/released. Raw files,
+  extracted text, chunks and detailed audits remain gitignored. No public
+  redistribution permission is asserted.
+- Provenance: raw source-file SHA-256 in `sources/source_registry.csv` and
+  `corpus/documents.jsonl` inside the candidate bundle. Extracted text has a
+  separate `text_hash`. Physical PDF pages start at 1.
+- Candidate: `data/corpus/builds/corpus_v1-m2-candidate/`, 11 documents,
+  658 pages, 660 nonempty chunks. Fingerprint and reproduction instructions:
+  [TV3 M2 handover](../docs/handover/tv3-m2.md).
+- Processing: NFC/whitespace normalization, raw page text retained, page-bounded
+  E5-tokenizer chunks with budget 350 and overlap target 60. No OCR performed.
+  Headings are heuristic and unverified. Margins were not stripped in this build.
+- Quality: 112 low-body-text candidates, with overlapping formula/table/glyph
+  review flags. This includes valid title slides as well as image-heavy pages.
+  A 20-chunk, 11-source AI visual audit and 7 supplemental page checks are local;
+  independent human cross-review is pending. Diagrams/code embedded as images
+  are not fully represented by the PDF text layer.
+- Labels/splits: official QA/gold/audio/ASR/split files have not been supplied.
+  No train/validation/test assignment or final evaluation is claimed. Pilot
+  synthetic sources are separate and excluded from this candidate.
+- Freeze: TV4 must review gold evidence/coverage and TV6 coordinate split/release.
+  Changes after locking require a new corpus version and reviewed gold mapping.
