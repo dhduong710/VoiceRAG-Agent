@@ -24,6 +24,11 @@ class Retriever:
         self._lock = Lock()
         self.last_timings = {}
 
+    def warm_up(self):
+        """Check real query encoding without storing a user query or ranking."""
+        with self._lock:
+            self.encoder.encode_queries(["readiness check"])
+
     def retrieve(self, query, top_k):
         if not valid_request(query, top_k):
             return []

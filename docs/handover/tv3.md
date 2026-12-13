@@ -1,6 +1,14 @@
 # TV3 — RAG và neural retrieval
 
-## Tiến độ mới nhất: M3
+## Tiến độ mới nhất: M4, phần TV3 sẵn sàng; chờ model thật
+
+Đã thêm readiness, harness API/WebSocket/SQLite và 11 nhóm ca M4 trên fixture
+và index lecture thật. Service-test pass, model LLM/ASR/TTS còn giả lập;
+**chưa nghiệm thu M4 end-to-end**. Theo xác nhận của người dùng, bàn giao phần
+TV3 và ghi rõ các ca chờ model/audio. Xem [bàn giao M4](tv3-m4.md) và
+[PR draft local](tv3-m4-pr-draft.md).
+
+### M3 đã hoàn thành
 
 Đã triển khai E5/FAISS retrieval và API đồng bộ trên CPU cho toàn bộ 660 chunk
 lecture ứng viên, có manifest/checksum, CLI build/probe và test ranh giới TV6.

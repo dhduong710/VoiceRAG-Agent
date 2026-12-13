@@ -1,4 +1,4 @@
-"""TV3 public entry point. No model/index I/O until a nonempty retrieval request."""
+"""TV3 entry points. Model/index I/O starts at retrieval or explicit readiness."""
 from threading import Lock
 from time import perf_counter
 
@@ -55,9 +55,32 @@ class RAGService:
                 "last_timings": dict(r.last_timings), "index_id": r.index.manifest["index_id"],
                 "corpus_status": r.index.manifest["corpus_status"], "rows": len(r.index.rows)}
 
+    def readiness(self, *, warm_model=True):
+        """Explicit startup check; index-only success never claims model readiness."""
+        if type(warm_model) is not bool:
+            raise TypeError("warm_model must be bool")
+        started = perf_counter()
+        try:
+            retriever = self._load()
+            if warm_model:
+                retriever.warm_up()
+            return {**self.diagnostics(), "state": "ready" if warm_model else "index_verified",
+                    "model_checked": warm_model, "device": "cpu", "elapsed_ms": (perf_counter() - started) * 1000,
+                    "dimension": retriever.index.manifest["dimension"],
+                    "embedding": retriever.index.manifest["embedding"]}
+        except VoiceRAGError:
+            raise
+        except Exception as exc:
+            raise VoiceRAGError(ErrorCode.MODEL_UNAVAILABLE, "RAG readiness check failed.") from exc
+
 
 _default_service = RAGService()
 
 
 def retrieve(query: str, top_k: int) -> list[Passage]:
     return _default_service.retrieve(query, top_k)
+
+
+def check_ready(*, warm_model=True):
+    """Check/warm the same default service used by public retrieve (off event loop)."""
+    return _default_service.readiness(warm_model=warm_model)

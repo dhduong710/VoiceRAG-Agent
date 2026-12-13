@@ -185,6 +185,27 @@ def test_model_failure_is_a_stage_error(tmp_path):
     assert caught.value.code is ErrorCode.MODEL_UNAVAILABLE
 
 
+def test_readiness_distinguishes_index_only_and_warm_model(tmp_path, monkeypatch):
+    from voicerag.rag import service
+    s, _ = make_index(tmp_path)
+    runtime = RAGService(s, encoder_factory=FakeEncoder)
+    assert runtime.readiness(warm_model=False)["state"] == "index_verified"
+    assert runtime._retriever.encoder.calls == []
+    ready = runtime.readiness()
+    assert ready["state"] == "ready" and ready["model_checked"] is True and ready["rows"] == 3
+    assert runtime._retriever.encoder.calls == ["readiness check"]
+    monkeypatch.setattr(service, "_default_service", runtime)
+    assert service.check_ready()["state"] == "ready"
+    assert runtime._retriever.encoder.calls == ["readiness check", "readiness check"]
+    with pytest.raises(TypeError): runtime.readiness(warm_model="yes")
+
+
+def test_readiness_failure_is_not_ready_or_no_evidence(tmp_path):
+    with pytest.raises(VoiceRAGError) as caught:
+        RAGService(settings(tmp_path), encoder_factory=FakeEncoder).readiness()
+    assert caught.value.code is ErrorCode.MODEL_UNAVAILABLE
+
+
 def test_e5_prefixes_and_no_silent_truncation_with_stub_model(tmp_path):
     class StubModel:
         calls = []
