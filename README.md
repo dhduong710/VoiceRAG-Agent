@@ -40,11 +40,100 @@ Open http://127.0.0.1:8000 in a browser.
 
 Mock mode uses a fixed transcript, example passages and prerecorded replies. Pilot mode uses the same sample transcript and passages, with live Qwen and Piper inference. Complete voice evaluation requires the remaining modules and the reviewed dataset.
 
-Real mode (`--mode real`) uses TV3 retrieval over `artifacts/indexes/corpus_v1-m3-v1/`. Build it from the private corpus first (see the [TV3 handover](docs/handover/tv3.md)). The index and E5 model load in the background at start-up and `/api/health` reports `rag.state` (`loading`, `ready`, `failed`).
+Real mode (`--mode real`) answers from the lecture slides. It needs a local index of the private lecture PDFs, so follow [Run the real system from scratch](#run-the-real-system-from-scratch). The index and E5 model load in the background at start-up and `/api/health` reports `rag.state` (`loading`, `ready`, `failed`).
 
 Add `--asr real` to use the TV2 Whisper ASR for voice in mock or pilot mode (install the `asr` extra first). See the TV6 handover for latency measurement and the end-to-end tests.
 
 `configs/app.yaml` sets the port, per-stage timeout, retrieval depth and local database/log paths. Mock, pilot and real runs use separate histories and logs. See [TV6 handover](docs/handover/tv6.md) for the local Qwen/Piper setup and how to try the pilot.
+
+## Run the real system from scratch
+
+This runs the whole pipeline with real models: Whisper (speech to text), multilingual-e5-small + FAISS (search in the lectures), Qwen3-1.7B (answer) and Piper (voice). The commands below are for Windows PowerShell and were checked on Windows 11 with Python 3.13 (CI uses Python 3.10). On Linux or WSL use `source .venv/bin/activate` and `python` instead of `.\.venv\Scripts\python.exe` (this path was not tested here). Everything runs on CPU, and the models need a few GB of free disk.
+
+Start with `main` or any branch that contains `feature/tv6-integration`:
+
+```powershell
+git clone https://github.com/dhduong710/VoiceRAG-Agent.git
+cd VoiceRAG-Agent
+git checkout feature/tv6-integration
+```
+
+**1. Python environment.** Install CPU PyTorch first, with exactly this version, then the project:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -e ".[asr,tts,tts-api]" huggingface_hub -r requirements.txt -r requirements-tv4.txt -r requirements-audio.txt -r requirements-rag.txt
+```
+
+**2. Models.** Never committed; each download checks its pinned revision or hash.
+
+```powershell
+# Qwen3-1.7B Q4_K_M (about 1.1 GB), Whisper small, Piper vi_VN-vais1000-medium
+.\.venv\Scripts\python.exe scripts/setup_models.py
+# multilingual-e5-small for retrieval (about 470 MB, cached under models/rag/hub)
+.\.venv\Scripts\python.exe scripts/smoke_rag_m1.py --download-model
+```
+
+**3. llama.cpp server.** Download `llama-b12864-bin-win-cpu-x64.zip` from the [llama.cpp b12864 release](https://github.com/ggml-org/llama.cpp/releases/tag/b12864) and unzip it outside the repository. Leave this terminal open:
+
+```powershell
+<unzipped folder>\llama-server.exe -m models\llm\Qwen3-1.7B-Q4_K_M.gguf --alias qwen3-1.7b --host 127.0.0.1 --port 18080 -c 4096 -np 1 -ngl 0 --jinja
+```
+
+Check it with `curl http://127.0.0.1:18080/health`, which should return `{"status":"ok"}`.
+
+**4. Lecture PDFs.** The 11 lecture PDFs are private course material and are not in Git. Ask a team member for them. They add up to 658 pages. Put them in `data/corpus/raw_docs/local_pdfs/` (ignored by Git) and create `data/sources/source_registry.csv` (also ignored), one row per PDF. For example, for `L1_Intro_to_Deep Learning_en.pdf`:
+
+```csv
+source_id,relative_path,title,document_version,permission,status
+lec01,L1_Intro_to_Deep Learning_en.pdf,Lecture 1,v1,internal course use,approved
+```
+
+Use `lec02`, `lec04` and so on for the other files, keeping the lecture numbers from the file names. `status` must be `approved`, otherwise the file is skipped.
+
+**5. Build the corpus and the index.**
+
+```powershell
+.\.venv\Scripts\python.exe scripts/prepare_corpus.py --registry data/sources/source_registry.csv --source-dir data/corpus/raw_docs/local_pdfs --out data/corpus/builds/corpus_v1-local --scope official --corpus-id corpus_v1
+.\.venv\Scripts\python.exe scripts/validate_corpus.py --corpus-dir data/corpus/builds/corpus_v1-local --source-dir data/corpus/raw_docs/local_pdfs
+```
+
+Expect `11 documents, 658 pages, 660 chunks`. Open `data/corpus/builds/corpus_v1-local/manifest.json` and copy its `corpus_hash`. Then copy `configs/rag.yaml` to `runtime/rag.local.yaml` (the `runtime/` folder is ignored by Git) and change three lines. Do not edit `configs/rag.yaml`, its hash belongs to the original TV3 corpus:
+
+```yaml
+corpus_dir: data/corpus/builds/corpus_v1-local
+corpus_hash: <the corpus_hash from manifest.json>
+index_dir: artifacts/indexes/corpus_v1-local
+```
+
+```powershell
+.\.venv\Scripts\python.exe scripts/build_index.py --config runtime/rag.local.yaml
+.\.venv\Scripts\python.exe scripts/check_rag_ready.py --config runtime/rag.local.yaml
+```
+
+The first command should end with `BUILT | 660 vectors`, the second with `"status": "ready"`.
+
+**6. Start the app** in a second terminal, in the repository root. `VOICERAG_RAG_CONFIG` must be an absolute path:
+
+```powershell
+$env:VOICERAG_RAG_CONFIG = (Resolve-Path runtime/rag.local.yaml).Path
+.\.venv\Scripts\python.exe scripts/run_local.py --mode real --llm-url http://127.0.0.1:18080 --port 8000
+```
+
+Open http://127.0.0.1:8000 (the microphone only works on `localhost`/`127.0.0.1` or https; it was not tested for this guide). The first start takes about 10 seconds to load Whisper and the index. `http://127.0.0.1:8000/api/health` should show `"rag": {"state": "ready", "rows": 660}`. Then ask `Theo tài liệu, overfitting là gì?`. The answer should cite Lecture 1, page 9. The badge at the bottom left shows the answering model, and hovering it lists every model in use.
+
+If something fails:
+
+| Symptom | Cause and fix |
+|---|---|
+| `rag.state` is `failed` or `/api/health` shows a `MODEL_UNAVAILABLE` error | The index is missing, or `VOICERAG_RAG_CONFIG` is not set or is not an absolute path. Repeat step 5 and step 6. |
+| Answers say the model is unavailable | `llama-server` is not running on port 18080. Repeat step 3. |
+| `corpus hash` mismatch when building the index | `corpus_hash` in `runtime/rag.local.yaml` was not copied from your own `manifest.json`. |
+| Wrong page count in step 5 | The PDFs are another version of the slides. Real mode still works, answers cite your own pages. |
+| First answer takes more than 10 seconds | Normal on CPU while the models warm up. A stage times out at 60 seconds. |
+
+Known limits: there is no relevance cutoff yet (`min_score: null`), so a question outside the lectures can still get the nearest slide as a source. Real mode has no public demo, because the lecture index cannot be shipped in a public image.
 
 ## Ownership
 
