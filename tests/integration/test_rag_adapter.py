@@ -88,3 +88,24 @@ def test_real_mode_uses_tv3_retrieval():
     service = module.load_services("real", asr=RealASR(service=object()))
     assert isinstance(service.rag, RealRAG)
     assert service.retrieve == service.rag.retrieve
+
+
+def test_health_names_the_models_in_use(tmp_path):
+    from voicerag.agent.asr_adapter import RealASR
+
+    asr_config = tmp_path / "asr.yaml"
+    asr_config.write_text("model: small\n", encoding="utf-8")
+    rag = RealRAG(retrieve=lambda q, k: [], check_ready=lambda warm_model: {})
+    demo = MockServices()
+    services = Services(demo.feed, demo.transcribe, rag.retrieve, demo.prepare_query,
+                        demo.respond_prepared, demo.synthesize, asr=RealASR(asr_config), rag=rag)
+    config = Settings(mode="real", db=tmp_path / "chat.sqlite3", log=tmp_path / "turns.jsonl", asr_warmup=False)
+    with TestClient(create_app(config, services)) as client:
+        models = client.get("/api/health").json()["models"]
+    names = [m["name"] for m in models]
+    assert names == ["Whisper small", "Qwen3-1.7B Q4_K_M", "Piper vi_VN-vais1000", "multilingual-e5-small + FAISS"]
+
+
+def test_mock_health_lists_no_models(tmp_path):
+    with TestClient(create_app(settings(tmp_path))) as client:
+        assert client.get("/api/health").json()["models"] == []

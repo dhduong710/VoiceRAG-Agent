@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from voicerag.agent.cancel import CancelToken
+from voicerag.agent.model_info import describe_models
 from voicerag.agent.orchestrator import StageFailure, Turn
 from voicerag.agent.session import ConversationBusy
 from voicerag.common.schemas import Answer
@@ -58,7 +59,9 @@ def turn_payload(turn):
 async def health(request: Request):
     asr = getattr(request.app.state, "asr", None)
     rag = getattr(request.app.state, "rag", None)
-    return {"mode": request.app.state.settings.mode,
+    settings = request.app.state.settings
+    return {"mode": settings.mode,
+            "models": describe_models(settings.mode, settings.llm_config, asr, rag),
             "documents": request.app.state.settings.documents,
             "asr": asr.status() if asr is not None else {"backend": "mock", "state": "ready"},
             "rag": rag.status() if rag is not None else {"backend": "fixture", "state": "ready"}}

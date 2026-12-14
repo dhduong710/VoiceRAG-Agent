@@ -443,14 +443,22 @@ byId("theme-toggle").addEventListener("click", () => {
 
 busy(true);
 try {
-  const { mode, asr, documents } = await request("health");
-  const [label, note] = modeLabels[mode] ?? [mode, ""];
+  const { mode, asr, documents, models } = await request("health");
+  const [modeLabel, note] = modeLabels[mode] ?? [mode, ""];
+  let label = modeLabel;
+  // Pilot and real runs show the model that answers; the tooltip lists every role.
+  if (mode !== "mock" && models?.length) {
+    const shortName = ({ name }) => name.replace(/ Q\d\w*$/, "").replace(/^Piper .*/, "Piper").replace(/ \+ FAISS$/, "");
+    // One representative name: the language model, which is what answers.
+    label = shortName(models.find(m => m.role === "Mô hình ngôn ngữ") ?? models[0]);
+    byId("mode").title = models.map(m => `${m.role}: ${m.name}`).join("\n");
+  }
   byId("mode").textContent = label;
   byId("mode").hidden = false;
   byId("voice-note").textContent = documents === false
     ? "Bản demo: hỏi đáp chung đã dùng được, hỏi đáp theo tài liệu đang được hoàn thiện."
     : asr?.backend === "whisper" && mode !== "real"
-      ? "Nhận dạng giọng nói dùng Whisper thật. Phần còn lại theo chế độ " + label.toLowerCase() + "."
+      ? "Nhận dạng giọng nói dùng Whisper thật. Phần còn lại theo chế độ " + modeLabel.toLowerCase() + "."
       : note;
   watchSpeechModel(asr);
   rows = await request("conversations");
