@@ -24,6 +24,7 @@ class Services:
     repair_query: Callable | None = None
     asr: object | None = None  # RealASR when TV2 Whisper is used; exposes warm-up status
     reset_audio: Callable | None = None  # frees a VAD session after each recorded turn
+    rag: object | None = None  # RealRAG when TV3 retrieval is used; exposes warm-up status
 
 
 def _real_asr(asr_config, asr):
@@ -33,10 +34,10 @@ def _real_asr(asr_config, asr):
 
 
 def without_documents(services: Services) -> Services:
-    """Answer document questions with a notice until TV3 hands over retrieval.
+    """Answer document questions with a notice instead of using retrieval.
 
     Used by the public demo, where the fixture lecture passages must not pose
-    as real course material. General questions still reach the LLM.
+    as real course material and no private index is deployed. General questions still reach the LLM.
     """
     respond = services.respond_prepared
 
@@ -45,7 +46,7 @@ def without_documents(services: Services) -> Services:
             return Answer(DOCUMENTS_PENDING, action="abstain")
         return respond(prepared, history, passages, cancel_token)
 
-    return replace(services, retrieve=lambda query, top_k: [], respond_prepared=respond_prepared)
+    return replace(services, retrieve=lambda query, top_k: [], respond_prepared=respond_prepared, rag=None)
 
 
 def load_services(mode: str, *, llm_config: Path = Path("configs/llm.yaml"),
@@ -112,9 +113,10 @@ def _load_services(mode: str, *, llm_config: Path, llm_url: str | None, asr_back
         return Services(feed, transcribe, demo.retrieve, prepare_query, qa, synthesize,
                         asr=real_asr, reset_audio=reset_audio)
 
-    from voicerag.rag.service import retrieve
+    from voicerag.agent.rag_adapter import RealRAG
 
     feed, reset_audio = _tv1_vad()
     real_asr = _real_asr(asr_config, asr)
-    return Services(feed, real_asr.transcribe, retrieve, prepare_query, qa, synthesize,
-                    asr=real_asr, reset_audio=reset_audio)
+    real_rag = RealRAG()
+    return Services(feed, real_asr.transcribe, real_rag.retrieve, prepare_query, qa, synthesize,
+                    asr=real_asr, reset_audio=reset_audio, rag=real_rag)

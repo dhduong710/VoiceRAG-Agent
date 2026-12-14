@@ -51,6 +51,7 @@ def create_app(settings=None, services=None):
         )
         app.state.pipeline = Pipeline(selected, settings.timeout, settings.top_k, settings.voice_id)
         app.state.asr = selected.asr
+        app.state.rag = selected.rag
         asr_id = "mock"
         if selected.asr is not None:
             asr_id = "whisper:" + (Path(settings.asr_config).stem if settings.asr_config else "default")
@@ -58,6 +59,8 @@ def create_app(settings=None, services=None):
         if selected.asr is not None and settings.asr_warmup:
             # Load Whisper off the event loop; text chat stays available meanwhile.
             selected.asr.start_warmup()
+        if selected.rag is not None and settings.asr_warmup:
+            selected.rag.start_warmup()
         try:
             yield
         finally:

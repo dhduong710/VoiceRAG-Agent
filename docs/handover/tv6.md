@@ -58,8 +58,26 @@ uses the energy gate and mock ASR, so detected speech generates a fixed
 transcript (real ASR and Silero VAD are described below). Retrieval uses
 an example passage. The LLM then answers and Piper creates audio from the answer
 text at runtime. The pilot uses separate storage and cannot be selected for
-the real evaluation. The full voice workflow still needs the TV3 handover
-(`rag/service.py` raises `NotImplementedError`).
+the real evaluation. Pilot retrieval stays a fixture; real retrieval is
+described in the next section.
+
+## Real retrieval from TV3
+
+`feature/tv3-rag` is merged into the TV6 branch. `--mode real` calls TV3's public
+`rag.service.retrieve` through `agent/rag_adapter.py`, which also warms the E5
+model and the FAISS index on a background thread (`check_ready`) so the first
+document question does not pay the load time. `/api/health` reports
+`rag.state` (`loading`, `ready`, `failed`, plus `rows` and `warmup_ms`);
+pilot and mock modes report `{"backend": "fixture"}`. A missing or incompatible
+index fails the retrieve stage with `MODEL_UNAVAILABLE` and saves no answer.
+
+Setup: `pip install -r requirements-rag.txt` (CPU PyTorch first, see the
+[TV3 handover](tv3.md)), build the index from the private lecture corpus, and
+set `VOICERAG_RAG_CONFIG` to an absolute config path if it is not
+`configs/rag.yaml`. The corpus and index are not in Git. With no calibrated
+cutoff (`min_score: null`) an out-of-corpus question still returns nearest
+neighbours, so abstention depends on the LLM. `llm.yaml` has `timeout_s: 120`
+while `model_stage_timeout_s` is 60; the pipeline timeout wins.
 
 ## Real ASR from TV2
 
@@ -183,11 +201,12 @@ while building, so restarts do not download them again. `start.sh` starts
 port 7860 with `configs/space.yaml`: pilot pipeline, TV2 Whisper, TV4 Qwen3, TV5 Piper.
 
 The image does not install torch, so the energy gate stands in for Silero VAD.
-TV3 RAG is not ready, so `documents: false` makes document questions return a
-notice instead of the fixture lecture passage. General questions reach the LLM.
-When TV3 hands over, switch `configs/space.yaml` to `mode: real`, drop
-`documents: false`, add the Silero dependencies and the index build to the
-Dockerfile, and deploy again.
+The private lecture corpus and its index cannot be shipped in a public image, so
+`documents: false` makes document questions return a notice instead of the
+fixture lecture passage. General questions reach the LLM. To serve real document
+answers, switch `configs/space.yaml` to `mode: real`, drop `documents: false`,
+add the Silero and `requirements-rag.txt` dependencies and a private index
+volume to the Dockerfile, and deploy again.
 
 Deploy from a clean checkout of `feature/tv6-integration`:
 
