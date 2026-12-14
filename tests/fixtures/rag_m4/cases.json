@@ -1,0 +1,13 @@
+[
+  {"id":"T01","kind":"document","channel":"text","query":"Theo tài liệu, dropout giảm overfitting như thế nào?"},
+  {"id":"T02","kind":"document","channel":"text","query":"Theo lecture, learning rate trong gradient descent quyết định điều gì?"},
+  {"id":"V01","kind":"document","channel":"voice","query":"Theo tài liệu, dropout giảm overfitting như thế nào?"},
+  {"id":"V02","kind":"document","channel":"voice","query":"Theo tài liệu, attention dùng trọng số như thế nào?"},
+  {"id":"G01","kind":"general","channel":"text","query":"Xin chào!"},
+  {"id":"G02","kind":"general","channel":"voice","query":"Vì sao bầu trời có màu xanh?"},
+  {"id":"O01","kind":"outside","channel":"text","query":"Theo tài liệu, học phí học kỳ tới là bao nhiêu?"},
+  {"id":"O02","kind":"outside","channel":"text","query":"Theo lecture, lịch thi cuối kỳ chính thức là ngày nào?"},
+  {"id":"F01","kind":"follow_up","channel":"mixed","query":"Nó có ưu điểm gì?"},
+  {"id":"E01","kind":"missing_index","channel":"text","query":"Theo tài liệu, dropout là gì?"},
+  {"id":"C01","kind":"timeout_cancel","channel":"mixed","query":"Theo tài liệu, dropout là gì?"}
+]

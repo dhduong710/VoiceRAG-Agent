@@ -16,3 +16,13 @@ Do not commit actual lecture PDFs, personal audio, transcripts, test labels or r
 | audits/annotation_review.csv | TV4 + TV6 |
 
 Freeze corpus_v1; preserve doc_id, chunk_id, page_start/page_end, heading, text, source_hash. QA fields: question_id, question_text, answer_reference, gold_chunk_ids, answerable, category, split, source_version. Split question IDs 100/40/60 before audio/noise variants. Keep gold labels outside inference. Never use test queries/pairs for training or prompt tuning. Test index may contain evidence from the frozen corpus.
+
+## TV3 M2 local candidate
+
+The supplied lecture archive is extracted under `corpus/raw_docs/dl_20261213/`.
+`sources/source_registry.csv` explicitly selects the 11 PDF sources. The complete
+candidate bundle lives at `corpus/builds/corpus_v1-m2-candidate/`; its own
+`sources/`, `corpus/`, and `audits/` subdirectories follow the layout above.
+It is not a frozen replacement for the team's shared data root. See
+[TV3 M2 handover](../docs/handover/tv3-m2.md) for source hashes, commands,
+review flags and outstanding gold/visual-content approval.

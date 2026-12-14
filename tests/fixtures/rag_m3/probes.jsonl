@@ -1,0 +1,10 @@
+{"query_id":"dev_dropout","query":"Dropout giảm overfitting như thế nào?"}
+{"query_id":"dev_gradient","query":"Gradient descent cập nhật trọng số theo hướng nào?"}
+{"query_id":"dev_cnn","query":"Stride ảnh hưởng kích thước đầu ra của convolution thế nào?"}
+{"query_id":"dev_gru","query":"GRU có reset gate và update gate như thế nào?"}
+{"query_id":"dev_context","query":"Biểu diễn từ bằng ngữ cảnh trong word embedding là gì?"}
+{"query_id":"dev_vae","query":"Decoder của variational autoencoder dùng mẫu latent như thế nào?"}
+{"query_id":"dev_segmentation","query":"Fully convolutional network cho semantic segmentation là gì?"}
+{"query_id":"dev_nmt","query":"Attention trong neural machine translation hoạt động như thế nào?"}
+{"query_id":"dev_hardware","query":"GPU hỗ trợ huấn luyện mạng neural như thế nào?"}
+{"query_id":"dev_outside","query":"Học phí học kỳ tới là bao nhiêu?"}

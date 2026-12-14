@@ -1,0 +1,27 @@
+{
+  "scope": "synthetic_fixture_only",
+  "asr_model_id": "synthetic_asr_fixture_v1",
+  "checkpoint_version": "authored_edits_not_an_ASR_model",
+  "distractors": [
+    "Synthetic note: max pooling selects the largest activation in each local window.",
+    "Synthetic note: convolution applies shared filters to local regions of an image.",
+    "Synthetic note: recurrent networks carry a hidden state across sequence positions.",
+    "Synthetic note: softmax maps a finite vector of logits to normalized positive values.",
+    "Synthetic note: image segmentation assigns class labels to individual pixels.",
+    "Synthetic note: an autoencoder reconstructs its input from a latent representation.",
+    "Synthetic note: residual connections add an input representation to a transformed branch.",
+    "Synthetic note: RGB images contain red, green and blue color channels."
+  ],
+  "audio": [
+    {"audio_id":"S-q1-clean","question_id":"m1_q_dropout","condition":"synthetic_clean","use_clean_text":true},
+    {"audio_id":"S-q1-empty","question_id":"m1_q_dropout","condition":"synthetic_empty","transcript":""},
+    {"audio_id":"S-q1-noisy-a","question_id":"m1_q_dropout","condition":"synthetic_noisy","transcript":"Drop out giảm học quá khớp bằng cách nào?"},
+    {"audio_id":"S-q1-noisy-b","question_id":"m1_q_dropout","condition":"synthetic_noisy","transcript":"Mạng neural trong quá trình huấn luyện?"},
+    {"audio_id":"S-q2-clean","question_id":"m1_q_gradient","condition":"synthetic_clean","use_clean_text":true},
+    {"audio_id":"S-q2-no-speech","question_id":"m1_q_gradient","condition":"synthetic_noisy","status":"NO_SPEECH","transcript":""},
+    {"audio_id":"S-q3-clean","question_id":"m1_q_attention","condition":"synthetic_clean","use_clean_text":true},
+    {"audio_id":"S-q3-missing","question_id":"m1_q_attention","condition":"synthetic_noisy","omit_asr":true},
+    {"audio_id":"S-q4-clean","question_id":"m1_q_unsupported","condition":"synthetic_clean","use_clean_text":true},
+    {"audio_id":"S-q4-noisy","question_id":"m1_q_unsupported","condition":"synthetic_noisy","transcript":"Học phí sắp tới bao nhiêu?"}
+  ]
+}

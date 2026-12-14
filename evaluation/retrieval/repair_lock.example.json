@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "scope": "official",
+  "status": "DRAFT_NOT_LOCKED",
+  "execution": "replay_recorded_owner_outputs",
+  "split": "validation",
+  "base_identity": {"copy_from": "exact M5 dataset_identity including ASR/retrieval policy/config hashes"},
+  "base_predictions_sha256": "<exact M5 predictions SHA256>",
+  "repair_outputs_sha256": "<recorded repair outputs SHA256>",
+  "method_id": "<TV4 method ID>",
+  "tv4_revision": "<TV4 commit/model revision>",
+  "tv6_revision": "<TV6 adapter commit>",
+  "method_config_sha256": "<exact SHA256>",
+  "term_bank_sha256": "<approved term_candidates.jsonl SHA256>",
+  "adapter_file_sha256": "<adapter source SHA256>",
+  "adapter_review_record": "",
+  "term_bank_review_record": "",
+  "method_selection": {
+    "decision": "not_selected",
+    "validation_report_sha256": "",
+    "review_record": ""
+  }
+}
