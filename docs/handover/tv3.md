@@ -1,6 +1,13 @@
 # TV3 — RAG và neural retrieval
 
-## Tiến độ mới nhất: M6, phần TV3 hoàn thiện; B2 thật BLOCKED
+## Tiến độ mới nhất: M7, công cụ và ablation fixture hoàn thiện
+
+Đã kiểm chứng 8 cấu hình k/cutoff trên cache fixture E5 thật, giữ đủ 112 records
+và ghi cả kết quả âm. B3/B4 NO-GO vì thiếu điều kiện dữ liệu/review/budget train;
+giữ k=5, chưa cutoff. Validation và lựa chọn cấu hình chính thức vẫn pending;
+không dùng fixture hoặc test để chọn production. Xem [bàn giao M7](tv3-m7.md).
+
+### M6: phần TV3 hoàn thiện; B2 thật BLOCKED
 
 Đã chuẩn bị term/error support pack, paired B2 replay, semantic audit và actual
 TV6 boundary tests. TV4 query repair và Services real trong snapshot vẫn chưa

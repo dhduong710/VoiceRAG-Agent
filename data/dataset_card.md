@@ -39,3 +39,8 @@ Updated 2026-12-13. Owner of corpus preparation: TV3. QA/gold: TV4; split: TV6.
   they are not approved ASR corrections. B1 error sidecars are validation-only,
   separate from extraction. Real B2 remains blocked by owner handoff/data:
   [TV3 M6 handover](../docs/handover/tv3-m6.md).
+- M7 ablation tooling is validation-only. Eight k/cutoff variants were verified
+  on a separate synthetic fixture with real E5; no lecture gold or production
+  threshold was selected. No chunk IDs were remapped and no B3/B4 training ran.
+  Official validation and final selection remain pending:
+  [TV3 M7 handover](../docs/handover/tv3-m7.md).
