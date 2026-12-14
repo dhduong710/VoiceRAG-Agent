@@ -44,3 +44,8 @@ Updated 2026-12-13. Owner of corpus preparation: TV3. QA/gold: TV4; split: TV6.
   threshold was selected. No chunk IDs were remapped and no B3/B4 training ran.
   Official validation and final selection remain pending:
   [TV3 M7 handover](../docs/handover/tv3-m7.md).
+- M8 adds a pretest-freeze checker and private report export. The checker hashes
+  QA/ASR files but parses only split/audio/case IDs, not held-out gold or text.
+  No official test or production selection was performed. Independent reviewer
+  rerun, real B0-B2 and grounding/demo/release review remain pending:
+  [TV3 M8 handover](../docs/handover/tv3-m8.md).

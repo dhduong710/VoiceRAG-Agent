@@ -1,6 +1,14 @@
 # TV3 — RAG và neural retrieval
 
-## Tiến độ mới nhất: M7, công cụ và ablation fixture hoàn thiện
+## Tiến độ mới nhất: M8, bàn giao kỹ thuật; release real còn pending
+
+Đã thêm pretest-freeze checker, snapshot/export báo cáo và citation provenance,
+checklist reviewer và draft PR. Rebuild index 660 chunk byte-identical với M3;
+không lấy tác giả rerun thay reviewer sạch. M8 toàn nhóm còn thiếu official test
+B0–B2, QA/grounding và demo real. Xem [bàn giao M8](tv3-m8.md),
+[checklist](tv3-reviewer-checklist.md) và [draft PR](tv3-pr-draft.md).
+
+### M7: công cụ và ablation fixture hoàn thiện
 
 Đã kiểm chứng 8 cấu hình k/cutoff trên cache fixture E5 thật, giữ đủ 112 records
 và ghi cả kết quả âm. B3/B4 NO-GO vì thiếu điều kiện dữ liệu/review/budget train;
