@@ -244,7 +244,11 @@
     box-shadow: inset 0 -3px 6px #0003; margin-top: .1rem;
   }
   .message[data-role="assistant"] .message-label { color: var(--text); font-size: .85rem; }
-  .message[data-role="assistant"] .message-body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; }
+  .message[data-role="assistant"] .message-body { overflow-wrap: anywhere; font-size: 1rem; }
+  .message[data-role="assistant"] .message-body p + p, .message[data-role="assistant"] .message-body p + ul, .message[data-role="assistant"] .message-body p + ol, .message[data-role="assistant"] .message-body ul + p, .message[data-role="assistant"] .message-body ol + p { margin-top: .6rem; }
+  .message-body ul, .message-body ol { margin: .4rem 0 0; padding-left: 1.4rem; line-height: 1.7; }
+  .message-body li + li { margin-top: .25rem; }
+  .message-body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; padding: .05rem .3rem; border-radius: .3rem; background: var(--surface-2); }
   .message-body p { line-height: 1.7; }
 
   .citation-list { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; white-space: normal; }

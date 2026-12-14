@@ -1,6 +1,7 @@
 import { voiceControls } from "./voice.js";
 import { conversationActions } from "./conversation-actions.js";
 import { readAloud } from "./read-aloud.js";
+import { renderMarkdown } from "./markdown.js";
 
 const byId = id => document.getElementById(id);
 const history = byId("messages");
@@ -200,9 +201,13 @@ function message(role, text, { label, citations = [], interrupted = false, messa
 
   const body = document.createElement("div");
   body.className = "message-body";
-  const content = document.createElement("p");
-  content.textContent = text;
-  body.append(content);
+  if (role === "assistant") {
+    body.append(renderMarkdown(text));
+  } else {
+    const content = document.createElement("p");
+    content.textContent = text;
+    body.append(content);
+  }
 
   if (citations.length) {
     const sources = document.createElement("div");

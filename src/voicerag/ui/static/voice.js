@@ -1,5 +1,6 @@
 import { openMic } from "./mic-stream.js";
 import { playback } from "./playback.js";
+import { stripMarkdown } from "./markdown.js";
 
 // Live input/output level for the orb. Audio keeps playing normally if Web Audio is unavailable.
 function levelMeter(card, player) {
@@ -111,7 +112,7 @@ export function voiceControls({
 
   function caption(user, answer) {
     if (user !== undefined && captions.user) captions.user.textContent = user;
-    if (answer !== undefined && captions.answer) captions.answer.textContent = answer;
+    if (answer !== undefined && captions.answer) captions.answer.textContent = stripMarkdown(answer);
   }
 
   function open() {
