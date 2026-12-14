@@ -41,4 +41,14 @@ Use the 11 course lectures internally. Do not redistribute them or personal reco
 
 B0 clean text, B1 actual ASR transcript, B2 query repair are required; B3 fine-tuned retriever and B4 combined are optional. Keep test labels outside inference. Results belong under `artifacts/runs/<run_id>/`.
 
-The planned `run_local.py`, `validate_data.py`, `build_index.py` and `run_experiment.py` are intentionally unimplemented until their owners deliver them.
+TV3 has implemented `build_index.py` and `benchmark_retrieval.py`. Install the
+base test requirements plus `requirements-rag.txt` for standalone retrieval;
+`requirements-rag-integration.txt` supplies the private TV6 harness dependencies.
+CPU Torch setup, the pinned model download and private corpus instructions are
+in [TV3 handover](docs/handover/tv3.md). The initial `requirements.txt` alone
+installs the scaffold tests, not the RAG model runtime.
+
+`run_local.py`, `validate_data.py` and `run_experiment.py` remain TV6-owned
+scaffolds on this TV3 branch. Integration/merge is handled separately by TV6.
+See [the final requirements audit](docs/handover/tv3-final-audit.md) for verified
+scope, dependency profiles and pending real-data/reviewer gates.

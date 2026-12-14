@@ -64,6 +64,22 @@ def test_m4_catalog_has_eleven_cases_and_forces_document_route_for_outside_queri
     assert all(r["query"].startswith(("Theo tài liệu", "Theo lecture")) for r in cases if r["kind"] == "outside")
 
 
+def test_real_preflight_missing_yaml_reports_dependency_instead_of_crashing(tmp_path, monkeypatch):
+    import builtins
+    module = worker()
+    original_import = builtins.__import__
+    def missing_yaml(name, *args, **kwargs):
+        if name == "yaml": raise ImportError("Synthetic missing optional dependency")
+        return original_import(name, *args, **kwargs)
+    monkeypatch.setattr(builtins, "__import__", missing_yaml)
+    monkeypatch.setattr(module, "find_spec", lambda _: None)
+    args = SimpleNamespace(tts_model_dir=tmp_path, asr_config=None, tv6_root=tmp_path,
+                           llm_url="https://example.com", audio_dir=None)
+    result = module.real_preflight(args, [])
+    assert result["ready"] is False
+    assert {"missing_dependency:PyYAML", "asr_config_unavailable"} <= set(result["blockers"])
+
+
 def test_whole_worker_timeout_preserves_partial_logs_and_never_completes_m4(tmp_path, monkeypatch):
     import json
     import subprocess

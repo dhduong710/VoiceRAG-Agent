@@ -10,8 +10,10 @@ và semantic audit, ablation k/cutoff một yếu tố, pretest-freeze checker v
 handover reports/citation locations. Fixture luôn có nhãn riêng và không được
 promote thành official metrics. Giữ runtime k=5, chưa cutoff; B3/B4 NO-GO.
 
-Validation: **255 tests passed, 0 skipped** (119,11 giây); log/count cuối ghi trong
-`artifacts/runs/tv3-m8/validation-final.json` trên máy tác giả; pip/scaffold pass.
+Validation cuối: **256 tests passed, 0 skipped** (98,07 giây); setup requirements
+gốc riêng có 198 pass/11 optional skips sau khi sửa hai lỗi thiếu YAML. Log và
+ma trận yêu cầu ghi trong `docs/handover/tv3-final-audit.md` và evidence local
+`artifacts/runs/tv3-final-audit/validation-final.json`; pip/scaffold pass.
 Đã rebuild 660 lecture chunks sang index mới: mapping/vector bytes và index ID
 giống M3. E5/FAISS fixture thật; ASR/repair/LLM trong fixture được scripted rõ.
 

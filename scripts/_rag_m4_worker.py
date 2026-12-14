@@ -41,7 +41,6 @@ def audio_pcm(path):
 
 def real_preflight(a, cases):
     """Inventory only: no model download, fake fallback or public feature changes."""
-    import yaml
     blockers = []
     for module in ("piper", "faster_whisper", "silero_vad"):
         if find_spec(module) is None:
@@ -51,11 +50,14 @@ def real_preflight(a, cases):
             blockers.append("missing_tts_file:" + name)
     asr_config = a.asr_config or a.tv6_root / "configs/asr_small.yaml"
     try:
+        import yaml
         data = yaml.safe_load(asr_config.read_text(encoding="utf-8"))
         model = Path(data["model"])
         # Explicit local model paths make this harness offline and reproducible.
         if not model.is_absolute() or not all((model / n).is_file() for n in ("model.bin", "config.json", "tokenizer.json")):
             blockers.append("asr_config_requires_existing_absolute_local_model_dir")
+    except ImportError:
+        blockers.extend(("missing_dependency:PyYAML", "asr_config_unavailable"))
     except (OSError, KeyError, TypeError, ValueError):
         blockers.append("asr_config_unavailable")
     url = urlsplit(a.llm_url)

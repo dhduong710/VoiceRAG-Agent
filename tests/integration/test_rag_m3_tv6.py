@@ -12,9 +12,12 @@ import pytest
 def test_real_retrieval_at_tv6_pipeline_boundary(tmp_path):
     root = Path(__file__).resolve().parents[2]
     snapshot = root / "runtime/tv3-m1/integration-baseline/VoiceRAG-Agent-feature-tv6-integration"
+    if not snapshot.is_dir():
+        pytest.skip("Optional supplied TV6 snapshot is unavailable")
+    pytest.importorskip("yaml", reason="Install RAG dependencies for the optional TV6 probe")
     from voicerag.rag.config import load_settings
     configured_index = load_settings(root / "configs/rag.yaml").index_dir
-    if not snapshot.is_dir() or not (configured_index / "manifest.json").is_file():
+    if not (configured_index / "manifest.json").is_file():
         pytest.skip("Optional TV6 snapshot and explicit M3 index build required")
     code = textwrap.dedent('''
         import asyncio,json,sys,faulthandler,os

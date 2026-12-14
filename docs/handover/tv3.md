@@ -1,5 +1,9 @@
 # TV3 — RAG và neural retrieval
 
+Kiểm tra đồng bộ cuối ngày 14/12/2026: xem [ma trận đối chiếu yêu cầu](tv3-final-audit.md).
+Requirements TV3 và runtime profile TV6 đã đối chiếu; còn các gate dữ liệu/model/
+review chính thức, nên không tuyên bố 100% nghiệm thu toàn nhóm.
+
 ## Tiến độ mới nhất: M8, bàn giao kỹ thuật; release real còn pending
 
 Đã thêm pretest-freeze checker, snapshot/export báo cáo và citation provenance,
