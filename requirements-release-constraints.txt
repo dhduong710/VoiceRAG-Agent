@@ -1,0 +1,3 @@
+# Prevent an audio/RAG installation from silently replacing the CPU builds.
+torch==2.11.0+cpu
+torchaudio==2.11.0+cpu

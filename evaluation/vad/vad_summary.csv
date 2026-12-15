@@ -1,0 +1,6 @@
+condition,samples,detected,detection_rate_pct,false_trigger_files,fragmented_files,incomplete_files,start_clipped_files,end_clipped_files,start_clipping_max_ms,end_clipping_max_ms,endpoint_p50_ms,endpoint_p95_ms,processing_p50_ms,processing_p95_ms,rtf_p50
+clean-original,20,20,100.0,0,0,0,0,0,0.0,0.0,670.0,716.5,48.683,62.93,0.006
+noisy-light,20,20,100.0,0,0,0,0,0,0.0,0.0,670.0,715.5,47.775,58.42,0.006
+noisy-hard,20,20,100.0,0,0,0,0,0,0.0,0.0,690.0,734.5,49.189,57.843,0.006
+silence,1,,,0,0,0,0,0,,,,,36.619,36.619,0.007
+noise-only,1,,,0,0,0,0,0,,,,,38.685,38.685,0.008

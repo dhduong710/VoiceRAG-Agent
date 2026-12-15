@@ -1,0 +1,142 @@
+/* VoiceRAG editorial theme: warm neutrals, one restrained accent, no glow. */
+:root {
+  --bg: #faf9f6; --surface: #fff; --surface-2: #f2f0ec;
+  --sidebar: #f3f1ed; --hover: #eae7e1; --text: #292824;
+  --muted: #6b6862; --faint: #726e67; --line: #dedbd5; --bubble: #eeece7;
+  --brand-1: #a71930; --brand-2: #a71930; --brand-3: #a71930;
+  --accent: #a71930; --accent-ink: #a71930; --focus: #a71930;
+  --primary: #a71930; --primary-hover: #861326;
+}
+:root[data-theme="dark"] {
+  --bg: #171715; --surface: #21211e; --surface-2: #292925;
+  --sidebar: #1d1d1a; --hover: #2d2d29; --text: #efede8;
+  --muted: #b7b3aa; --faint: #a29e95; --line: #383732; --bubble: #2c2b27;
+  --brand-1: #e48b96; --brand-2: #e48b96; --brand-3: #e48b96;
+  --accent: #e48b96; --accent-ink: #e48b96; --focus: #e48b96;
+  --primary: #a71930; --primary-hover: #bd3046;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171715; --surface: #21211e; --surface-2: #292925;
+    --sidebar: #1d1d1a; --hover: #2d2d29; --text: #efede8;
+    --muted: #b7b3aa; --faint: #a29e95; --line: #383732; --bubble: #2c2b27;
+    --brand-1: #e48b96; --brand-2: #e48b96; --brand-3: #e48b96;
+    --accent: #e48b96; --accent-ink: #e48b96; --focus: #e48b96;
+    --primary: #a71930; --primary-hover: #bd3046;
+  }
+}
+.brand { gap: .45rem; }
+.brand-name { font-size: 1.12rem; letter-spacing: -.04em; font-weight: 650; }
+.brand-mark, .message[data-role="assistant"]::before {
+  background: var(--accent-ink); border-radius: 0; box-shadow: none;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 8l8 16 6-12 4 8 4-8' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.brand-mark { width: 1.9rem; height: 1.9rem; flex-shrink: 0; }
+.brand-mark::after { display: none; }
+.sidebar-top { padding-block: .65rem 1rem; }
+.new-chat { border: 1px solid var(--line); background: transparent; color: var(--text); box-shadow: none; }
+.new-chat:hover:not(:disabled) { background: var(--hover); box-shadow: none; transform: none; }
+.history-row:has([aria-current="true"]) { box-shadow: none; }
+.mode::before { background: #388d5c; box-shadow: none; }
+.topbar { border-bottom: 0; background: var(--bg); }
+.column { width: min(100%, 49rem); }
+.empty { animation: none; }
+.empty h3 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.9rem, 3.8vw, 2.8rem); font-weight: 400; letter-spacing: -.035em; line-height: 1.25; }
+.empty > p { margin-top: .8rem; font-size: .98rem; }
+.suggestions { gap: .55rem; margin-top: 2rem; }
+.suggestions button { border-radius: 10px; background: transparent; box-shadow: none; min-height: 4.4rem; padding: .8rem; }
+.suggestions button:hover:not(:disabled) { background: var(--surface); border-color: var(--muted); box-shadow: none; transform: none; }
+.suggestions svg { color: var(--muted); }
+.composer { background: var(--bg); }
+.composer-box { border-radius: 16px; box-shadow: none; }
+.composer-box:focus-within { border-color: var(--focus); box-shadow: none; }
+.send, .talk:not(:disabled) { background: var(--primary); color: white; box-shadow: none; }
+.send:hover:not(:disabled), .talk:hover:not(:disabled) { background: var(--primary-hover); }
+.mic-button { color: var(--muted); }
+.citation { border-radius: 8px; max-width: 100%; box-shadow: none; }
+.citation summary { overflow-wrap: anywhere; white-space: normal; }
+.citation[open] { box-shadow: none; }
+/* The voice meter remains audio-reactive; only its presentation changes. */
+.voice-mode { --c1: var(--accent); --c2: var(--accent); --c3: var(--accent); overflow: hidden; }
+.voice-aurora, .orb-glow, .orb-body::after { display: none; }
+.voice-top h2 { display: flex; align-items: center; gap: .6rem; }
+.voice-top h2 svg { color: var(--muted); }
+.voice-center { gap: clamp(.7rem, 3vh, 1.6rem); }
+.orb { width: min(13rem, 48vw, 30dvh); }
+.orb-body, .voice-mode[data-phase] .orb-body {
+  background: var(--surface); box-shadow: none; border: 1px solid var(--line);
+  transform: none; animation: none; display: flex; align-items: center; justify-content: center; gap: 8%;
+}
+.orb-body i, .orb-body i:nth-child(n) {
+  position: static; inset: auto; width: 5%; height: 35%; border-radius: 999px;
+  background: var(--muted); mix-blend-mode: normal; opacity: .85; filter: none; animation: none;
+  transform: scaleY(calc(.45 + var(--level) * 1.25)); transition: transform .15s linear, background .2s;
+}
+.orb-body i:nth-child(2) { height: 54%; }
+.orb-body i:nth-child(3) { height: 43%; }
+.orb-body i:nth-child(4) { height: 24%; }
+.voice-mode[data-phase="recording"] .orb-body i { background: #53866c; }
+.voice-mode[data-phase="speaking"] .orb-body i { background: var(--accent-ink); }
+.voice-mode[data-phase="processing"] .orb-body i { background: var(--accent-ink); transform: none; }
+.voice-mode[data-phase="processing"] .orb-ring { opacity: 1; background: conic-gradient(transparent 0 75%, var(--accent)); }
+.voice-mode[data-phase="recording"] .voice-status::before { background: #388d5c; }
+.voice-mode[data-phase="recording"] .talk { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+.voice-mode[data-phase="speaking"] .voice-status::before { background: var(--accent); }
+.voice-secondary { border-radius: 999px; }
+.voice-mode[data-needs-tap="true"] audio:not([hidden]) { display: block; }
+@media (max-width: 860px) { .column { padding-inline: .9rem; } .suggestions button { min-height: auto; } }
+@media (max-width: 480px) { .empty { padding-block: 1rem; } .voice-controls { gap: .45rem; padding-inline: .5rem; } .voice-secondary { padding: .65rem .7rem; } .talk { min-width: 0; padding: .8rem 1rem; } .caption-answer { font-size: 1rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* 11C: calm editorial workspace, centered composer on the empty state.
+   Use a Vietnamese-friendly system font with normal letter spacing. */
+:root { font-family: Arial, "Segoe UI", "Noto Sans", sans-serif; --bg:#faf9f6; --sidebar:#f1f0ec; }
+:root[data-theme="dark"] { --bg:#191919; --sidebar:#202020; --surface:#2d2d2d; --surface-2:#343434; --line:#414141; --hover:#333333; --bubble:#303030; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#191919; --sidebar:#202020; --surface:#2d2d2d; --surface-2:#343434; --line:#414141; --hover:#333333; --bubble:#303030; } }
+@media (min-width:861px) { .workspace { grid-template-columns: 16rem minmax(0,1fr); } }
+.brand-name { letter-spacing: normal; }
+.sidebar-top { padding-block:.45rem .9rem; }
+.new-chat { background:var(--hover); border-color:transparent; border-radius:8px; font-weight:500; }
+.history-row { border-radius:7px; }
+.column { width:min(100%, 46rem); }
+.empty { gap:0; padding: 2rem 0 clamp(2rem, 17vh, 9rem); }
+.empty h3 { display:flex; align-items:center; justify-content:center; gap:.7rem; font-family:Arial,"Segoe UI","Noto Sans",sans-serif; font-size:clamp(1.8rem,3.8vw,2.65rem); font-weight:400; letter-spacing:normal; line-height:1.4; }
+.welcome-mark { width:2rem; height:2rem; flex:none; background:var(--accent-ink); mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 8l8 16 6-12 4 8 4-8' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; }
+.home-composer { width:100%; margin-top:1.7rem; min-width:0; }
+.home-composer .composer { padding:0; background:none; }
+.home-composer .column { width:100%; padding:0; }
+.composer-box { flex-direction:column; align-items:stretch; gap:.5rem; padding:.8rem .85rem .6rem; border-radius:14px; }
+.composer textarea { width:100%; flex:none; min-height:2.5rem; padding:.1rem .15rem; letter-spacing:normal; }
+.home-composer textarea { min-height:3rem; }
+.composer-toolbar { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.composer-label { font-size:.78rem; color:var(--muted); padding-inline:.2rem; }
+.composer-actions { align-items:center; }
+.send { border-radius:9px; width:2.15rem; height:2.15rem; }
+.mic-button { width:2.15rem; height:2.15rem; }
+.send:hover:not(:disabled) { transform:none; }
+.suggestions { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; margin-top:1.3rem; }
+.suggestions button { display:inline-flex; align-items:center; gap:.45rem; min-height:0; padding:.45rem .7rem; border-radius:8px; }
+.suggestions svg { margin:0; width:1rem; height:1rem; }
+.suggestions strong { font-weight:500; font-size:.83rem; }
+.composer-hint { font-size:.72rem; }
+@media (max-width:480px) { .empty { padding:1rem 0 3rem; } .empty h3 { font-size:1.95rem; } .home-composer { margin-top:1.25rem; } .suggestions { margin-top:1rem; } }
+
+/* P4.4A: scroll only the current turn, never the voice controls. */
+.voice-mode { grid-template-rows: auto minmax(0, 1fr) auto auto auto; }
+.voice-center { min-height: 0; overflow: hidden; }
+.voice-center > .orb, .voice-center > .voice-status { flex: none; }
+.voice-center > .captions {
+  flex: 0 1 auto; min-height: 0; max-height: min(32dvh, 17rem);
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges; scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent; padding: .2rem .65rem;
+  overflow-anchor: none;
+}
+.captions:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.captions .caption-user, .captions .caption-answer { overflow-wrap: anywhere; white-space: pre-wrap; animation: none; }
+.captions .caption-answer { display: block; -webkit-line-clamp: unset; overflow: visible; }
+@media (max-height: 540px) {
+  .voice-center { gap: .45rem; padding-block: .35rem; }
+  .voice-center > .orb { width: min(8rem, 35vw, 22dvh); }
+  .voice-top, .voice-controls { padding-block: .5rem; }
+}

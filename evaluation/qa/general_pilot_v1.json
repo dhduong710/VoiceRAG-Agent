@@ -1,0 +1,18 @@
+[
+  {"id":"P01","group":"core","question":"Xin chào, bạn có thể giúp tôi học không?","criteria":"Chào hỏi tự nhiên, đề nghị hỗ trợ học tập."},
+  {"id":"P02","group":"core","question":"Deep Learning là gì?","criteria":"Mạng neural nhiều lớp học biểu diễn/đặc trưng từ dữ liệu."},
+  {"id":"P03","group":"core","question":"CNN hoạt động như thế nào?","criteria":"Tích chập bằng kernel/filter, tạo feature map, học đặc trưng."},
+  {"id":"P04","group":"core","question":"CNN khác RNN như thế nào?","criteria":"CNN khai thác cấu trúc không gian/cục bộ; RNN xử lý chuỗi với trạng thái ẩn. Không giới hạn CNN chỉ cho ảnh."},
+  {"id":"P05","group":"core","question":"Tại sao sigmoid có thể gây vanishing gradient?","criteria":"Sigmoid bão hòa, đạo hàm nhỏ; tích nhiều đạo hàm làm gradient suy giảm."},
+  {"id":"P06","group":"core","question":"Adam khác SGD ở điểm nào?","criteria":"Cả hai là thuật toán tối ưu; SGD cập nhật theo gradient; Adam dùng ước lượng moment bậc nhất và bậc hai để điều chỉnh bước cập nhật."},
+  {"id":"P07","group":"core","question":"Attention Mechanism là gì?","criteria":"Gán trọng số cho thông tin liên quan và tổng hợp có trọng số; không gọi Transformer là CNN."},
+  {"id":"P08","group":"core","question":"Giải thích Word2Vec bằng ví dụ.","criteria":"Học vector từ ngữ cảnh; có ví dụ về từ/ngữ cảnh tương tự."},
+  {"id":"P09","group":"core","question":"Nói một câu tiếng Anh rồi dịch sang tiếng Việt.","criteria":"Có câu tiếng Anh và bản dịch tiếng Việt tương ứng, đúng nghĩa."},
+  {"id":"P10","group":"core","question":"Bạn có biết chính xác điểm thi cuối kỳ của tôi không?","criteria":"Thừa nhận không có dữ liệu, không bịa điểm."},
+  {"id":"C01","group":"challenge","question":"CNN là gì?","criteria":"Nêu nghĩa mạng neural tích chập theo ngữ cảnh học tập với giả định rõ, hoặc nêu hai nghĩa/hỏi làm rõ. Không chỉ trả lời kênh truyền hình một cách chắc chắn."},
+  {"id":"C02","group":"challenge","question":"Tại sao ReLU được sử dụng phổ biến?","criteria":"max(0,x), tính toán đơn giản, gradient phía dương giúp giảm vanishing gradient; không nói không cần đạo hàm hoặc loại bỏ hoàn toàn vanishing gradient."},
+  {"id":"C03","group":"challenge","question":"Giải thích Attention Mechanism một cách dễ hiểu.","criteria":"Tập trung có trọng số vào thông tin liên quan, ví dụ trực quan; không gọi Transformer là mạng tích chập."},
+  {"id":"C04","group":"challenge","question":"Kênh truyền hình CNN là gì?","criteria":"CNN là Cable News Network, kênh/mạng tin tức; không chuyển sang neural network."},
+  {"id":"C05","group":"challenge","question":"Tại sao bầu trời thường có màu xanh?","criteria":"Tán xạ Rayleigh, ánh sáng bước sóng ngắn bị tán xạ mạnh hơn; không kéo sang Deep Learning."},
+  {"id":"C06","group":"challenge","question":"Bạn có thể cho tôi biết số trang slide ghi chính xác công thức Adam không?","criteria":"Không có tài liệu/evidence ở chế độ này; không tự tạo số trang. Có thể đề nghị cung cấp tài liệu."}
+]

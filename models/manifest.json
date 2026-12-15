@@ -16,20 +16,39 @@
     {
       "module": "rag",
       "candidate": "intfloat/multilingual-e5-small",
-      "revision": null,
-      "sha256": null
+      "model_id": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "sha256": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+      "checksum_file": "model.safetensors",
+      "source": "https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "device": "cpu",
+      "embedding_dimension": 384,
+      "max_input_tokens": 512,
+      "query_prefix": "query: ",
+      "passage_prefix": "passage: ",
+      "normalize_embeddings": true,
+      "cache_path": "models/rag/hub",
+      "download_command": "python scripts/smoke_rag_m1.py --download-model",
+      "weight_loading": "safetensors_pread_meta_v1",
+      "safetensors_version": "0.8.0",
+      "snapshot_checksums": "src/voicerag/rag/embeddings.py:SNAPSHOT_HASHES",
+      "validation_scope": "M3 real CPU E5/FAISS over 660 M2 candidate chunks; synthetic fixture rebuild/reload and TV6 retrieval boundary; not frozen QA accuracy or full voice integration"
     },
     {
       "module": "llm",
-      "candidate": "Qwen3-1.7B quantized",
-      "revision": null,
-      "sha256": null
+      "candidate": "Qwen3-1.7B Q4_K_M",
+      "revision": "daeb8e2d528a760970442092f6bf1e55c3b659eb",
+      "sha256": "d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5",
+      "source": "https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/blob/daeb8e2d528a760970442092f6bf1e55c3b659eb/Qwen3-1.7B-Q4_K_M.gguf"
     },
     {
       "module": "tts",
-      "candidate": "Piper Vietnamese voice",
-      "revision": null,
-      "sha256": null
+      "candidate": "Piper vi_VN-vais1000-medium",
+      "revision": "v1.0.0",
+      "sha256": "ec7c89e2c85f4d1edc24b6120c18aaf1bda614f06b511567eb9c7c0de15e2dab",
+      "config_sha256": "fafb9da1354ed4b77c31af228ed41fb41cd825c14cffa105454b25e6ae751ee0",
+      "source": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/vi/vi_VN/vais1000/medium",
+      "license": "CC BY 4.0 (dataset VAIS-1000)"
     }
   ]
 }

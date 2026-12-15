@@ -1,0 +1,13 @@
+# Tested top-level package versions observed in Step 11C (WSL / Python 3.10).
+# Install the CPU torch/torchaudio pair first, from the PyTorch CPU index.
+# This is a deployment profile, not a full cross-platform dependency lock.
+-c requirements-release-constraints.txt
+-r requirements-audio.txt
+-r requirements-rag.txt
+-e .[asr,tts]
+ctranslate2==4.9.3
+scipy==1.15.3
+piper-tts==1.9.1
+onnxruntime==1.23.2
+jiwer==4.0.0
+tqdm==4.70.1

@@ -1,6 +1,8 @@
-# Provisional W1 defaults; validate in pilot. Not consumed by runtime yet.
+# CPU baseline. Pass this configuration to the benchmark or ASRService.
 backend: faster-whisper
 model: base
 device: cpu
 compute_type: int8
 language: vi
+beam_size: 5
+revision: ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66

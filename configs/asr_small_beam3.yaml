@@ -1,0 +1,8 @@
+# Small model with beam size 3 for validation.
+backend: faster-whisper
+model: small
+device: cpu
+compute_type: int8
+language: vi
+beam_size: 3
+revision: 536b0662742c02347bc0e980a01041f333bce120

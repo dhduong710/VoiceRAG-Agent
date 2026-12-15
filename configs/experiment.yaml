@@ -1,4 +1,3 @@
-# Provisional W1 defaults; validate in pilot. Not consumed by runtime yet.
 corpus_id: corpus_v1
 seed: 42
 train_questions: 100
@@ -7,3 +6,5 @@ test_questions: 60
 noise_snr_db: [20, 10]
 required_baselines: [B0, B1, B2]
 optional_baselines: [B3, B4]
+top_k: 5
+stage_timeout_s: 30

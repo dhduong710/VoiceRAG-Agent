@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171715" media="(prefers-color-scheme: dark)">
+  <title>VoiceRAG · Cuộc trò chuyện mới</title>
+  <script>
+    // Apply the saved theme before the first paint to avoid a flash.
+    try {
+      const theme = localStorage.getItem("voicerag-theme");
+      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 8l8 16 6-12 4 8 4-8' fill='none' stroke='%23a71930' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/hust.css?v=44a">
+  <script type="module" src="/static/chat.js?v=11c"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 4.5v15" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5.5h14v10H10l-4 3.5v-3.5H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="workspace" id="workspace">
+    <button type="button" class="sidebar-scrim" id="sidebar-scrim" tabindex="-1" aria-hidden="true" hidden></button>
+    <aside class="sidebar" id="sidebar" aria-labelledby="history-heading">
+      <div class="sidebar-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">VoiceRAG</span>
+        </div>
+        <button type="button" class="icon-button sidebar-close" id="sidebar-close" aria-label="Đóng lịch sử" title="Đóng lịch sử">
+          <svg aria-hidden="true"><use href="#i-sidebar"/></svg>
+        </button>
+      </div>
+      <button type="button" class="new-chat" id="new-chat">
+        <svg aria-hidden="true"><use href="#i-plus"/></svg>
+        <span>Cuộc trò chuyện mới</span>
+      </button>
+      <h2 class="history-heading" id="history-heading">Gần đây</h2>
+      <nav class="history-list" id="conversations" aria-label="Các cuộc trò chuyện"></nav>
+      <div class="sidebar-foot">
+        <span class="mode" id="mode" hidden></span>
+        <button type="button" class="icon-button theme-toggle" id="theme-toggle" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện sáng tối">
+          <svg class="when-light" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="when-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="stage" id="stage">
+      <header class="topbar">
+        <button type="button" class="icon-button menu-toggle" id="menu-toggle" aria-label="Mở lịch sử" title="Mở lịch sử" aria-controls="sidebar" aria-expanded="false">
+          <svg aria-hidden="true"><use href="#i-sidebar"/></svg>
+        </button>
+        <h1 id="chat-title">Cuộc trò chuyện mới</h1>
+      </header>
+
+      <div class="thread" id="thread">
+        <div class="column">
+          <div class="empty" id="empty">
+            <h3><span class="welcome-mark" aria-hidden="true"></span>Chào bạn!</h3>
+            <div id="home-composer" class="home-composer"></div>
+            <div class="suggestions" aria-label="Câu hỏi gợi ý">
+              <button type="button" data-question="Theo tài liệu, overfitting là gì?">
+                <svg aria-hidden="true"><use href="#i-book"/></svg>
+                <strong>Hỏi tài liệu</strong>
+              </button>
+              <button type="button" data-question="Vì sao bầu trời có màu xanh?">
+                <svg aria-hidden="true"><use href="#i-spark"/></svg>
+                <strong>Khám phá</strong>
+              </button>
+              <button type="button" data-question="Xin chào, hãy tự giới thiệu trong một câu.">
+                <svg aria-hidden="true"><use href="#i-chat"/></svg>
+                <strong>Trò chuyện</strong>
+              </button>
+            </div>
+          </div>
+          <div id="messages" class="messages" role="log" aria-label="Tin nhắn" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <form class="composer" id="chat-form">
+        <div class="column">
+          <p class="chat-status" id="chat-status" role="status"></p>
+          <div class="composer-box">
+            <label class="sr-only" for="question">Nhập câu hỏi</label>
+            <textarea id="question" rows="2" maxlength="4000" placeholder="Hôm nay, mình có thể giúp gì cho bạn?" required></textarea>
+            <div class="composer-toolbar">
+              <span class="composer-label">VoiceRAG</span>
+              <div class="composer-actions">
+              <button type="button" class="mic-button" id="record" aria-label="Hỏi bằng giọng nói" title="Hỏi bằng giọng nói" aria-describedby="status voice-note">
+                <svg aria-hidden="true"><use href="#i-mic"/></svg>
+              </button>
+              <button class="send" id="send" type="submit" aria-label="Gửi câu hỏi" title="Gửi câu hỏi">
+                <svg aria-hidden="true"><use href="#i-send"/></svg>
+              </button>
+            </div>
+            </div>
+          </div>
+          <p class="composer-hint">VoiceRAG có thể mắc lỗi. Hãy kiểm tra thông tin quan trọng.</p>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <section class="voice-mode" id="voice-card" data-phase="idle" data-open="false" aria-labelledby="voice-heading" aria-hidden="true">
+    <div class="voice-aurora" aria-hidden="true"></div>
+    <header class="voice-top">
+      <h2 id="voice-heading"><svg aria-hidden="true"><use href="#i-wave"/></svg> Trò chuyện bằng giọng nói</h2>
+      <button type="button" class="icon-button voice-close" id="voice-close" aria-label="Đóng chế độ giọng nói" title="Đóng">
+        <svg aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </header>
+    <div class="voice-center">
+      <div class="orb" id="orb" aria-hidden="true">
+        <div class="orb-glow"></div>
+        <div class="orb-body"><i></i><i></i><i></i><i></i></div>
+        <div class="orb-ring"></div>
+      </div>
+      <p class="voice-status" id="status" role="status">Micro đang tắt</p>
+      <div class="captions" id="voice-transcript" role="region" aria-label="Nội dung cuộc trò chuyện hiện tại" tabindex="0" aria-live="off">
+        <p class="caption-user" id="caption-user"></p>
+        <p class="caption-answer" id="caption-answer"></p>
+      </div>
+    </div>
+    <footer class="voice-controls">
+      <button type="button" class="voice-secondary interrupt" id="interrupt" hidden disabled>
+        <svg aria-hidden="true"><use href="#i-stop"/></svg><span>Ngắt</span>
+      </button>
+      <button type="button" class="talk" id="talk">
+        <svg class="talk-mic" aria-hidden="true"><use href="#i-mic"/></svg>
+        <svg class="talk-wave" aria-hidden="true"><use href="#i-wave"/></svg>
+        <span id="record-label">Nhấn để nói</span>
+      </button>
+      <button type="button" class="voice-secondary" id="voice-done">
+        <svg aria-hidden="true"><use href="#i-close"/></svg><span>Xong</span>
+      </button>
+    </footer>
+    <p class="voice-note" id="voice-note"></p>
+    <audio id="playback" controls hidden aria-label="Phát câu trả lời"></audio>
+  </section>
+
+  <div class="conversation-menu" id="conversation-menu" popover="auto" role="menu" aria-label="Thao tác hội thoại">
+    <button id="rename-action" type="button" role="menuitem">Đổi tên</button>
+    <button id="delete-action" type="button" role="menuitem" class="danger-text">Xóa hội thoại</button>
+  </div>
+
+  <dialog class="conversation-dialog" id="conversation-dialog" aria-labelledby="conversation-dialog-title">
+    <form id="conversation-dialog-form">
+      <h2 id="conversation-dialog-title"></h2>
+      <div class="rename-field" id="rename-field">
+        <label for="conversation-name">Tên hội thoại</label>
+        <input id="conversation-name" type="text" maxlength="80" autocomplete="off">
+      </div>
+      <p class="delete-description" id="delete-description" hidden></p>
+      <p class="dialog-error" id="dialog-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="cancel-action" type="button">Hủy</button>
+        <button id="confirm-action" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

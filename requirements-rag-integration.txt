@@ -1,0 +1,6 @@
+# TV3 private M4 harness; match TV6 runtime/test pins without editing its lock.
+# Install requirements-rag.txt and the base test requirements first.
+fastapi==0.121.3
+httpx==0.28.1
+uvicorn==0.38.0
+websockets==15.0.1

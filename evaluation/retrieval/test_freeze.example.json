@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "scope": "official",
+  "status": "DRAFT_NOT_APPROVED",
+  "split": "test",
+  "baselines": ["B0", "B1", "B2"],
+  "code_commit": "<reviewed clean checkout commit>",
+  "corpus_hash": "<reviewed corpus SHA256>",
+  "index_id": "<reviewed immutable index ID>",
+  "embedding": {},
+  "rag_config_sha256": "<selected RAG YAML SHA256>",
+  "input_sha256": {"questions": "", "splits": "", "audio": "", "asr": ""},
+  "asr_selection": {},
+  "retrieval_policy": {"search_k": 10, "min_score": null, "threshold_validation_id": null},
+  "method_identity": {},
+  "cases_sha256": "<complete test_cases.jsonl SHA256; IDs/conditions only>",
+  "validation_report_sha256": "<reviewed M5 validation report SHA256>",
+  "repair_validation_report_sha256": "<reviewed M6 validation report SHA256>",
+  "review": {"validation_selection": "pending", "reviewer": "", "record": "", "live_b2_handoff_record": ""}
+}

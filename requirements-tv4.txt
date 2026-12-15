@@ -1,0 +1,2 @@
+# Optional TV4 dependency; shared requirements unchanged.
+PyYAML==6.0.3

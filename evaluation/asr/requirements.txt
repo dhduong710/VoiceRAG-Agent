@@ -1,0 +1,4 @@
+# Dependencies for the fixed FLEURS data export. Use Python 3.12 or later.
+datasets==5.2.0
+numpy==2.5.5
+soundfile==0.14.0

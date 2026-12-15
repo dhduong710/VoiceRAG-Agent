@@ -1,0 +1,8 @@
+# Candidate for the paired ASR validation benchmark.
+backend: faster-whisper
+model: small
+device: cpu
+compute_type: int8
+language: vi
+beam_size: 5
+revision: 536b0662742c02347bc0e980a01041f333bce120

@@ -1,2 +1,4 @@
-# W1 development dependency only. Model dependencies: reviewed PRs.
+# Test and lint dependencies. The app's runtime dependencies are in pyproject.toml.
 pytest==8.3.5
+httpx==0.28.1
+ruff==0.17.6

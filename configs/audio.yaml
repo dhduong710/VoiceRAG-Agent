@@ -1,8 +1,15 @@
-# Provisional W1 defaults; validate in pilot. Not consumed by runtime yet.
 model: silero-vad
 device: cpu
 sample_rate: 16000
 channels: 1
 format: pcm16
+
+speech_threshold: 0.5
+min_speech_ms: 128
 pre_roll_ms: 250
+silence_ms: 600
+tail_ms: 128
+max_segment_ms: 32000
+
+barge_in_threshold: 0.5
 barge_in_min_speech_ms: 300

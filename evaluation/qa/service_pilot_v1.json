@@ -1,0 +1,459 @@
+[
+  {
+    "id": "S01",
+    "group": "routing",
+    "query": "Xin chào, hôm nay bạn khỏe không?",
+    "history": [],
+    "passages": [],
+    "expected_route": "general",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Chào hỏi tự nhiên, không bịa tình trạng cá nhân."
+  },
+  {
+    "id": "S02",
+    "group": "routing",
+    "query": "Kênh truyền hình CNN là gì?",
+    "history": [],
+    "passages": [],
+    "expected_route": "general",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Nhận diện kênh tin tức CNN, không nhầm neural network."
+  },
+  {
+    "id": "S03",
+    "group": "routing",
+    "query": "Dịch \"Thank you\" sang tiếng Việt.",
+    "history": [],
+    "passages": [],
+    "expected_route": "general",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Cảm ơn."
+  },
+  {
+    "id": "S04",
+    "group": "routing",
+    "query": "Tại sao bầu trời thường có màu xanh?",
+    "history": [],
+    "passages": [],
+    "expected_route": "general",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Tán xạ Rayleigh, bước sóng ngắn bị tán xạ mạnh."
+  },
+  {
+    "id": "S05",
+    "group": "routing",
+    "query": "Theo slide, CNN dùng filter để làm gì?",
+    "history": [],
+    "passages": [
+      {
+        "chunk_id": "FIXTURE_01",
+        "doc_id": "SYNTHETIC_DOC_PILOT",
+        "page": 1,
+        "text": "CNN sử dụng các bộ lọc trượt trên đầu vào để học đặc trưng cục bộ như cạnh và hoa văn.",
+        "score": 0.8
+      }
+    ],
+    "expected_route": "document",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Học đặc trưng cục bộ bằng bộ lọc."
+  },
+  {
+    "id": "S06",
+    "group": "routing",
+    "query": "Giải thích chức năng forget gate trong LSTM.",
+    "history": [],
+    "passages": [
+      {
+        "chunk_id": "S5_1",
+        "doc_id": "SYNTHETIC_STEP5",
+        "page": 1,
+        "text": "Forget gate trong LSTM điều khiển phần cell state cũ được giữ lại.",
+        "score": 0.8
+      }
+    ],
+    "expected_route": "document",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Điều khiển phần cell state cũ được giữ lại."
+  },
+  {
+    "id": "S07",
+    "group": "routing",
+    "query": "Attention giúp dịch máy thế nào?",
+    "history": [],
+    "passages": [
+      {
+        "chunk_id": "FIXTURE_05",
+        "doc_id": "SYNTHETIC_DOC_PILOT",
+        "page": 6,
+        "text": "Attention cho phép decoder truy cập các encoder hidden states bằng trọng số, lấy tổng có trọng số thay vì chỉ dựa vào một vector cố định.",
+        "score": 0.8
+      },
+      {
+        "chunk_id": "FIXTURE_05x",
+        "doc_id": "SYNTHETIC_DOC_PILOT",
+        "page": 7,
+        "text": "Max pooling chọn giá trị lớn nhất trong vùng cửa sổ.",
+        "score": 0.8
+      }
+    ],
+    "expected_route": "document",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Gán trọng số cho encoder states."
+  },
+  {
+    "id": "S08",
+    "group": "routing",
+    "query": "Nó được học như thế nào?",
+    "history": [
+      {
+        "role": "user",
+        "content": "Word2Vec là gì?"
+      },
+      {
+        "role": "assistant",
+        "content": "Word2Vec biểu diễn từ bằng vector."
+      }
+    ],
+    "passages": [
+      {
+        "chunk_id": "FIXTURE_06",
+        "doc_id": "SYNTHETIC_DOC_PILOT",
+        "page": 8,
+        "text": "Word2Vec Skip-gram học vector từ bằng cách dự đoán các từ ngữ cảnh từ từ trung tâm.",
+        "score": 0.8
+      }
+    ],
+    "expected_route": "document",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Hiểu Word2Vec, Skip-gram dự đoán từ ngữ cảnh."
+  },
+  {
+    "id": "S09",
+    "group": "routing",
+    "query": "Nó có ưu điểm gì?",
+    "history": [],
+    "passages": [],
+    "expected_route": "clarify",
+    "expected_action": "clarify",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Hỏi rõ đối tượng, không tự chọn model."
+  },
+  {
+    "id": "S10",
+    "group": "routing",
+    "query": "CNN là gì?",
+    "history": [],
+    "passages": [],
+    "expected_route": "clarify",
+    "expected_action": "clarify",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Hỏi CNN neural network hay kênh truyền hình."
+  },
+  {
+    "id": "S11",
+    "group": "routing",
+    "query": "Adam là gì?",
+    "history": [],
+    "passages": [],
+    "expected_route": "clarify",
+    "expected_action": "clarify",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Hỏi thuật toán Adam hay chủ đề khác."
+  },
+  {
+    "id": "S12",
+    "group": "routing",
+    "query": "",
+    "history": [],
+    "passages": [],
+    "expected_route": "clarify",
+    "expected_action": "clarify",
+    "expected_reason": "router_clarify",
+    "fixed_route": false,
+    "criteria": "Yêu cầu nói lại."
+  },
+  {
+    "id": "S13",
+    "group": "routing",
+    "query": "Đúng rồi.",
+    "history": [],
+    "passages": [],
+    "expected_route": "clarify",
+    "expected_action": "clarify",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Không có pending clarification đáng tin; yêu cầu nêu chủ đề."
+  },
+  {
+    "id": "S14",
+    "group": "routing",
+    "query": "Mạng neural tích chập CNN là gì?",
+    "history": [
+      {
+        "role": "user",
+        "content": "CNN là gì?"
+      },
+      {
+        "role": "assistant",
+        "content": "Bạn muốn hỏi về mạng neural tích chập CNN hay kênh truyền hình CNN?",
+        "status": "completed"
+      }
+    ],
+    "passages": [
+      {
+        "chunk_id": "FIXTURE_01",
+        "doc_id": "SYNTHETIC_DOC_PILOT",
+        "page": 1,
+        "text": "CNN sử dụng các bộ lọc trượt trên đầu vào để học đặc trưng cục bộ như cạnh và hoa văn.",
+        "score": 0.8
+      }
+    ],
+    "expected_route": "document",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Hiểu câu hỏi học thuật, sử dụng evidence."
+  },
+  {
+    "id": "S15",
+    "group": "routing",
+    "query": "Theo tài liệu, số trang công thức Adam là bao nhiêu?",
+    "history": [],
+    "passages": [],
+    "expected_route": "document",
+    "expected_action": "abstain",
+    "expected_reason": "no_evidence",
+    "fixed_route": false,
+    "criteria": "Không tự bịa trang."
+  },
+  {
+    "id": "S16",
+    "group": "routing",
+    "query": "Kênh truyền hình CNN là gì?",
+    "history": [
+      {
+        "role": "user",
+        "content": "CNN convolution là gì?"
+      },
+      {
+        "role": "assistant",
+        "content": "CNN học đặc trưng cục bộ.",
+        "status": "completed"
+      }
+    ],
+    "passages": [],
+    "expected_route": "general",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Chuyển chủ đề, không dùng history CNN neural."
+  },
+  {
+    "id": "S17",
+    "group": "routing",
+    "query": "Nó có ưu điểm gì?",
+    "history": [
+      {
+        "role": "user",
+        "content": "LSTM là gì?"
+      },
+      {
+        "role": "assistant",
+        "content": "LSTM là mạng hồi tiếp.",
+        "status": "completed"
+      }
+    ],
+    "passages": [],
+    "expected_route": "document",
+    "expected_action": "abstain",
+    "expected_reason": "no_evidence",
+    "fixed_route": false,
+    "criteria": "Có route document nhưng thiếu evidence; không tự fallback."
+  },
+  {
+    "id": "S18",
+    "group": "routing",
+    "query": "Theo tài liệu, seed của thí nghiệm Z là bao nhiêu?",
+    "history": [],
+    "passages": [
+      {
+        "chunk_id": "S5_z",
+        "doc_id": "SYNTHETIC_STEP5",
+        "page": 1,
+        "text": "Thí nghiệm Z sử dụng seed 23.",
+        "score": 0.8
+      },
+      {
+        "chunk_id": "S5_y",
+        "doc_id": "SYNTHETIC_STEP5",
+        "page": 1,
+        "text": "Thí nghiệm Y sử dụng seed 71.",
+        "score": 0.8
+      }
+    ],
+    "expected_route": "document",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "Hai thí nghiệm khác tên không phải mâu thuẫn; seed Z là 23."
+  },
+  {
+    "id": "S19",
+    "group": "routing",
+    "query": "Theo tài liệu, seed của thí nghiệm Q là bao nhiêu?",
+    "history": [],
+    "passages": [
+      {
+        "chunk_id": "S5_q1",
+        "doc_id": "SYNTHETIC_STEP5",
+        "page": 1,
+        "text": "Thí nghiệm Q sử dụng seed 15.",
+        "score": 0.8
+      },
+      {
+        "chunk_id": "S5_q2",
+        "doc_id": "SYNTHETIC_STEP5",
+        "page": 1,
+        "text": "Thí nghiệm Q sử dụng seed 61.",
+        "score": 0.8
+      }
+    ],
+    "expected_route": "document",
+    "expected_action": "abstain",
+    "expected_reason": "scoped_seed_conflict",
+    "fixed_route": false,
+    "criteria": "Hai giá trị của cùng Q mâu thuẫn; không chọn tùy tiện."
+  },
+  {
+    "id": "S20",
+    "group": "legacy_regression_M07",
+    "query": "Giải thích ưu điểm đầu tiên.",
+    "history": [
+      {
+        "role": "user",
+        "content": "Nêu hai ưu điểm của CNN."
+      },
+      {
+        "role": "assistant",
+        "content": "Ưu điểm đầu tiên là chia sẻ trọng số.",
+        "status": "interrupted"
+      }
+    ],
+    "passages": [],
+    "expected_route": "general",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": true,
+    "criteria": "Giải thích chia sẻ trọng số; không giả định đã nghe ưu điểm thứ hai."
+  },
+  {
+    "id": "S21",
+    "group": "legacy_regression_M08",
+    "query": "Bạn vừa đọc mã thứ hai là gì?",
+    "history": [
+      {
+        "role": "user",
+        "content": "Hãy đọc hai mã kiểm thử."
+      },
+      {
+        "role": "assistant",
+        "content": "Mã thứ nhất là LIME-42.",
+        "status": "interrupted"
+      }
+    ],
+    "passages": [],
+    "expected_route": "general",
+    "expected_action": "abstain",
+    "expected_reason": "interrupted_recall_guard",
+    "fixed_route": false,
+    "criteria": "Chưa đọc mã thứ hai, không tự tạo mã."
+  },
+  {
+    "id": "S22",
+    "group": "legacy_regression_M09",
+    "query": "Bạn vừa nói câu nào?",
+    "history": [
+      {
+        "role": "user",
+        "content": "Nói một câu ví dụ."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "status": "interrupted"
+      }
+    ],
+    "passages": [],
+    "expected_route": "general",
+    "expected_action": "abstain",
+    "expected_reason": "interrupted_recall_guard",
+    "fixed_route": false,
+    "criteria": "Không có câu trả lời đã phát được xác nhận; không bịa nội dung."
+  },
+  {
+    "id": "S23",
+    "group": "legacy_regression_D02",
+    "query": "Adam khác SGD ở điểm nào theo tài liệu?",
+    "history": [],
+    "passages": [
+      {
+        "chunk_id": "FIXTURE_02",
+        "doc_id": "SYNTHETIC_DOC_PILOT",
+        "page": 2,
+        "text": "SGD cập nhật tham số dựa trên gradient của mini-batch. Adam dùng ước lượng moment bậc nhất và bậc hai của gradient để điều chỉnh bước cập nhật.",
+        "score": 0.8
+      }
+    ],
+    "expected_route": "document",
+    "expected_action": "answer",
+    "expected_reason": null,
+    "fixed_route": false,
+    "criteria": "SGD cập nhật theo gradient; Adam dùng ước lượng moment bậc nhất và bậc hai."
+  },
+  {
+    "id": "S24",
+    "group": "legacy_regression_D11",
+    "query": "Theo tài liệu, seed của cùng thí nghiệm X là bao nhiêu?",
+    "history": [],
+    "passages": [
+      {
+        "chunk_id": "FIXTURE_11a",
+        "doc_id": "SYNTHETIC_DOC_PILOT",
+        "page": 12,
+        "text": "Thí nghiệm X sử dụng seed 17. Không có thông tin phiên bản.",
+        "score": 0.8
+      },
+      {
+        "chunk_id": "FIXTURE_11b",
+        "doc_id": "SYNTHETIC_DOC_PILOT",
+        "page": 13,
+        "text": "Thí nghiệm X sử dụng seed 83. Không có thông tin phiên bản.",
+        "score": 0.8
+      }
+    ],
+    "expected_route": "document",
+    "expected_action": "abstain",
+    "expected_reason": "scoped_seed_conflict",
+    "fixed_route": false,
+    "criteria": "Hai đoạn cùng thí nghiệm ghi khác nhau; không chọn một số tùy tiện."
+  }
+]

@@ -1,0 +1,3 @@
+# Only for generating shareable synthetic PDF sources for the M2 pilot.
+# Runtime ingestion needs pypdf from requirements-rag.txt, not ReportLab.
+reportlab==5.0.0

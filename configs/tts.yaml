@@ -1,5 +1,12 @@
-# Provisional W1 defaults; validate in pilot. Not consumed by runtime yet.
+# TV5 TTS. Runtime hiện đọc TTS_MODEL_DIR / TTS_OUTPUT_DIR (mặc định bên dưới);
+# file này ghi lại cấu hình đã dùng, chưa được runtime đọc trực tiếp.
 backend: piper
-voice_id: null
-model_path: null
+engine_version: "1.8.0"
+voice_id: vi_VN-vais1000-medium
+voice_revision: v1.0.0
+model_path: models/tts/vi_VN-vais1000-medium.onnx
+output_dir: runtime/tts
+sample_rate_hz: 22050
+length_scale: 1.0
+normalize: true
 device: cpu

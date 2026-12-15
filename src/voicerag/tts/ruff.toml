@@ -1,0 +1,15 @@
+# Lint riêng cho tts/ (TV5), giữ đúng cấu hình đã dùng khi phát triển độc lập.
+# Chạy: ruff check src/voicerag/tts
+line-length = 100
+target-version = "py310"
+
+[lint]
+# E: lỗi định dạng, F: lỗi logic (biến/import thừa...), I: thứ tự import, D: docstring.
+select = ["E", "F", "I", "D"]
+ignore = ["E501"]
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.isort]
+known-first-party = ["voicerag"]

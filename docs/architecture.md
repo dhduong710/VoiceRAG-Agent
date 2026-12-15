@@ -1,4 +1,6 @@
-# Architecture — planned, not implemented
+# Architecture
+
+The TV6 demo implements text chat, hands-free voice (the microphone is streamed and the VAD ends each utterance; push-to-talk is still accepted), shared SQLite history and manual interruption. It buffers generated TTS before sending chunks. Automatic barge-in is not done yet. The rest of this document describes the planned MVP and later work.
 
 Mic -> VAD -> ASR -> Harness/router -> LLM -> TTS -> Speaker -> LISTENING
 

@@ -1,0 +1,14 @@
+{
+  "scope": "scripted_fixture_only_not_TV4_repair",
+  "method_id": "synthetic_repair_fixture_v1",
+  "decisions": {
+    "S-q1-clean": {"decision":"keep","reason":"Scripted identity control"},
+    "S-q1-noisy-a": {"decision":"repair","query":"Dropout giảm học quá khớp bằng cách nào?","reason":"Authored fixture spacing/term example; not inferred from gold"},
+    "S-q1-noisy-b": {"decision":"clarify","query":"","reason":"Scripted uncertain intent; clarification must remain in denominator"},
+    "S-q2-clean": {"decision":"repair","query":"Gradient descent learning rate cập nhật trọng số thế nào?","reason":"Authored paraphrase solely to exercise changed-query audit"},
+    "S-q3-clean": {"decision":"keep","reason":"Scripted identity control"},
+    "S-q4-clean": {"decision":"keep","reason":"Scripted unsupported-query identity control"}
+  },
+  "deliberately_missing": ["S-q4-noisy"],
+  "notes": "Input-error ASR rows have no repair records. Missing repair never falls back to B1. No semantic review is implied."
+}
