@@ -28,6 +28,8 @@ def main():
     args = parser.parse_args()
     paths = {}
     baselines = tuple(dict.fromkeys(args.baselines))
+    if args.mode == "real" and args.split == "test" and "B2" in baselines:
+        parser.error("TV4 B2 is a development candidate. Use validation only; official test requires the reviewed TV3 replay/method freeze protocol.")
     try:
         services = load_services(args.mode, llm_config=args.llm_config, llm_url=args.llm_url)
         if "B2" in baselines and services.repair_query is None:

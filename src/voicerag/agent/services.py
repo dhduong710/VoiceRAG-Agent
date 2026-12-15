@@ -46,7 +46,7 @@ def without_documents(services: Services) -> Services:
             return Answer(DOCUMENTS_PENDING, action="abstain")
         return respond(prepared, history, passages, cancel_token)
 
-    return replace(services, retrieve=lambda query, top_k: [], respond_prepared=respond_prepared, rag=None)
+    return replace(services, retrieve=lambda query, top_k: [], respond_prepared=respond_prepared, rag=None, repair_query=None)
 
 
 def load_services(mode: str, *, llm_config: Path = Path("configs/llm.yaml"),
@@ -114,9 +114,10 @@ def _load_services(mode: str, *, llm_config: Path, llm_url: str | None, asr_back
                         asr=real_asr, reset_audio=reset_audio)
 
     from voicerag.agent.rag_adapter import RealRAG
+    from voicerag.llm.query_repair import repair_query
 
     feed, reset_audio = _tv1_vad()
     real_asr = _real_asr(asr_config, asr)
     real_rag = RealRAG()
     return Services(feed, real_asr.transcribe, real_rag.retrieve, prepare_query, qa, synthesize,
-                    asr=real_asr, reset_audio=reset_audio, rag=real_rag)
+                    repair_query=repair_query, asr=real_asr, reset_audio=reset_audio, rag=real_rag)
