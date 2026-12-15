@@ -133,12 +133,30 @@ def test_silence_tts_failure_and_timeout(tmp_path):
     assert {r["error"] for r in records} == {"NO_SPEECH", "TTS_FAILED", "TIMEOUT"}
 
 
-def test_real_mode_exposes_missing_module_without_fallback(tmp_path):
+def test_real_mode_exposes_missing_module_without_fallback(tmp_path, monkeypatch):
+    from voicerag.agent import services as service_factory
+    from voicerag.common.errors import ErrorCode, VoiceRAGError
+    from voicerag.rag import service as rag_service
+
+    calls = []
+
+    def unavailable(query, top_k):
+        calls.append((query, top_k))
+        raise VoiceRAGError(ErrorCode.MODEL_UNAVAILABLE, "Injected missing RAG model")
+
+    def unexpected_audio(*args, **kwargs):
+        raise AssertionError("Text-only test must not use VAD")
+
+    # Exercise the real service factory and HTTP boundary without depending on
+    # installed model weights, GPU, a running LLM server or native VAD libraries.
+    monkeypatch.setattr(service_factory, "_tv1_vad", lambda: (unexpected_audio, unexpected_audio))
+    monkeypatch.setattr(rag_service, "retrieve", unavailable)
     with TestClient(app(tmp_path, mode="real")) as client:
         res = chat(client, create(client), "Theo tài liệu, Overfitting là gì?")
         assert res.status_code == 503
         assert res.json()["error"]["code"] == "MODEL_UNAVAILABLE"
         assert res.json()["error"]["stage"] == "retrieve"
+        assert len(calls) == 1 and calls[0][1] == 5
 
 
 class QAProbe:

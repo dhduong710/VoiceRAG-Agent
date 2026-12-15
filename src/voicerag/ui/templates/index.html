@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171715" media="(prefers-color-scheme: dark)">
   <title>VoiceRAG · Cuộc trò chuyện mới</title>
   <script>
     // Apply the saved theme before the first paint to avoid a flash.
@@ -13,9 +13,10 @@
       if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
     } catch {}
   </script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314a383'/%3E%3Cstop offset='.55' stop-color='%232fa6d9'/%3E%3Cstop offset='1' stop-color='%237c6cf2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 8l8 16 6-12 4 8 4-8' fill='none' stroke='%23a71930' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/app.css">
-  <script type="module" src="/static/chat.js"></script>
+  <link rel="stylesheet" href="/static/hust.css?v=11c">
+  <script type="module" src="/static/chat.js?v=11c"></script>
 </head>
 <body>
   <svg width="0" height="0" class="sr-only" aria-hidden="true">
@@ -73,21 +74,20 @@
       <div class="thread" id="thread">
         <div class="column">
           <div class="empty" id="empty">
-            <div class="hero-orb" aria-hidden="true"><i></i><i></i><i></i></div>
-            <h3>Hôm nay bạn muốn tìm hiểu gì?</h3>
-            <p>Hỏi bằng giọng nói hoặc gõ câu hỏi. Khi hỏi theo tài liệu, câu trả lời có kèm nguồn trích dẫn.</p>
+            <h3><span class="welcome-mark" aria-hidden="true"></span>Chào bạn!</h3>
+            <div id="home-composer" class="home-composer"></div>
             <div class="suggestions" aria-label="Câu hỏi gợi ý">
               <button type="button" data-question="Theo tài liệu, overfitting là gì?">
                 <svg aria-hidden="true"><use href="#i-book"/></svg>
-                <strong>Overfitting là gì?</strong><span>Theo bài giảng, có trích dẫn</span>
+                <strong>Hỏi tài liệu</strong>
               </button>
-              <button type="button" data-question="CNN là gì?">
+              <button type="button" data-question="Vì sao bầu trời có màu xanh?">
                 <svg aria-hidden="true"><use href="#i-spark"/></svg>
-                <strong>CNN là gì?</strong><span>Giải thích ngắn gọn</span>
+                <strong>Khám phá</strong>
               </button>
               <button type="button" data-question="Xin chào, hãy tự giới thiệu trong một câu.">
                 <svg aria-hidden="true"><use href="#i-chat"/></svg>
-                <strong>Giới thiệu bản thân</strong><span>Trợ lý làm được gì?</span>
+                <strong>Trò chuyện</strong>
               </button>
             </div>
           </div>
@@ -100,8 +100,10 @@
           <p class="chat-status" id="chat-status" role="status"></p>
           <div class="composer-box">
             <label class="sr-only" for="question">Nhập câu hỏi</label>
-            <textarea id="question" rows="1" maxlength="4000" placeholder="Hỏi VoiceRAG bất cứ điều gì…" required></textarea>
-            <div class="composer-actions">
+            <textarea id="question" rows="2" maxlength="4000" placeholder="Hôm nay, mình có thể giúp gì cho bạn?" required></textarea>
+            <div class="composer-toolbar">
+              <span class="composer-label">VoiceRAG</span>
+              <div class="composer-actions">
               <button type="button" class="mic-button" id="record" aria-label="Hỏi bằng giọng nói" title="Hỏi bằng giọng nói" aria-describedby="status voice-note">
                 <svg aria-hidden="true"><use href="#i-mic"/></svg>
               </button>
@@ -109,8 +111,9 @@
                 <svg aria-hidden="true"><use href="#i-send"/></svg>
               </button>
             </div>
+            </div>
           </div>
-          <p class="composer-hint">VoiceRAG có thể nhầm. Hãy kiểm tra nguồn trích dẫn với tài liệu gốc.</p>
+          <p class="composer-hint">VoiceRAG có thể mắc lỗi. Hãy kiểm tra thông tin quan trọng.</p>
         </div>
       </form>
     </main>
@@ -119,7 +122,7 @@
   <section class="voice-mode" id="voice-card" data-phase="idle" data-open="false" aria-labelledby="voice-heading" aria-hidden="true">
     <div class="voice-aurora" aria-hidden="true"></div>
     <header class="voice-top">
-      <h2 id="voice-heading">Trò chuyện bằng giọng nói</h2>
+      <h2 id="voice-heading"><svg aria-hidden="true"><use href="#i-wave"/></svg> Trò chuyện bằng giọng nói</h2>
       <button type="button" class="icon-button voice-close" id="voice-close" aria-label="Đóng chế độ giọng nói" title="Đóng">
         <svg aria-hidden="true"><use href="#i-close"/></svg>
       </button>

@@ -106,8 +106,9 @@ export function voiceControls({
   const output = playback(player, message => {
     if (interrupted) return;
     card.dataset.needsTap = "true";
+    player.hidden = false;
     status(message, "speaking");
-  });
+  }, { showPlayer: false });
   const meter = levelMeter(card, player);
 
   function caption(user, answer) {
@@ -158,10 +159,12 @@ export function voiceControls({
     delete card.dataset.needsTap;
     if (muted) {
       recordLabel.textContent = "Nghe tiếp";
+      meter.stop();
       status("Đã tạm dừng micro. Nhấn để nghe tiếp.");
       return;
     }
     recordLabel.textContent = "Tạm dừng";
+    if (mic) meter.mic(mic.stream);
     status(message ?? "Đang nghe… cứ nói, mình tự gửi khi bạn dừng.", "recording");
   }
 
@@ -302,7 +305,6 @@ export function voiceControls({
         return;
       }
       mic = opened;
-      meter.mic(opened.stream);
       send({ type: "start", conversation_id: activeConversation, sample_rate: 16000, live: true });
       listening();
     } catch (error) {
@@ -314,6 +316,7 @@ export function voiceControls({
         NotAllowedError: "Bạn cần cấp quyền dùng micro.",
         SecurityError: "Bạn cần cấp quyền dùng micro.",
         NotFoundError: "Không tìm thấy micro. Hãy cắm micro rồi thử lại.",
+        NotSupportedError: "Trình duyệt không hỗ trợ cấu hình micro này. Hãy thử Chrome hoặc Edge mới.",
         NotReadableError: "Micro đang được ứng dụng khác sử dụng.",
       };
       status(micMessages[error.name] ?? (error.message || "Không mở được micro."), "error");

@@ -47,3 +47,8 @@ venv/
 *.onnx
 *.pdf
 *.log
+
+# Local handoff archives and downloaded patches (keep outside Git)
+/*.zip
+/*.patch
+*:Zone.Identifier

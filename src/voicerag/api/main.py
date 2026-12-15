@@ -34,6 +34,7 @@ class Settings:
     asr_warmup: bool = True
     documents: bool = True  # False: document questions get a "coming soon" notice
     vad: str = "energy"  # mock/pilot with real ASR: energy gate or TV1 "silero"
+    application_policy: bool = False  # opt-in interactive policy, not frozen evaluation
 
 
 def create_app(settings=None, services=None):
@@ -49,6 +50,9 @@ def create_app(settings=None, services=None):
             asr_backend=settings.asr, asr_config=settings.asr_config,
             documents=settings.documents, vad=settings.vad,
         )
+        if settings.application_policy and settings.mode == "real":
+            from voicerag.llm.application_policy import wrap_application_services
+            selected = wrap_application_services(selected, documents=settings.documents)
         app.state.pipeline = Pipeline(selected, settings.timeout, settings.top_k, settings.voice_id)
         app.state.asr = selected.asr
         app.state.rag = selected.rag

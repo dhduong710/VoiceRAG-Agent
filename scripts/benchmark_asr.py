@@ -13,6 +13,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 import jiwer
+from tqdm import tqdm
 import numpy as np
 
 from voicerag.asr.normalize import normalize_for_scoring
@@ -216,6 +217,7 @@ def benchmark(config: ASRConfig, samples: list[Sample], provenance: dict, out_di
     print(f"Benchmarking {config.model} on {len(samples)} audio samples", flush=True)
     service = ASRService(config)
     # Warm up separately, then measure the same sample list for each model.
+    print("Loading model and warming up...", flush=True)
     warmup = None
     for sample in samples:
         if normalize_for_scoring(sample.reference):
@@ -224,7 +226,14 @@ def benchmark(config: ASRConfig, samples: list[Sample], provenance: dict, out_di
                 warmup = prediction
                 break
 
-    predictions = [evaluate_sample(sample, service, config) for sample in samples]
+    predictions = [
+        evaluate_sample(sample, service, config)
+        for sample in tqdm(
+            samples,
+            desc=f"ASR {config.model} ({config.device})",
+            unit="audio",
+        )
+    ]
     report, errors = score(samples, predictions)
     manifest = {
         **provenance,

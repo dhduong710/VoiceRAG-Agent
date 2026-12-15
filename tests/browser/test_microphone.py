@@ -3,7 +3,10 @@
 Install with ``pip install playwright`` and ``python -m playwright install chromium``,
 or set VOICERAG_CHROMIUM to an existing Chromium binary.
 """
+import math
 import os
+import struct
+import wave
 import socket
 import threading
 import time
@@ -39,28 +42,71 @@ def origin(tmp_path_factory):
     thread.join(5)
 
 
+def launch_browser(playwright, *, capture_file=None):
+    executable = os.environ.get("VOICERAG_CHROMIUM")
+    # Use full Chromium in new headless mode, not the separate headless shell.
+    # Native permission handling and media capture differ between the two builds.
+    options = {"executable_path": executable} if executable else {"channel": "chromium"}
+    args = ["--use-fake-device-for-media-stream"]
+    if capture_file is not None:
+        # Only the positive capture test auto-accepts the permission prompt.
+        args += ["--use-fake-ui-for-media-stream", f"--use-file-for-fake-audio-capture={capture_file}"]
+    return playwright.chromium.launch(**options, args=args)
+
+
 @pytest.fixture(scope="module")
-def browser():
+def playwright_session():
+    # The sync API owns an event loop. Share it across both browser fixtures.
     with sync_api.sync_playwright() as playwright:
-        executable = os.environ.get("VOICERAG_CHROMIUM")
-        try:
-            # A fake capture device exists, so a refusal is a permission refusal.
-            instance = playwright.chromium.launch(executable_path=executable or None,
-                                                  args=["--use-fake-device-for-media-stream"])
-        except Exception as exc:  # noqa: BLE001 - missing browser binary
-            pytest.skip(f"Chromium is not available: {exc}")
+        yield playwright
+
+
+@pytest.fixture(scope="module")
+def browser(playwright_session):
+    instance = launch_browser(playwright_session)
+    try:
         yield instance
+    finally:
         instance.close()
 
 
-def record_and_read_status(browser, origin, *, script=None, permissions=None):
+@pytest.fixture(scope="module")
+def capture_browser(tmp_path_factory, playwright_session):
+    # Real Chromium getUserMedia + AudioWorklet, with a repeatable native fake
+    # microphone. A tone followed by silence triggers the mock server's VAD.
+    path = tmp_path_factory.mktemp("fake_microphone") / "capture.wav"
+    rate = 48000
+    with wave.open(str(path), "wb") as wav:
+        wav.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+        pcm = (int(5000 * math.sin(2 * math.pi * 440 * i / rate))
+               if rate // 2 <= i < rate * 2 else 0 for i in range(rate * 4))
+        wav.writeframes(b"".join(struct.pack("<h", x) for x in pcm))
+    instance = launch_browser(playwright_session, capture_file=path)
+    try:
+        yield instance
+    finally:
+        instance.close()
+
+
+def record_and_read_status(browser, origin, *, script=None, permissions=None, deny_native=False):
     context = browser.new_context(permissions=permissions or [])
     if script:
         context.add_init_script(script)
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda msg: print(msg.text) if msg.type == "warning" and "VoiceRAG microphone" in msg.text else None)
     page.goto(origin)
+    if deny_native:
+        # Explicitly deny native Chromium permission. Do not rely on how a
+        # particular headless version handles an unanswered permission prompt.
+        cdp = context.new_cdp_session(page)
+        target = cdp.send("Target.getTargetInfo")["targetInfo"]
+        cdp.send("Browser.setPermission", {
+            "permission": {"name": "microphone"}, "setting": "denied",
+            "origin": origin, "browserContextId": target["browserContextId"],
+        })
+        assert page.evaluate("async () => (await navigator.permissions.query({name: 'microphone'})).state") == "denied"
     sync_api.expect(page.locator("#record")).to_be_enabled(timeout=10_000)
     page.locator("#record").click()
     status = page.locator("#status")
@@ -85,8 +131,13 @@ def test_denied_microphone_permission(browser, origin):
 
 
 def test_denied_permission_without_override(browser, origin):
-    # Headless Chromium refuses the permission prompt when the context has not granted it.
-    assert record_and_read_status(browser, origin) == "Bạn cần cấp quyền dùng micro."
+    # Native permission denial; getUserMedia is not replaced by JavaScript.
+    assert record_and_read_status(browser, origin, deny_native=True) == "Bạn cần cấp quyền dùng micro."
+
+
+def test_unsupported_microphone(browser, origin):
+    assert record_and_read_status(browser, origin, script=reject_with("NotSupportedError")) == \
+        "Trình duyệt không hỗ trợ cấu hình micro này. Hãy thử Chrome hoặc Edge mới."
 
 
 def test_missing_microphone(browser, origin):
@@ -114,24 +165,64 @@ def test_speech_model_loading_status(browser, tmp_path):
         thread.join(5)
 
 
-def test_voice_mode_round_trip(browser, origin):
+def test_voice_mode_round_trip(capture_browser, origin):
     """One click listens hands-free: the fake microphone is cut, sent and answered without more clicks."""
-    context = browser.new_context(permissions=["microphone"])
+    context = capture_browser.new_context(permissions=["microphone"])
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda msg: print(msg.text) if msg.type == "warning" and "VoiceRAG microphone" in msg.text else None)
     page.goto(origin)
     card = page.locator("#voice-card")
     sync_api.expect(page.locator("#record")).to_be_enabled(timeout=10_000)
     sync_api.expect(card).to_have_attribute("data-open", "false")
     page.locator("#record").click()
     sync_api.expect(card).to_have_attribute("data-open", "true")
-    sync_api.expect(card).to_have_attribute("data-phase", "recording", timeout=10_000)
-    # No second click: the VAD ends the utterance and the transcript appears by itself.
-    sync_api.expect(page.locator("#caption-user")).not_to_be_empty(timeout=20_000)
-    sync_api.expect(page.locator("#caption-answer")).not_to_be_empty(timeout=15_000)
+    # A short native fake utterance may already have reached processing.
+    # The transcript/answer assertions below still require actual audio delivery.
+    try:
+        page.wait_for_function("['recording','processing','speaking'].includes(document.querySelector('#voice-card').dataset.phase) && document.querySelector('#status').textContent !== 'Đang mở micro…'", timeout=10_000)
+        # No second click: the VAD ends the utterance and the transcript appears by itself.
+        sync_api.expect(page.locator("#caption-user")).not_to_be_empty(timeout=20_000)
+        sync_api.expect(page.locator("#caption-answer")).not_to_be_empty(timeout=15_000)
+    except Exception as exc:
+        raise AssertionError(f"Native fake microphone round trip failed: {page.locator('#status').text_content()}") from exc
     page.locator("#voice-done").click()
     sync_api.expect(card).to_have_attribute("data-open", "false")
     sync_api.expect(page.locator(".message[data-role='user']").first).to_be_visible()
     context.close()
     assert errors == []
+
+
+def test_home_composer_moves_between_home_and_chat(browser, origin):
+    """One composer keeps the original controls, handlers and history across navigation."""
+    context = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark")
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(origin)
+        # Shared module-scoped server may already contain a conversation.
+        sync_api.expect(page.locator("#new-chat")).to_be_enabled(timeout=10_000)
+        page.locator("#new-chat").click()
+        sync_api.expect(page.locator("#home-composer #chat-form")).to_be_visible()
+        sync_api.expect(page.locator(".empty h3")).to_have_text("Chào bạn!")
+        assert page.locator("#question").count() == 1
+        assert page.locator("#chat-form").bounding_box()["y"] < page.locator(".suggestions").bounding_box()["y"]
+        page.locator("#theme-toggle").click()
+        sync_api.expect(page.locator("html")).to_have_attribute("data-theme", "light")
+        page.locator("#question").fill("Theo tài liệu, overfitting là gì?")
+        page.locator("#send").click()
+        sync_api.expect(page.locator("#stage > #chat-form")).to_be_visible()
+        sync_api.expect(page.locator(".citation summary").first).to_be_visible(timeout=10_000)
+        page.reload()
+        sync_api.expect(page.locator("#stage > #chat-form")).to_be_visible()
+        sync_api.expect(page.locator(".citation summary").first).to_be_visible(timeout=10_000)
+        page.locator("#new-chat").click()
+        sync_api.expect(page.locator("#home-composer #chat-form")).to_be_visible()
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        sync_api.expect(page.locator("#record")).to_be_visible()
+        assert not errors, errors
+    finally:
+        context.close()

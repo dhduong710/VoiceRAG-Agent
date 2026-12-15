@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--asr", choices=ASR_BACKENDS,
                         help="mock: fixed transcript; real: TV2 Whisper (needs the asr extra)")
     parser.add_argument("--asr-config", type=Path, help="TV2 ASR YAML (default from app.yaml)")
+    parser.add_argument("--legacy-policy", action="store_true", help="Use the original routing policy for reproducibility")
     args = parser.parse_args()
     try:
         config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
@@ -42,6 +43,7 @@ def main():
             asr_config=args.asr_config or Path(config.get("asr_config", "configs/asr_small.yaml")),
             documents=bool(config.get("documents", True)),
             vad=str(config.get("vad", "energy")),
+            application_policy=mode == "real" and not args.legacy_policy,
         )
         if settings.asr not in ASR_BACKENDS:
             raise ValueError("asr must be mock or real")

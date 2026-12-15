@@ -45,17 +45,21 @@ export async function openMic(onChunk) {
   }
   const context = new AudioCtx();
   let stream;
+  let stage = "getUserMedia";
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
+    stage = "audioWorklet.addModule";
     const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
     try {
       await context.audioWorklet.addModule(url);
     } finally {
       URL.revokeObjectURL(url);
     }
+    stage = "AudioContext.resume";
     if (context.state === "suspended") await context.resume();
+    stage = "AudioWorkletNode/connect";
     const source = context.createMediaStreamSource(stream);
     const node = new AudioWorkletNode(context, "pcm16-capture", { numberOfOutputs: 0 });
     node.port.onmessage = event => onChunk(event.data);
@@ -70,6 +74,7 @@ export async function openMic(onChunk) {
       },
     };
   } catch (error) {
+    console.warn("VoiceRAG microphone initialization failed", stage, error.name, error.message);
     stream?.getTracks().forEach(track => track.stop());
     context.close().catch(() => {});
     throw error;

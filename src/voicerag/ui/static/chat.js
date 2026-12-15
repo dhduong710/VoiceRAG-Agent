@@ -1,3 +1,4 @@
+import { citationLabel } from "./citation-labels.js";
 import { voiceControls } from "./voice.js";
 import { conversationActions } from "./conversation-actions.js";
 import { readAloud } from "./read-aloud.js";
@@ -148,7 +149,8 @@ function citationCard(citation) {
   const item = document.createElement("details");
   item.className = "citation";
   const title = document.createElement("summary");
-  title.textContent = [citation.doc_id, citation.page > 0 ? "Trang " + citation.page : ""].filter(Boolean).join(" · ");
+  title.textContent = citationLabel(citation);
+  title.title = citation.doc_id ?? "";
   item.append(title);
   if (citation.text?.trim()) {
     const excerpt = document.createElement("blockquote");
@@ -190,6 +192,16 @@ function addCopyControl(footer, text) {
   footer.append(button, status);
 }
 
+// Move the same form, preserving handlers and the current draft. No duplicate IDs.
+function setEmpty(isEmpty) {
+  const target = isEmpty ? byId("home-composer") : byId("stage");
+  empty.hidden = !isEmpty;
+  if (form.parentElement !== target) {
+    target.append(form);
+    resizeComposer();
+  }
+}
+
 function message(role, text, { label, citations = [], interrupted = false, messageId } = {}) {
   const row = document.createElement("article");
   row.className = "message";
@@ -226,7 +238,7 @@ function message(role, text, { label, citations = [], interrupted = false, messa
     if (messageId !== undefined) narration.addControls(footer, activeId, messageId, locked);
     row.append(footer);
   }
-  empty.hidden = true;
+  setEmpty(false);
   history.append(row);
   return row;
 }
@@ -248,7 +260,7 @@ function preview(role, text, details) {
 function renderMessages(messages) {
   narration.stop();
   history.replaceChildren();
-  empty.hidden = messages.length > 0;
+  setEmpty(messages.length === 0);
   for (const row of messages) {
     const interrupted = row.status === "interrupted";
     const content = interrupted && !row.content ? "Chưa có đoạn nào được phát xong." : row.content;
@@ -279,7 +291,7 @@ async function newChat() {
   rows.unshift(row);
   activeId = row.id;
   history.replaceChildren();
-  empty.hidden = false;
+  setEmpty(true);
   renderConversations();
 }
 
@@ -301,7 +313,7 @@ async function deleteConversation(id) {
   activeId = "";
   narration.stop();
   history.replaceChildren();
-  empty.hidden = false;
+  setEmpty(true);
   chatStatus("");
   voiceStatus("Micro đang tắt");
   renderConversations();
@@ -347,7 +359,7 @@ form.addEventListener("submit", async event => {
   } catch (error) {
     if (!sent) {
       pending.remove();
-      empty.hidden = history.childElementCount > 0;
+      setEmpty(history.childElementCount === 0);
       question.value = draft;
       resizeComposer();
     }
@@ -446,6 +458,7 @@ byId("theme-toggle").addEventListener("click", () => {
   } catch {}
 });
 
+setEmpty(true);
 busy(true);
 try {
   const { mode, asr, documents, models } = await request("health");

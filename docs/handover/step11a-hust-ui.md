@@ -1,0 +1,9 @@
+# Step 11A — HUST-inspired application polish
+
+The chat and voice screens retain the existing API, playback acknowledgement, SQLite and manual interruption. The original two-slash mark and red/burgundy palette are project branding, not an official university logo. Dark/light theme and responsive sidebar remain. The current 11 corpus IDs are mapped to display-only lecture names; unknown IDs fall back to their original values.
+
+`python scripts/run_local.py --mode real` enables the narrow interactive policy by default: standalone identity/greeting replies use known project information; standalone CNN/Adam/Autoencoder definitions prefer course retrieval; follow-up retrieval can refer back to the nearest independent course question. Explicit non-course queries use the legacy policy. `--legacy-policy` restores legacy behaviour. The frozen evaluation functions, query repair algorithms, dataset and model config are unchanged. This is application polish, not a measured QA gain; no new test tuning or score claims.
+
+Voice mode restores the mic level meter after playback and after explicit resume; a paused mic remains intentionally paused. Automatic listening after playback is retained. Browser audio controls are only exposed on autoplay rejection. No full-duplex or automatic barge-in added.
+
+Tests: `python -m pytest -q tests/unit/test_application_policy.py tests/unit/test_service.py tests/unit/test_query_repair.py tests/unit/test_markdown_ui.py tests/integration/test_mock_pipeline.py tests/integration/test_experiment.py`. Real mode requires the existing Silero VAD / TorchAudio CPU dependencies. Browser check: dark/light, identity, CNN + citation expand, follow-up, voice automatically listens after playback, explicit pause/resume, manual interrupt, text history persists after refresh. Use fresh demo database for testing. No private data or models included in the patch.
