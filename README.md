@@ -2,6 +2,20 @@
 
 A local Vietnamese AI assistant for text and voice conversations, with retrieval-augmented answers and source citations. Built for the IT3320E Introduction to Deep Learning project at HUST; the product UI uses neutral VoiceRAG branding.
 
+## Quality Upgrade — local team release
+
+Recommended: **`quality-gpu`** (Whisper Turbo + contextual hotwords, Qwen3-4B, Quality Policy, improved Piper pronunciation and scrollable voice transcript). CPU-only `lightweight` and model-free `mock` profiles are also available. No cloud deployment or paid inference server is required.
+
+**New members:** follow [Local Release & Team Handover](docs/quality_upgrade/P6_team_release.md) for environment, pinned model downloads, authorized index transfer, llama.cpp and verification. On the already prepared owner machine:
+
+```bash
+bash scripts/team_release/run.sh quality-gpu
+```
+
+For UI/API fixtures only, `bash scripts/team_release/setup.sh mock` and `bash scripts/team_release/run.sh mock`. Open http://127.0.0.1:8000. All profiles are local-only. Do not expose ports to the Internet.
+
+The architecture, quick start and evaluation below describe the **historical original release**, retained for reproduction; use the team guide for the upgraded configuration and P5 results.
+
 ## Features
 
 - Text chat and turn-based hands-free voice: speech detection, transcription, response, speech playback, then listening again.
