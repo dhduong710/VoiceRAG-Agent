@@ -120,3 +120,23 @@
 .suggestions strong { font-weight:500; font-size:.83rem; }
 .composer-hint { font-size:.72rem; }
 @media (max-width:480px) { .empty { padding:1rem 0 3rem; } .empty h3 { font-size:1.95rem; } .home-composer { margin-top:1.25rem; } .suggestions { margin-top:1rem; } }
+
+/* P4.4A: scroll only the current turn, never the voice controls. */
+.voice-mode { grid-template-rows: auto minmax(0, 1fr) auto auto auto; }
+.voice-center { min-height: 0; overflow: hidden; }
+.voice-center > .orb, .voice-center > .voice-status { flex: none; }
+.voice-center > .captions {
+  flex: 0 1 auto; min-height: 0; max-height: min(32dvh, 17rem);
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges; scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent; padding: .2rem .65rem;
+  overflow-anchor: none;
+}
+.captions:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.captions .caption-user, .captions .caption-answer { overflow-wrap: anywhere; white-space: pre-wrap; animation: none; }
+.captions .caption-answer { display: block; -webkit-line-clamp: unset; overflow: visible; }
+@media (max-height: 540px) {
+  .voice-center { gap: .45rem; padding-block: .35rem; }
+  .voice-center > .orb { width: min(8rem, 35vw, 22dvh); }
+  .voice-top, .voice-controls { padding-block: .5rem; }
+}

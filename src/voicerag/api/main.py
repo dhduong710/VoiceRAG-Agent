@@ -35,6 +35,7 @@ class Settings:
     documents: bool = True  # False: document questions get a "coming soon" notice
     vad: str = "energy"  # mock/pilot with real ASR: energy gate or TV1 "silero"
     application_policy: bool = False  # opt-in interactive policy, not frozen evaluation
+    quality_policy: bool = False  # P4.2 candidate only
 
 
 def create_app(settings=None, services=None):
@@ -50,7 +51,15 @@ def create_app(settings=None, services=None):
             asr_backend=settings.asr, asr_config=settings.asr_config,
             documents=settings.documents, vad=settings.vad,
         )
-        if settings.application_policy and settings.mode == "real":
+        if settings.quality_policy and settings.mode == "real":
+            from dataclasses import replace
+            from voicerag.llm.backend import LLMConfig
+            from voicerag.llm.quality_policy import wrap_quality_services
+            config = LLMConfig.from_yaml(settings.llm_config)
+            if settings.llm_url is not None:
+                config = replace(config, base_url=settings.llm_url)
+            selected = wrap_quality_services(selected, config, documents=settings.documents)
+        elif settings.application_policy and settings.mode == "real":
             from voicerag.llm.application_policy import wrap_application_services
             selected = wrap_application_services(selected, documents=settings.documents)
         app.state.pipeline = Pipeline(selected, settings.timeout, settings.top_k, settings.voice_id)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import threading
 import time
 import wave
@@ -10,6 +11,7 @@ from pathlib import Path
 from typing import Sequence
 
 from .errors import TTSError
+from .quality_pronunciation import prepare_speech
 from .voices import VOICE_ID, VOICE_REVISION
 
 
@@ -76,6 +78,8 @@ class PiperEngine:
                 with wave.open(str(output_path), "wb") as wav_file:
                     initialized = False
                     for text in chunks:
+                        if os.environ.get("VOICERAG_TTS_QUALITY") == "1":
+                            text = prepare_speech(text)
                         for audio in self._voice.synthesize(text, syn_config=config):
                             if not initialized:
                                 wav_file.setnchannels(audio.sample_channels)

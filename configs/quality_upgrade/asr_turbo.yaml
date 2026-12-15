@@ -1,0 +1,7 @@
+backend: faster-whisper
+model: pyannoteAI/faster-whisper-large-v3-turbo
+device: cuda
+compute_type: int8_float16
+language: vi
+beam_size: 5
+revision: c1c5edf3241dd6ed64c5957d08fb0652452c10a7

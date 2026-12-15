@@ -23,6 +23,7 @@ class ASRConfig:
     language: str = "vi"
     beam_size: int = 5
     revision: str | None = None
+    hotwords: str | None = None
 
     @classmethod
     def from_yaml(cls, path: Path) -> ASRConfig:
@@ -41,6 +42,7 @@ class ASRConfig:
             "beam_size": self.beam_size,
             "vad_filter": False,
             "condition_on_previous_text": False,
+            **({"hotwords": self.hotwords} if self.hotwords else {}),
         }
 
 

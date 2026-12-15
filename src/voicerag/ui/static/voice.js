@@ -90,6 +90,16 @@ function levelMeter(card, player) {
   };
 }
 
+// Keep the reader at the same position as a response updates. A new turn
+// starts at the top, including when the whole answer arrives in one event.
+export function updateVoiceCaptions(captions, user, answer) {
+  const region = captions.answer?.closest(".captions") || captions.user?.closest(".captions");
+  const previous = region?.scrollTop ?? 0;
+  if (user !== undefined && captions.user) captions.user.textContent = user;
+  if (answer !== undefined && captions.answer) captions.answer.textContent = stripMarkdown(answer);
+  if (region) region.scrollTop = user !== undefined ? 0 : previous;
+}
+
 export function voiceControls({
   record, talk, recordLabel, interrupt, player, conversation, status, busy, preview, refresh,
   card, closers = [], captions = {},
@@ -112,8 +122,7 @@ export function voiceControls({
   const meter = levelMeter(card, player);
 
   function caption(user, answer) {
-    if (user !== undefined && captions.user) captions.user.textContent = user;
-    if (answer !== undefined && captions.answer) captions.answer.textContent = stripMarkdown(answer);
+    updateVoiceCaptions(captions, user, answer);
   }
 
   function open() {

@@ -226,3 +226,60 @@ def test_home_composer_moves_between_home_and_chat(browser, origin):
         assert not errors, errors
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("viewport,theme", [
+    ({"width": 1440, "height": 900}, "dark"),
+    ({"width": 390, "height": 844}, "light"),
+    ({"width": 844, "height": 390}, "dark"),
+])
+def test_voice_transcript_scroll(browser, origin, viewport, theme):
+    """Long answers remain readable without moving the orb or controls."""
+    context = browser.new_context(viewport=viewport, color_scheme=theme, reduced_motion="reduce")
+    page = context.new_page()
+    try:
+        page.goto(origin)
+        # Open the existing surface without a real mic. Exercise the same caption
+        # rendering helper used by transcript and answer_delta events.
+        page.evaluate("""async () => {
+          const card = document.querySelector('#voice-card');
+          card.dataset.open = 'true'; card.inert = false;
+          card.removeAttribute('aria-hidden');
+          card.dataset.phase = 'speaking';
+          const interrupt = document.querySelector('#interrupt');
+          interrupt.hidden = false; interrupt.disabled = false;
+          const {updateVoiceCaptions} = await import('/static/voice.js');
+          window.setCaptions = (user, answer) => updateVoiceCaptions({
+            user: document.querySelector('#caption-user'),
+            answer: document.querySelector('#caption-answer')}, user, answer);
+          window.longAnswer = Array.from({length: 45}, (_,i) =>
+            `Dòng ${i+1}: Đây là nội dung câu trả lời dài để kiểm tra thanh cuộn.`).join('\\n');
+          window.setCaptions('Câu hỏi thử nghiệm', window.longAnswer + '\\nKẾT THÚC');
+        }""")
+        region = page.locator('#voice-transcript')
+        sync_api.expect(region).to_be_visible()
+        assert page.locator('#caption-answer').text_content().endswith('KẾT THÚC')
+        assert region.evaluate('(el) => el.scrollHeight > el.clientHeight && el.clientHeight > 0')
+        assert region.evaluate('(el) => el.scrollTop') == 0
+        for selector in ('#orb', '#status', '#interrupt', '#talk', '#voice-done'):
+            box = page.locator(selector).bounding_box()
+            assert box and box['y'] >= -1 and box['y'] + box['height'] <= viewport['height'] + 1
+        region.focus()
+        page.keyboard.press('End')
+        page.wait_for_function("""() => { const el = document.querySelector('#voice-transcript');
+          return el.scrollHeight - el.clientHeight - el.scrollTop < 2; }""")
+        region.evaluate('(el) => { el.scrollTop = 80; }')
+        previous = region.evaluate('(el) => el.scrollTop')
+        page.evaluate("window.setCaptions(undefined, window.longAnswer + '\\nTHÊM NỘI DUNG')")
+        assert abs(region.evaluate('(el) => el.scrollTop') - previous) < 2
+        page.evaluate("window.setCaptions('Câu hỏi mới', '')")
+        assert region.evaluate('(el) => el.scrollTop') == 0
+        assert page.locator('#caption-answer').text_content() == ''
+        page.evaluate("window.setCaptions(undefined, 'Câu trả lời ngắn.')")
+        assert region.evaluate('(el) => el.scrollHeight <= el.clientHeight + 1')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        # Closing the actual voice UI still works.
+        page.locator('#voice-done').click()
+        sync_api.expect(page.locator('#voice-card')).to_have_attribute('data-open', 'false')
+    finally:
+        context.close()
