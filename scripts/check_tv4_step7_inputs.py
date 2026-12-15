@@ -19,7 +19,7 @@ def main():
     result = {'status':'presence_only_not_approved', 'files':{p:path(p).is_file() for p in inputs},
         'raw_pdf_count':len(list(path('data/corpus/raw_docs').rglob('*.pdf'))),
         'draft_questions_count':count_jsonl(path(inputs[0])), 'corpus_dir':cfg['corpus_dir'],
-        'corpus_files':{n:(corpus/n).is_file() for n in ('chunks.jsonl','documents.jsonl','manifest.json')},
+        'corpus_files':{n:(corpus / ('corpus/' + n if n != 'manifest.json' else n)).is_file() for n in ('chunks.jsonl','documents.jsonl','manifest.json')},
         'index_dir':cfg['index_dir'], 'index_manifest_present':(index/'manifest.json').is_file(),
         'min_score':cfg.get('min_score'), 'llm_model_present':path(yaml.safe_load(path('configs/llm.yaml').read_text(encoding='utf-8'))['model_path']).is_file()}
     print(json.dumps(result, ensure_ascii=False, indent=2))
