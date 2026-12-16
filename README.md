@@ -2,11 +2,15 @@
 
 VoiceRAG is a Vietnamese study assistant that runs on your computer. Ask a question by text or voice, expand a citation to check the lecture passage and page number, then follow up in the same conversation. All models run locally.
 
-[**▶ Watch the demo**](docs/assets/VoiceRAG-v4-1080p-duet.mp4) · 1 min 19 sec · 1080p · Vietnamese audio and subtitles · [Download MP4](docs/assets/VoiceRAG-v4-1080p-duet.mp4?raw=true)
+## Demo
 
-[![VoiceRAG answering a Vietnamese question about overfitting with a citation to page 9 of the first lecture. Select the screenshot to open the demo.](docs/assets/voicerag.png)](docs/assets/VoiceRAG-v4-1080p-duet.mp4)
+https://github.com/user-attachments/assets/9d2e69a2-e080-4c49-a9c2-a0fa93b89013
+
+[Download MP4](docs/assets/VoiceRAG-v4-1080p-duet.mp4?raw=true) · 1 min 19 sec · 1080p · Vietnamese audio and subtitles
 
 In the demo, a student plans a 30-minute review session, looks up *overfitting* in the lecture notes and asks **“Nói đơn giản hơn một chút được không?”** (“Could you put that more simply?”). The video uses the `quality-gpu` profile, a synthetic microphone input and a male voice-over for the assistant’s reply.
+
+![VoiceRAG answering a Vietnamese question about overfitting with a citation to page 9 of the first lecture.](docs/assets/voicerag.png)
 
 ## Quick start
 
