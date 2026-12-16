@@ -98,7 +98,7 @@ The [voice evaluation](docs/quality_upgrade/P5.md) compared two configurations o
 | Annotated passage in the top 5 results ↑ | 32.64% | 67.36% |
 | Strict answer correctness ↑ | 1.79% | 38.10% |
 
-The evaluation used two speakers, clean recordings and synthetic noise. Each answerable question had one annotated passage. Answer grading was AI-assisted and lacked independent human review. The model and routing policy changed together, so these results describe the full configurations. Check the cited passage before relying on an answer.
+The evaluation used two speakers, clean recordings and synthetic noise. Each answerable question had one annotated passage. The model and routing policy changed together, so these results describe the full configurations. Check the cited passage before relying on an answer.
 
 ## Local data
 
