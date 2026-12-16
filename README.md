@@ -1,92 +1,114 @@
 # VoiceRAG
 
-A local Vietnamese AI assistant for text and voice conversations, with retrieval-augmented answers and source citations. Built for the IT3320E Introduction to Deep Learning project at HUST; the product UI uses neutral VoiceRAG branding.
+VoiceRAG is a Vietnamese study assistant that runs on your computer. Ask a question by text or voice, expand a citation to check the lecture passage and page number, then follow up in the same conversation. All models run locally.
 
-## Quality Upgrade — local team release
+[**▶ Watch the demo**](docs/assets/VoiceRAG-v4-1080p-duet.mp4) · 1 min 19 sec · 1080p · Vietnamese audio and subtitles · [Download MP4](docs/assets/VoiceRAG-v4-1080p-duet.mp4?raw=true)
 
-Recommended: **`quality-gpu`** (Whisper Turbo + contextual hotwords, Qwen3-4B, Quality Policy, improved Piper pronunciation and scrollable voice transcript). CPU-only `lightweight` and model-free `mock` profiles are also available. No cloud deployment or paid inference server is required.
+[![VoiceRAG answering a Vietnamese question about overfitting with a citation to page 9 of the first lecture. Select the screenshot to open the demo.](docs/assets/voicerag.png)](docs/assets/VoiceRAG-v4-1080p-duet.mp4)
 
-**New members:** follow [Local Release & Team Handover](docs/quality_upgrade/P6_team_release.md) for environment, pinned model downloads, authorized index transfer, llama.cpp and verification. On the already prepared owner machine:
+In the demo, a student plans a 30-minute review session, looks up *overfitting* in the lecture notes and asks **“Nói đơn giản hơn một chút được không?”** (“Could you put that more simply?”). The video uses the `quality-gpu` profile, a synthetic microphone input and a male voice-over for the assistant’s reply.
+
+## Quick start
+
+Try the web interface on **Ubuntu 22.04 or WSL2 with Python 3.10**, Git and `python3-venv`. The `mock` profile uses sample answers and prerecorded audio. It requires no GPU, model downloads or lecture files.
+
+```bash
+git clone https://github.com/dhduong710/VoiceRAG-Agent.git
+cd VoiceRAG-Agent
+bash scripts/team_release/setup.sh mock
+bash scripts/team_release/run.sh mock
+```
+
+Open [localhost:8000](http://127.0.0.1:8000) and type **“Overfitting là gì?”**. Expand the citation below the answer to see the sample passage. To try voice mode, select the microphone and allow browser access. In this profile, every spoken question produces the same sample transcript. Press `Ctrl+C` in the terminal to stop the server.
+
+## How it works
+
+- **General questions** go directly to the local language model. For example, ask *“Mình còn 30 phút để ôn thi. Chia thời gian thế nào cho hợp lý?”*
+- **Document questions** trigger a search over the lecture index. VoiceRAG retrieves up to five passages using multilingual E5 and FAISS, then uses them to answer with expandable citations. If it cannot find supporting material, it can say so.
+- **Voice conversations** use Silero VAD to detect when you finish speaking, faster-whisper to transcribe Vietnamese and Piper to read the answer. You can stop playback manually or wait for the microphone to resume listening.
+- **Conversation history** is shared between text and voice. You can switch input methods, reopen a chat, rename it or delete it.
+
+## Running the models locally
+
+| Profile | Speech recognition | Language model | Hardware |
+| --- | --- | --- | --- |
+| `quality-gpu` | Whisper large-v3-turbo with course terminology | Qwen3-4B-Instruct-2507 | NVIDIA GPU with CUDA |
+| `lightweight` | Whisper small | Qwen3-1.7B | CPU |
+| `mock` | Fixed transcript | Sample answers | CPU |
+
+**Lecture index required.** Both model profiles check for a specific FAISS index at startup, even for general chat. The repository excludes the lecture PDFs and index. The launcher verifies the index contents, so a newly built index will fail that check. If you do not have access to the matching index, use the [quick start](#quick-start) to explore the interface.
+
+<details>
+<summary><strong>Set up a CPU or GPU profile</strong></summary>
+
+Allow about 15 GB of free disk space and 16 GB of RAM. The GPU profile also needs a compatible NVIDIA driver, CUDA toolkit and cuDNN. The demo ran on an RTX 3060 with 6 GB of VRAM. Memory use depends on the workload.
+
+From the repository root, install the build tools, select a profile and download its models. The setup script creates a virtual environment in `.venv`.
+
+```bash
+sudo apt update
+sudo apt install -y build-essential cmake libcurl4-openssl-dev ffmpeg
+profile=quality-gpu   # Use lightweight for CPU inference
+bash scripts/team_release/setup.sh "$profile" --install-deps
+```
+
+If the matching index is already in `artifacts/indexes/corpus_v1-m3-v1/`, skip the import. Otherwise, use an authorized copy of the index bundle and replace the example path below.
+
+```bash
+.venv/bin/python scripts/team_release/assets.py import-index \
+  /path/to/VoiceRAG-team-index.zip --authorized-team-share
+```
+
+Set `LLAMA_SERVER` to the path of a compatible `llama-server` executable, or build the llama.cpp revision used for the demo. Run these commands in the same shell so the profile selection carries over.
+
+```bash
+backend=cpu
+if [ "$profile" = quality-gpu ]; then backend=cuda; fi
+bash scripts/team_release/build_llama.sh "$backend" ee4671584cbb7da8a281e7ee846c61083fb63f58
+export LLAMA_SERVER="$HOME/tools/voicerag-team-llama.cpp/build-team-$backend/bin/llama-server"
+```
+
+Start VoiceRAG and wait for speech recognition and retrieval to report ready on the [health endpoint](http://127.0.0.1:8000/api/health).
+
+```bash
+bash scripts/team_release/run.sh "$profile"
+```
+
+The launcher starts the web app on port `8000` and llama.cpp on port `8080`. Both bind to `127.0.0.1`. Press `Ctrl+C` to stop both processes.
+
+</details>
+
+On a machine already configured for the demo, start the app with a single command.
 
 ```bash
 bash scripts/team_release/run.sh quality-gpu
 ```
 
-For UI/API fixtures only, `bash scripts/team_release/setup.sh mock` and `bash scripts/team_release/run.sh mock`. Open http://127.0.0.1:8000. All profiles are local-only. Do not expose ports to the Internet.
+## Evaluation
 
-The architecture, quick start and evaluation below describe the **historical original release**, retained for reproduction; use the team guide for the upgraded configuration and P5 results.
+The [voice evaluation](docs/quality_upgrade/P5.md) compared two configurations on Vietnamese lecture questions. It measured transcription, retrieval and answer quality. The evaluation excluded speech detection and playback.
 
-## Features
+| Metric | Whisper small + Qwen3-1.7B | Whisper Turbo with hotwords + Qwen3-4B |
+| --- | ---: | ---: |
+| Word error rate ↓ | 39.14% | 18.64% |
+| Annotated passage in the top 5 results ↑ | 32.64% | 67.36% |
+| Strict answer correctness ↑ | 1.79% | 38.10% |
 
-- Text chat and turn-based hands-free voice: speech detection, transcription, response, speech playback, then listening again.
-- General conversation and document QA over a local lecture index, with expandable citations.
-- Shared SQLite conversation history, rename/delete, light/dark theme and manual interruption.
-- Local models; no remote LLM API required. Internet access is needed for initial model/dependency downloads.
+The evaluation used two speakers, clean recordings and synthetic noise. Each answerable question had one annotated passage. Answer grading was AI-assisted and lacked independent human review. The model and routing policy changed together, so these results describe the full configurations. Check the cited passage before relying on an answer.
 
-## Architecture
+## Local data
 
-```text
-Browser (text / microphone, WebSocket)
-  -> Silero VAD -> faster-whisper small (ASR)   [voice only]
-  -> Orchestrator / conversation history
-  -> General QA or multilingual-E5-small + FAISS -> Qwen3-1.7B
-  -> Piper Vietnamese TTS                     [voice only]
-  -> Playback / acknowledgement / listen again
-```
+Each profile stores its SQLite history, transcripts and runtime logs under `runtime/team/<profile>/`. Keep that directory private. The app is designed for local use and does not provide authentication. See [data handling](data/README.md) for details.
 
-The tested interactive profile uses CPU Silero, E5 and Piper; CUDA Whisper small (`int8_float16`) and GPU-offloaded Qwen3 Q4_K_M through llama.cpp. CPU ASR is a manual fallback. Manual interruption is supported; automatic voice barge-in and full-duplex conversation are not claimed. Experimental query repair is evaluated separately, not enabled as the default interactive policy.
+## Development
 
-## Quick start — existing WSL installation
+The [FastAPI application](src/voicerag/api/), [browser interface](src/voicerag/ui/) and [conversation logic](src/voicerag/agent/) live under `src/voicerag/`. Model and retrieval settings live in [configs/](configs/).
 
-From the repository root, in two terminals:
+With the model profile dependencies installed, run the unit and integration tests from the repository root.
 
 ```bash
-source .venv/bin/activate
-# If the binary is elsewhere, export LLAMA_SERVER=/absolute/path/to/llama-server.
-bash scripts/start_llm.sh
+.venv/bin/python -m pip install -r requirements-release-test.txt
+.venv/bin/python -m pytest -q tests/unit tests/integration
 ```
 
-```bash
-bash scripts/start_voicerag.sh cuda
-```
-
-Open <http://127.0.0.1:8000>. Use `bash scripts/start_voicerag.sh cpu` for CPU ASR (LLM remains on its separately configured device). The default demo database is `runtime/hust_demo.sqlite3`; override it using `VOICERAG_DB` for an empty history. Model readiness is visible at `/api/health`. Do not start a duplicate server on an occupied port.
-
-For a new installation, including private corpus/index provisioning, CPU PyTorch, CUDA prerequisites, models and tests, follow [the release setup guide](docs/release/setup.md). The already working environment does not need reinstalling. A mock demo with no model inference is also available via `python scripts/run_local.py --mode mock` after installing the project and required test/audio dependencies.
-
-## Evaluation summary
-
-Internal question-held-out evaluation with one actual speaker, two readings per question, clean/20 dB/10 dB audio, and provisional evidence. B0 = clean question; B1 = raw ASR; B2 = ASR with query repair for retrieval.
-
-| Test metric | B0 | B1 | B2-v2 |
-|---|---:|---:|---:|
-| Hit@5 | 91.67% | 28.13% | 28.13% |
-| Recall@5 | 87.15% | 25.87% | 25.87% |
-| MRR@5 | 0.7882 | 0.2050 | 0.2050 |
-| Strict QA correctness (AI-assisted) | 56.25% | 9.72% | 9.72% |
-
-Repair v2 improved development retrieval, but **did not improve held-out test metrics**. We retain the negative result and do not tune on test. In the 12-turn deployment pilot per profile, median time from end-input to first audio event fell from 2.73 s (CPU ASR) to 1.79 s (CUDA ASR); this is not full microphone-to-speaker latency.
-
-See [results and limitations](docs/release/results.md) and [research replay source archive](scripts/research_replay/README.md). Source-only replay files do not include private receipts or data, and cannot reproduce the historical runs by themselves.
-
-## Verification and handover
-
-```bash
-python -m pip check
-python scripts/check_scaffold.py
-python -m pytest -q -rs tests/unit tests/integration
-python -m pytest -q -rs tests/browser
-python scripts/audit_release.py
-```
-
-Use Node.js 22 and Playwright Chromium for browser tests. The Step 11C local reports recorded 497 unit/integration passes, five optional snapshot skips, and seven browser passes in a separate run after the fixture fix. Browser round trip uses a fake microphone and mock services; separate real-model E2E verified backend integration on CUDA.
-
-- [Release setup](docs/release/setup.md)
-- [Acceptance and release checklist](docs/release/checklist.md)
-- [Architecture](docs/architecture.md) and [interfaces](docs/interfaces.md)
-- [Data handling](data/README.md) and [model manifest](models/manifest.json)
-- [Module handovers](docs/handover/)
-
-## Privacy
-
-Keep private lecture PDFs, personal audio, QA labels, model weights, indexes, databases, manifests/receipts containing private IDs, and run logs outside Git. `data/`, `models/`, `artifacts/` and `runtime/` are ignored except documentation and placeholders. The release audit is a path/size check of the Git index, not a content, secrets, licensing or history audit. Review staged changes before committing; share authorized private bundles separately. The app is intended for local use on loopback; do not expose it to the public Internet without authentication, transport security and a separate security review.
+VoiceRAG was developed for **IT3320E · Introduction to Deep Learning** at Hanoi University of Science and Technology (HUST).
