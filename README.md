@@ -2,7 +2,7 @@
 
 VoiceRAG is a Vietnamese study assistant that runs on your computer. Ask a question by text or voice, expand a citation to check the lecture passage and page number, then follow up in the same conversation. All models run locally.
 
-[Hướng dẫn chạy bằng tiếng Việt](docs/RUN_VI.md) · [Experiment results](results/README.md) · [Report](report/VoiceRAG-Report.pdf) · [LaTeX](report/VoiceRAG-LaTeX.zip) · [Slides](presentation/VoiceRAG-Presentation.pdf) · [PowerPoint](presentation/VoiceRAG-Presentation.pptx) · [Speaker notes](presentation/VoiceRAG-Speaker-Notes-VI.pdf)
+[Hướng dẫn chạy bằng tiếng Việt](docs/RUN_VI.md) · [Experiment results](results/README.md) · [Report](report/VoiceRAG-Report.pdf) · [LaTeX](report/VoiceRAG-LaTeX.zip) · [Slides](presentation/VoiceRAG-Presentation.pdf) · [PowerPoint](presentation/VoiceRAG-Presentation.pptx)
 
 ## Demo
 

@@ -339,7 +339,6 @@ b57aae79d0a1a5527195a3047df55c2eef62ace6  materials/L8_RNN_en.pdf
 89300778e5b857aa7db9a0c437e16d2ddd34ec0a  materials/L9_NMT_en_2.pdf
 90cde0d8f2efe5d57a1c7e1685cd5219088a8dc0  presentation/VoiceRAG-Presentation.pdf
 3373340d1f006f1353731184eadec8f47fb6af43  presentation/VoiceRAG-Presentation.pptx
-a4157bdd3dd1d9d4b6fa68fe569cf23519014a6c  presentation/VoiceRAG-Speaker-Notes-VI.pdf
 6f755c3aa51d08dee13b0370f082a24f7f929516  report/VoiceRAG-LaTeX.zip
 ed8b3d8b75fb0d47ed0eccd376fd14ccff5a13c8  report/VoiceRAG-Report.pdf
 d3df5b5a67ece7b74b4de1f39d058dffa7487c6b  report/figures/adapter.pdf
