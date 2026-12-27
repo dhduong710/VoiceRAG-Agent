@@ -1,0 +1,83 @@
+{
+  "protocol": "p4_3_paired_v1",
+  "seed": 2025,
+  "repeats": 2,
+  "model_sha256": "ec7c89e2c85f4d1edc24b6120c18aaf1bda614f06b511567eb9c7c0de15e2dab",
+  "config_sha256": "fafb9da1354ed4b77c31af228ed41fb41cd825c14cffa105454b25e6ae751ee0",
+  "engine": {
+    "engine": "piper",
+    "engine_version": "1.9.1",
+    "voice_id": "vi_VN-vais1000-medium",
+    "voice_version": "v1.0.0",
+    "model_available": true,
+    "model_loaded": false,
+    "model_load_ms": null
+  },
+  "cases": [
+    [
+      "T01",
+      "Zero Padding trong Convolution là việc thêm các giá trị 0 vào biên của đầu vào."
+    ],
+    [
+      "T02",
+      "Kích thước output là 7x7 khi sử dụng input 7x7, kernel 3x3, stride 1 và padding 1."
+    ],
+    [
+      "T03",
+      "Dropout giúp giảm overfitting trong quá trình huấn luyện."
+    ],
+    [
+      "T04",
+      "Autoencoder học biểu diễn đặc trưng bằng kiểu học không giám sát."
+    ],
+    [
+      "T05",
+      "CNN và RNN là hai loại mạng nơ ron khác nhau."
+    ],
+    [
+      "T06",
+      "Forget gate trong LSTM quyết định phần thông tin được giữ lại."
+    ],
+    [
+      "T07",
+      "Adam khác SGD ở cách cập nhật tham số."
+    ],
+    [
+      "T08",
+      "ReLU giúp giảm vanishing gradient."
+    ],
+    [
+      "T09",
+      "Word2Vec học biểu diễn từ dựa trên ngữ cảnh."
+    ],
+    [
+      "T10",
+      "VAE và GAN là hai họ mô hình sinh."
+    ],
+    [
+      "T11",
+      "Kênh truyền hình CNN phát sóng tin tức."
+    ],
+    [
+      "T12",
+      "Mã thứ nhất là LIME-42. Mã thứ hai là LOTUS-83."
+    ],
+    [
+      "T13",
+      "Hôm nay bạn muốn học gì?"
+    ],
+    [
+      "T14",
+      "Tốc độ chính xác là 95%."
+    ],
+    [
+      "T15",
+      "Deep Learning học đặc trưng từ dữ liệu."
+    ],
+    [
+      "T16",
+      "GPU và CPU có nhiệm vụ khác nhau."
+    ]
+  ],
+  "note": "Synthesis only; no MOS or pronunciation accuracy claim."
+}

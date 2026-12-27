@@ -1,0 +1,206 @@
+\section{Experimental design}\label{sec:design}
+\subsection{Development and evaluation sets}
+We used two disjoint question banks. The development study comprised 200 items split by question into 100 training, 40 validation and 60 test examples. One speaker read each validation and test question twice. We selected query interventions on the validation set and evaluated the frozen alias rules on the test set. The second study compared recognizers and routing policies on 42 additional questions.
+
+Two speakers each read the 42 evaluation prompts once. The 84 source recordings include 60 document requests and 24 general requests. For each document recording, we added two versions with synthetic white Gaussian noise, giving 204 speech inputs. We scaled noise by whole-file RMS for nominal signal-to-noise ratios of 20 and 10 dB. Each recognition configuration processed the same files (Table~\ref{tab:data}).
+
+\tabcap{data}{Composition of the two-speaker evaluation. Only answerable document requests have annotated retrieval targets.}
+\begin{tbl}{lrrrrr}
+Category & Questions & Original & 20 dB & 10 dB & Total \\
+\midrule
+Answerable document &24&48&48&48&144\\
+Unanswerable document &6&12&12&12&36\\
+General &12&24&--&--&24\\
+\midrule
+\textbf{All} &\textbf{42}&\textbf{84}&\textbf{60}&\textbf{60}&\textbf{204}\\
+\end{tbl}\end{table}
+
+\paragraph{Annotation and verification.}
+Members of the project team checked the question labels and verified the annotated passages against the lecture material. They also reviewed the correctness judgments for the system responses. The annotation unit for retrieval was a passage, whereas the unit for answer assessment was the response to an individual input. A citation to an alternative passage can therefore count as a retrieval miss even when the passage supports the answer.
+
+\subsection{Fixed-route retrieval and routed replay}
+\paragraph{Fixed-route retrieval.} We send the transcript directly to E5 for the 144 answerable document inputs. We also search with each of the 24 written questions. This diagnostic isolates recognition and retrieval. A successful search here means the evidence would be available if the router requested it.
+
+\paragraph{Routed replay.} We feed the transcript into the conversation service with an empty history. The service chooses a route, optionally retrieves passages and produces an action and answer. We replay all 204 observations per speech configuration and the 42 reference questions once with the final policy. Identical query strings reuse results within a model and policy. The 858 observations include repeated questions and cached responses.
+
+\paragraph{Handling failed requests.} Backend errors affected 148 of 612 rows with the 1.7B model and 36 of 246 with the 4B model. We retained successful responses and repeated only failed requests. Results describe completed evaluations. Initial failures remain relevant for reliability. Neither replay measures live VAD, playback or microphone latency.
+
+\subsection{Controlled comparisons}
+Table~\ref{tab:arms} lists three recognition settings and two generation policies. We compare S with L to estimate the effect of changing the recognizer and L with H to isolate the effect of the vocabulary prompt. T serves as a reference for the final policy with written input.
+
+\tabcap{arms}{Evaluation configurations. The terms column indicates use of the fixed ASR vocabulary list. The speech configurations share the same index.}
+\begin{tbl}{llllr}
+ID & Input & Terms & Generator and policy & Inputs\\
+\midrule
+T & Written question & -- & 4B, revised &42\\
+S & Whisper Small & No & 1.7B, original &204\\
+L & Whisper Turbo & No & 1.7B, original &204\\
+H & Whisper Turbo & Yes & 1.7B, original &204\\
+F & Whisper Turbo & Yes & 4B, revised &204\\
+\end{tbl}\end{table}
+All three ASR runs use CUDA, mixed INT8/FP16 computation and beam size five. The H and F rows use identical transcripts. Comparing H with F measures a joint change in routing rules, prompts, model and decoding. For example, the configured temperature changes from 0.7 to 0.2. We cannot attribute the difference to model size alone.
+
+\subsection{Metrics and uncertainty}
+\paragraph{Transcription.} Corpus word error rate (WER) is $(S+D+I)/N$, where $S$, $D$ and $I$ are substitutions, deletions and insertions against $N$ reference tokens. Scoring uses normalized whitespace-delimited tokens, which may represent individual Vietnamese syllables. Character error rate (CER) excludes spaces. Term recall counts normalized expected terms found as contiguous token sequences in the hypothesis, divided by all expected term instances.
+
+\paragraph{Ranking.} Let $k_i$ be the first relevant rank, with $k_i=\infty$ for a miss. For $n$ queries,
+\begin{equation}
+\mathrm{Hit@5}=\frac{1}{n}\sum_i\mathbf{1}[k_i\leq 5],\qquad
+\mathrm{MRR@5}=\frac{1}{n}\sum_i\frac{\mathbf{1}[k_i\leq 5]}{k_i}.
+\end{equation}
+Each of the 24 answerable questions in the later set has one annotated passage. Hit@5 therefore equals Recall@5 on that set. Annotation coverage is incomplete, so another correct passage could count as a miss.
+
+\paragraph{Routing and response quality.}
+Route agreement measures whether the system selects the expected path. Action agreement measures whether it answers, abstains or requests clarification as specified by the label. Strict answer accuracy is the fraction of answerable inputs receiving a correct answer. This evaluation includes 144 lecture inputs and 24 general inputs per speech configuration. We report the paired baseline and final accuracy scores separately from citation coverage.
+
+\paragraph{Paired analysis.} For each comparison we compute the hit difference per input, then average over the six inputs belonging to each question. We resample the 24 question means with replacement 10,000 times using NumPy seed 2026 and report percentile intervals. These exploratory intervals describe question variability conditional on the two speakers.
+
+\section{Results and analysis}
+\subsection{Recognition and technical terminology}
+Table~\ref{tab:asr} shows that replacing Small with Turbo accounts for most of the reduction in transcription errors. On 180 document inputs, the change reduces WER by 19.38 percentage points. Adding the vocabulary prompt reduces it by a further 1.12 points. The smaller WER change coincides with 23 additional matches among 282 expected technical terms.
+
+\tabcap{asr}{Document speech recognition. Term hits count expected term instances across all conditions. The last column gives median recognition time per file.}
+\begin{tbl}{lrrrrr}
+Recognizer & WER (\%) & CER (\%) & Term hits & Recall (\%) & Time (ms)\\
+\midrule
+Small &39.14&23.77&65/282&23.05&377\\
+Turbo &19.76&12.28&143/282&50.71&448\\
+Turbo + terms &\best{18.64}&\best{12.13}&166/282&\best{58.87}&464\\
+\end{tbl}\end{table}
+
+\fig{noise}{Recognition and retrieval under noise.}{Each WER point covers 60 document inputs. Each Hit@5 point covers the 48 answerable inputs in that condition. The two Turbo curves coincide at 68.75\% Hit@5 on clean speech.}
+
+Figure~\ref{fig:noise} shows the interaction between the noise condition and the vocabulary prompt. At 10 dB, the prompt improves Hit@5 from 54.17\% to 62.50\% even though WER changes by only 1.15 points. On clean audio, WER improves from 15.82\% to 15.05\% with no net improvement in Hit@5. These two observations show why transcription quality alone cannot establish a retrieval gain.
+
+The 24 clean general recordings give WERs of 45.36\%, 23.57\% and 19.29\% for Small, Turbo and Turbo with terms, respectively. The prompted decoder also had the lowest error rate on these general requests. The small number of general prompts and absence of noisy general recordings limit that conclusion.
+
+\subsection{Paired retrieval performance}
+\tabcap{ranking}{Fixed-route retrieval on answerable document requests. The text reference consists of 24 unique queries. Its scores are unchanged if each query is repeated six times.}
+\begin{tbl}{lrrrrr}
+Input & Hits & Hit@5 (\%) & MRR@5 & Clean audio (\%) & 10 dB (\%)\\
+\midrule
+Written question &20/24&83.33&0.7049&--&--\\
+Small &47/144&32.64&0.2037&37.50&29.17\\
+Turbo &92/144&63.89&0.4823&68.75&54.17\\
+Turbo + terms &97/144&\best{67.36}&\best{0.4942}&68.75&62.50\\
+\end{tbl}\end{table}
+
+With Small, Hit@5 falls 50.69 percentage points below the written reference (Table~\ref{tab:ranking}). Turbo recovers 31.25 points of that gap and the term list adds another 3.47. The final transcripts still trail the written input by 15.97 points. The written input need not maximize retrieval accuracy. On five recordings, the final transcript retrieves the target even though the corresponding written question misses it.
+
+\fig{intervals}{Paired differences with 95\% question-bootstrap intervals.}{The point marks the mean change from the first input to the second. The final row measures the remaining gap relative to the written reference.}
+
+Of 144 paired observations, the switch from Small to Turbo rescues 47 hits and loses two. Fourteen questions improve on average, nine tie and one worsens. Adding terms to Turbo rescues nine hits and loses four. Only five questions improve on average, one worsens and 18 tie. The interval for the term list spans zero ($-5.56$ to $13.19$ points). The data provide stronger evidence for the recognizer change than for an additional effect of contextual vocabulary.
+
+At 10 dB, adding terms raises the number of hits from 26 to 30 out of 48 but reduces MRR@5 from 0.3767 to 0.3698. A wider set of successful cases can coincide with a less favorable ordering of relevant passages.
+
+\subsection{Evidence loss at the routing stage}
+For the final configuration (F), we paired each routing decision with the forced search on the same transcript (Figure~\ref{fig:flow}). All 144 requests have a known target in the lecture collection. Only 53 reach document retrieval. Another 83 enter general chat and eight trigger clarification.
+\fig{flow}{Evidence flow through the final configuration.}{The second row is a counterfactual search over all inputs. Of its 97 hits, 32 also occur on the route chosen by the application. The other 65 never reach the retriever.}
+
+The transcripts match across all 144 paired records. The full ranked lists also agree for all 53 inputs on which the router requested a search. Applying Eq.~\eqref{eq:losses} to the 114 inputs without a target citation gives
+\begin{equation}
+ 144-30=\underbrace{47}_{\text{search miss}}
+ +\underbrace{65}_{\text{skipped}}
+ +\underbrace{2}_{\text{uncited}} .
+\end{equation}
+Thus 57.0\% of missing target citations correspond to skipped searches whose ranking contained the target. Among the 53 searches that actually occur, 32 retrieve the annotated target and 21 miss it. The assistant cites the target in 30 of those 32 successful searches. It returns at least one citation for 37 inputs overall, including seven cases that cite only other passages. The retrieval metric counts only the designated passage in each case.
+
+\tabcap{routing}{Outcomes on answerable document requests. Each column counts inputs. Target hit and target citation require the annotated passage. The final column counts any answer, including general replies.}
+\begin{tbl}{lrrrrrr}
+ID & Inputs & Searched & Target hit & Any citation & Target cited & Answered\\
+\midrule
+T &24&10&8&10&8&21\\
+S &144&14&2&5&1&125\\
+L &144&25&15&18&10&121\\
+H &144&43&22&29&18&120\\
+F &144&53&32&37&30&87\\
+\end{tbl}\end{table}
+
+As Table~\ref{tab:routing} shows, target citation coverage rises from 1/144 with S to 30/144 with F, even though the total number of answers falls from 125 to 87. Even with the written questions, the policy searches for just 10 of 24 prompts. Fourteen of the 24 spoken topics never trigger document retrieval in any of their six versions. Improving ASR alone cannot resolve the remaining gap.
+
+The U-Net example in the introduction illustrates the distinction. With the written question, the system retrieves a document and returns a citation. For the transcript containing \emph{Unit}, it answers through general chat. The annotated passage ranks first under both forced searches. The error in this case occurs before ranking.
+
+\subsection{Routing, abstention and answer quality}
+The evaluation assigns each prompt an intended route and action. A request for information absent from the lectures should enter document search and then abstain. A general reply may be well formed yet fail both expectations. Table~\ref{tab:actions} reports the quantities separately.
+
+\tabcap{actions}{Route agreement by category and action agreement across categories. The requisite actions are answer, abstain and answer for the three categories, respectively.}
+\begin{tbl}{lrrrrr}
+ & \multicolumn{3}{c}{Correct route by category} & \multicolumn{2}{c}{All inputs}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+ID & Answerable & Unanswerable & General & Route (\%) & Action (\%)\\
+\midrule
+T &10/24&5/6&11/12&61.90&88.10\\
+S &14/144&8/36&20/24&20.59&75.49\\
+L &25/144&10/36&20/24&26.96&74.51\\
+H &43/144&16/36&18/24&37.75&76.47\\
+F &53/144&17/36&21/24&44.61&62.25\\
+\end{tbl}\end{table}
+
+With identical transcripts, H and F choose the expected route on 77 and 91 inputs, respectively. F gains 14 correct routing decisions in aggregate. Yet expected actions fall from 156 to 127. The main difference lies in answerable lecture requests. F abstains on 49 of these inputs and requests clarification on eight. H abstains on 16 and seeks clarification on eight. The revised policy and model yield more target citations at the cost of lower answer coverage.
+
+For the 36 unanswerable lecture inputs, F abstains on 17, gives an answer on 16 and asks for clarification on three. Of those 16 answers, 15 came from general chat. In those cases the generator never receives the document-specific instruction to abstain.
+
+On the 168 answerable inputs, strict accuracy increased from 1.79\% (3/168) for S to 38.10\% (64/168) for F. This 36.31 percentage point increase compares two complete systems. Recognition, routing, prompting and the language model all changed. In particular, the increase cannot be attributed to the additional parameters in the 4B model alone.
+
+Identifier validation measures a different property. A response with no citations passes a test that checks each supplied identifier against the retrieved set. Such a test would overlook the 107 answerable document inputs for which F returned no citation. We therefore report the number of inputs with at least one citation alongside the number citing the annotated target.
+
+\section{Query repair and adapter experiments}\label{sec:ablation}
+\subsection{Post-recognition interventions}
+We evaluated query interventions on 32 answerable validation questions, each with two readings and three acoustic conditions. Table~\ref{tab:repair} compares the resulting 192 observations using the same passage index and contextual Turbo transcripts.
+
+\tabcap{repair}{Development results on 192 observations. Rescue counts baseline misses that become hits. Loss counts baseline hits that become misses.}
+\begin{tbl}{lrrrr}
+Query method & Hit@5 (\%) & MRR@5 & Rescued & Lost\\
+\midrule
+Direct dense search &79.17&0.6232&--&--\\
+Alias substitution &80.21&\best{0.6336}&2&0\\
+Dense + character ranks &\best{82.29}&0.5518&12&6\\
+Two ASR hypotheses &75.00&0.6227&3&11\\
+Gated two-hypothesis fusion &77.60&0.6214&2&5\\
+LLM rewrite &78.13&0.6089&2&4\\
+Guarded LLM rewrite &77.08&0.6167&0&4\\
+\end{tbl}\end{table}
+
+The dense and character combination rescues 12 cases and loses six, the highest net gain in Hit@5. MRR@5 drops by 0.0714, indicating that the larger number of hits comes at a cost in rank. Combining the contextual and plain Turbo hypotheses loses more hits than it recovers. The rewriting model also changes some queries that already retrieve useful evidence. Restricting the edits does not eliminate those losses.
+
+\subsection{Testing a frozen set of alias rules}
+We assessed generalization in a separate experiment using Whisper Small. Alias rules developed on the original validation set improve Hit@5 from 45.83\% to 55.21\%. On the held-out test set of 48 answerable questions and 288 speech conditions, both direct search and alias substitution obtain 28.13\% Hit@5 and 0.2050 MRR@5. The rule set fires only twice across the full 360 test inputs.
+
+The difference between validation and test illustrates the narrow coverage of hand-written substitutions. Errors specific to a speaker, term or recording can make a dictionary useful on the examples that inspired it. The deployed configuration uses the vocabulary prompt during recognition and leaves the transcript unchanged for ordinary first-turn retrieval.
+
+\subsection{Effect of residual adaptation}
+Table~\ref{tab:adapter} shows that the clean adapter increases mean validation Hit@5 from 79.17\% to 80.21\%, equivalent to two additional hits on average. All six trained models reduce MRR@5. In the strongest clean run by Hit@5, 19 baseline misses become hits but 16 existing hits disappear. The small net change conceals a substantial change in the retrieved set.
+
+\tabcap{adapter}{Adapter results on the same 192 development observations. The final column uses the written version of each question to check for regression on clean input.}
+\begin{tbl}{llrrrr}
+Training & Seed & Hit@5 (\%) & MRR@5 & Rescue / loss & Text MRR@5\\
+\midrule
+Frozen & -- &79.17&\best{0.6232}&--&\best{0.7318}\\
+\midrule
+Clean &42&80.73&0.5782&19 / 16&0.6703\\
+&43&80.21&0.5588&19 / 17&0.6490\\
+&44&79.69&0.5619&17 / 16&0.6458\\
+\midrule
+Augmented &42&77.60&0.5602&16 / 19&0.6531\\
+&43&78.13&0.5578&17 / 19&0.6490\\
+&44&79.17&0.5622&16 / 16&0.6505\\
+\end{tbl}\end{table}
+\fig[.95]{loss}{Training objective by epoch.}{Each curve averages the three training runs for one data condition. Each epoch contains 20 optimization steps.}
+
+As Figure~\ref{fig:loss} shows, the average training objective falls from 5.180 to 4.008 for clean training and from 5.270 to 4.156 for augmentation. Validation MRR@5 averages $0.5663\pm0.0104$ and $0.5601\pm0.0022$, respectively, where the spread is the sample standard deviation over seeds. The decline on written questions suggests that the adaptation changes useful semantic neighborhoods as well as noisy ones.
+
+Two explanations merit further testing. The training set has only 80 distinct underlying questions, and unannotated passages may be relevant even when treated as negatives. Generic character edits also differ from substitutions such as \emph{U-Net} becoming \emph{Unit}. The present experiment cannot separate these explanations. We retain the frozen encoder in the application.
+
+\clearpage
+\section{Discussion and limitations}
+A single technical term can influence two decisions with different sensitivities to transcription errors. The dense retriever scores the entire utterance, whereas the routing rules often depend on the presence of an explicit expression. In the final configuration, 65 of 97 successful forced searches never occurred during routed replay. By comparison, only two of the 32 successful searches in routed replay failed to yield a citation to the target.
+
+These 65 cases indicate how often the annotated passage could become available under the fixed ranking. They do not establish that searching on every turn would produce 65 more correct answers. The generator may abstain or misinterpret the passage, and unconditional search can introduce irrelevant material into general conversations. A follow-up study could compare automatic routing with an explicit lecture selection and a policy that uses retrieval scores for ambiguous requests. Such a comparison should measure incorrect document answers on general questions as well as gains in citation coverage.
+
+\paragraph{Limitations.}
+The 42 evaluation questions were read by two speakers. Resampling questions preserves dependence among their acoustic variants but does not quantify variability across unseen speakers. White noise approximates a restricted acoustic condition and excludes competing speech, reverberation and spontaneous disfluencies. The index covers a single course and omits visual information on the slides. Each answerable document question has only one annotated target, so the measure can penalize relevant alternatives. The team verified the evaluation labels and response scores internally. We report no estimate of agreement across independent annotators. Finally, the replay protocol reuses identical responses and retries failed requests. We assess runtime separately in Appendix~\ref{app:runtime}.
+
+\section{Conclusion}
+VoiceRAG-Agent connects Vietnamese speech and text to a local, page-cited lecture collection. In a paired study, changing the recognizer recovered most of the observed retrieval improvement. A fixed vocabulary prompt contributed a smaller, less certain gain. The development experiments show that improvements in top-five coverage can coexist with a decline in reciprocal rank.
+
+The clearest opportunity on this collection is to improve when the application searches. The final system cited the annotated target in 30 of 32 cases where it retrieved that target, yet it skipped search in 65 cases where the same transcript could have retrieved it. Evaluating explicit lecture context against the current router would test this finding directly.

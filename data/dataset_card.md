@@ -5,9 +5,7 @@ Updated 2026-12-13. Owner of corpus preparation: TV3. QA/gold: TV4; split: TV6.
 - Sources: 11 Deep Learning lecture PDFs supplied by the user in
   `DL-20261213T042453Z-1-001.zip`, authorized for this local project work.
   The archive also contains 4 notebooks, which were not executed.
-- Scope: internal local candidate `corpus_v1`, not frozen/released. Raw files,
-  extracted text, chunks and detailed audits remain gitignored. No public
-  redistribution permission is asserted.
+- The published snapshot includes the [source PDFs](../materials/), [original candidate build](../experiments/corpus/) and [FAISS index](../experiments/lecture-index.zip). The original build ID is preserved for reproducibility.
 - Provenance: raw source-file SHA-256 in `sources/source_registry.csv` and
   `corpus/documents.jsonl` inside the candidate bundle. Extracted text has a
   separate `text_hash`. Physical PDF pages start at 1.

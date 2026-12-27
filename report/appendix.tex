@@ -1,0 +1,79 @@
+\appendix
+\clearpage
+\section{Application and interaction}\label{app:demo}
+\href{https://github.com/dhduong710/VoiceRAG-Agent}{Project repository}\hfill
+\href{https://github.com/dhduong710/VoiceRAG-Agent\#demo}{Watch the Vietnamese demonstration}
+
+Figure~\ref{fig:ui} shows the interface used in the demonstration. The video follows a student with 30 minutes to review for an exam. A general question asks how to divide the available time. A separate document conversation asks what the lecture says about overfitting. The user expands the reference to page 9 of Lecture 1 and then asks for a simpler explanation by voice.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.93\linewidth]{interface.png}
+\caption{A document answer in the Vietnamese web interface. The expandable citation links the answer to page 9 of the first lecture. Text and speech share the same conversation history.}\label{fig:ui}
+\end{figure}
+
+\lead{Switching input methods.} FastAPI uses a shared conversation identifier for text and speech. A SQLite database stores messages by conversation. In voice mode, the client acknowledges played segments by response ID, segment ID and sequence number. When a user interrupts playback, the service retains only the acknowledged assistant segments and marks the response as interrupted. Completed voice responses can preserve their citations.
+
+\lead{Audio behavior.} The browser resumes listening after an answer finishes. Users can interrupt manually. The evaluated interface does not support simultaneous full-duplex speech. The edited demonstration uses a synthesized microphone question and a dubbed male reply. It illustrates the user journey. The research evaluation instead uses recordings from human speakers.
+
+\lead{Data handling.} The local launcher binds to the loopback interface and stores each profile's history separately. The absence of an external inference service does not remove privacy risks from saved transcripts. The report and its source package exclude personal recordings, databases and lecture files.
+
+\clearpage
+\section{Runtime measurements}\label{app:runtime}
+\subsection{Integrated voice turns}
+The integration pilot ran the GPU profile on an NVIDIA GeForce RTX 3060 with 6 GB of VRAM. It replayed six distinct waveform files three times each after warm-up. The test client sent a complete WAV and signaled the end of input. It acknowledged playback immediately. Table~\ref{tab:time} reports the timing events recorded by the server and test harness.
+\tabcap{time}{Integration pilot, 18 completed turns. Times are in seconds. The percentiles summarize the measured turns, with repeated audio files.}
+\begin{tbl}{lrr}
+Measurement & Median & 95th percentile\\
+\midrule
+ASR stage &0.421&0.469\\
+End of input to answer &1.793&3.626\\
+End of input to first audio event &1.953&4.254\\
+End of input to completion with immediate ACK &1.960&4.273\\
+\end{tbl}\end{table}
+
+All 18 measured turns completed. Peak sampled GPU memory use was 4,330 MiB across 111 samples. The monitor can miss short peaks. The small test set was designed to exercise the pipeline and provides little information about sustained load or requests from concurrent users.
+
+The first audio event follows answer generation and synthesis. It excludes the time needed to speak the question, the endpoint detector's silence window and physical playback. The near equality of first-audio and completion times follows from simulated acknowledgements. A user would still need time to hear the answer.
+
+\subsection{Speech normalization}
+In a separate paired synthesis pilot, 16 input sentences were run twice under each condition. The pronunciation rules changed the spoken input on 20 of 32 trials. Displayed text remained unchanged.
+\tabcap{tts}{Piper synthesis pilot. Real-time factor (RTF) divides processing time by output audio duration. Each column reports a median over 32 trials.}
+\begin{tbl}{lrrr}
+Condition & Processing (ms) & Audio duration (s) & RTF\\
+\midrule
+Original normalization &79.5&2.299&0.0343\\
+Course pronunciation &97.1&2.781&0.0342\\
+\end{tbl}\end{table}
+Table~\ref{tab:tts} shows that the expanded pronunciations produced longer waveforms at a similar median real-time factor. Timing alone cannot tell us whether a listener recognizes the intended term more reliably. A listening study could ask students to identify technical terms from randomized pairs of utterances.
+
+\clearpage
+\section{Reproducibility and supporting data}
+Table~\ref{tab:trace} lists the implementations and outputs used for analysis. We use the \href{https://github.com/dhduong710/VoiceRAG-Agent/tree/a56376e3dada1384e28dbb684b9b003dad50f9fe}{VoiceRAG-Agent source snapshot} at commit \code{a56376e}. The original experiments produced separate local manifests and evaluation records. No model was retrained on the two-speaker evaluation for this report.
+
+\lead{Implementation.} The ASR replay recorded Python 3.10.12, faster-whisper 1.2.1, CTranslate2 4.9.3 and jiwer 4.0.0 on WSL2. The adapter used PyTorch 2.11.0 on CPU. The setup script checks model revisions and file hashes. The interactive CPU profile uses a different execution configuration from the Small GPU baseline in the study.
+
+\tabcap{trace}{Code and results used in the report. Run directories are relative to \code{results/}. Linked labels point to the source code.}
+\begingroup\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\lead{Component} & \lead{Source or measurement}\\
+\midrule
+Speech recognition & \href{https://github.com/dhduong710/VoiceRAG-Agent/blob/a56376e3dada1384e28dbb684b9b003dad50f9fe/scripts/benchmark_asr.py}{ASR scoring implementation} and the three configurations selected by \code{p5_asr_retrieval.py}\\
+Retrieval & \href{https://github.com/dhduong710/VoiceRAG-Agent/blob/a56376e3dada1384e28dbb684b9b003dad50f9fe/configs/rag.yaml}{Index settings}, \code{quality_p5_asr_retrieval/} summaries and per-input rankings\\
+Generation & \href{https://github.com/dhduong710/VoiceRAG-Agent/blob/a56376e3dada1384e28dbb684b9b003dad50f9fe/scripts/quality_upgrade/p5_qa.py}{Routed replay}, \code{quality_p5_qa_17b_recovered/} and \code{quality_p5_qa_4b_recovered/}\\
+Query experiments & \href{https://github.com/dhduong710/VoiceRAG-Agent/blob/a56376e3dada1384e28dbb684b9b003dad50f9fe/scripts/quality_upgrade/adapter_core.py}{Adapter objective}, \code{quality_p2_1_dual/}, \code{quality_p2_2_repair/} and \code{quality_p3_1_adapter/}\\
+Integration & \code{quality_p4_4b_integration/report.json} and \code{quality_p4_3_tts/summary.csv}\\
+\bottomrule
+\end{tabularx}
+\endgroup\end{table}
+\par
+\lead{Mapping the experiments.} The run files identify the text configuration as \code{B0_clean}. The speech configurations S, L, H and F correspond to \code{B1_original}, \code{B2_asr_upgrade}, \code{B3_contextual} and \code{B4_final}. We use these names only to match the captured records to Table~\ref{tab:arms}.
+
+\lead{Recalculation.} The included \code{analysis.py} reads aggregate and per-observation files under \code{results/} and the local annotation file under \code{experiments/p5/dataset/}. It groups the six speech variants by question, verifies retrieval hit flags and recomputes paired intervals, route counts and citation counts. Run \code{python report/analysis.py} from the repository root with NumPy installed. The pre-rendered figures are sufficient to compile the report.
+
+\lead{Application.} With a prepared index, downloaded models and a compatible llama.cpp executable, the following command starts the GPU profile.
+\begin{verbatim}
+bash scripts/team_release/run.sh quality-gpu
+\end{verbatim}
+An installation without the lecture index can exercise the interface with the \code{mock} profile. This profile returns fixtures. It cannot reproduce the scores reported here.

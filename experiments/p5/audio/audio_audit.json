@@ -1,0 +1,1634 @@
+[
+  {
+    "audio_id": "P5G003_P5S01",
+    "source_sha256": "702b50c9aa62d3e8820d285d3367df06dfeafcdffe1becf3248e963bd4cfe5fb",
+    "duration_s": 4.14,
+    "rms": 0.028066504794149197,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D011_P5S01",
+    "source_sha256": "9f4aa627bab1eb7523424f67f5fd4a4e79d0180863d6a7984b068a74e6a592bf",
+    "duration_s": 6.66,
+    "rms": 0.02327356933145006,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D011_P5S01_noise20",
+    "source_sha256": "61a9474ed7afd9880661d2fa4d49194c417fce1e3e90c2b4444179c344bfdb88",
+    "duration_s": 6.66,
+    "rms": 0.02338513957668644,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D011_P5S01_noise10",
+    "source_sha256": "61a9474ed7afd9880661d2fa4d49194c417fce1e3e90c2b4444179c344bfdb88",
+    "duration_s": 6.66,
+    "rms": 0.02438660249739335,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D027_P5S01",
+    "source_sha256": "aa4ca02610d259e94f5117c44645444314351a2eaf838d2ea0f4bc3d9b425563",
+    "duration_s": 8.58,
+    "rms": 0.016203103922148764,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D027_P5S01_noise20",
+    "source_sha256": "37a4ba5627f51dfd44dae8e1b7c549453668a8e6431a154353c9eb922778dfb6",
+    "duration_s": 8.58,
+    "rms": 0.016285829754875303,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D027_P5S01_noise10",
+    "source_sha256": "37a4ba5627f51dfd44dae8e1b7c549453668a8e6431a154353c9eb922778dfb6",
+    "duration_s": 8.58,
+    "rms": 0.017000494461537168,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G010_P5S01",
+    "source_sha256": "3fac753e4770127a313466d3e83a78d3082b143179cb1b0467e61f7b1932e2eb",
+    "duration_s": 3.0,
+    "rms": 0.013581054687037117,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D020_P5S01",
+    "source_sha256": "31f18a46c72e8354d8f82fb8a7e0ecba4588e92c0a844bff8162b46492367e6d",
+    "duration_s": 7.08,
+    "rms": 0.01708067969347151,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D020_P5S01_noise20",
+    "source_sha256": "27877c09eabfaed49eb89e23ad0ace91d411455261a236c030555c5a4c905d72",
+    "duration_s": 7.08,
+    "rms": 0.017164466612965106,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D020_P5S01_noise10",
+    "source_sha256": "27877c09eabfaed49eb89e23ad0ace91d411455261a236c030555c5a4c905d72",
+    "duration_s": 7.08,
+    "rms": 0.017885361231807593,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D007_P5S01",
+    "source_sha256": "82070f07e7fdfc83fa1fa8efc2bc4681c5bb7e6e6de60739819d1b2cce17c6e3",
+    "duration_s": 11.22,
+    "rms": 0.01921713809793847,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D007_P5S01_noise20",
+    "source_sha256": "3295ebae3a7e391a5582bbe58e373821f1d424bc4a14877c8154d50e8bfc340e",
+    "duration_s": 11.22,
+    "rms": 0.019308660549940453,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D007_P5S01_noise10",
+    "source_sha256": "3295ebae3a7e391a5582bbe58e373821f1d424bc4a14877c8154d50e8bfc340e",
+    "duration_s": 11.22,
+    "rms": 0.02019103371540348,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D029_P5S01",
+    "source_sha256": "ce86a6fea3da053394f156089d40b4b7d076a669f07aa19913d12d3af7c14b02",
+    "duration_s": 6.66,
+    "rms": 0.016351185264155747,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D029_P5S01_noise20",
+    "source_sha256": "5372212056a3e085ea2e0c960ce19d0a5c3765702916954f11b01752e4c9f5ba",
+    "duration_s": 6.66,
+    "rms": 0.016437160301922202,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D029_P5S01_noise10",
+    "source_sha256": "5372212056a3e085ea2e0c960ce19d0a5c3765702916954f11b01752e4c9f5ba",
+    "duration_s": 6.66,
+    "rms": 0.017124170556789626,
+    "snr_db": 10.000000000000002,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D023_P5S01",
+    "source_sha256": "4f414c415e1e270e8cf78f1ce60473d42a8b0deec0b2fc679197043ff36ba0a2",
+    "duration_s": 6.3,
+    "rms": 0.01671257983914355,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D023_P5S01_noise20",
+    "source_sha256": "1450b70c932737ea680cc5adc2d4f3b94ee96cabcfe555c2d6c384b3dbf26bcc",
+    "duration_s": 6.3,
+    "rms": 0.016802898750063397,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D023_P5S01_noise10",
+    "source_sha256": "1450b70c932737ea680cc5adc2d4f3b94ee96cabcfe555c2d6c384b3dbf26bcc",
+    "duration_s": 6.3,
+    "rms": 0.017528487866568025,
+    "snr_db": 10.000000000000002,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D002_P5S01",
+    "source_sha256": "6ec639475490083a0af1d8c027615995a64fa5badc0c83c7a9a69c9b568a546e",
+    "duration_s": 8.76,
+    "rms": 0.016066258709475593,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D002_P5S01_noise20",
+    "source_sha256": "f875a6edca8314a6dcf0975ac98ff769371b6addfa10c1a2e3b298e7395ab467",
+    "duration_s": 8.76,
+    "rms": 0.016153726773077855,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D002_P5S01_noise10",
+    "source_sha256": "f875a6edca8314a6dcf0975ac98ff769371b6addfa10c1a2e3b298e7395ab467",
+    "duration_s": 8.76,
+    "rms": 0.016821708021851848,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D010_P5S01",
+    "source_sha256": "5e2477f12038f9b4c0dbc4a50d3775071a5e571ad1885b8720258eb500e78949",
+    "duration_s": 7.68,
+    "rms": 0.015686372705713922,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D010_P5S01_noise20",
+    "source_sha256": "073096ec4e262178c9a04e76143a562709621e713a0cb20feef9abd4d5f1d20c",
+    "duration_s": 7.68,
+    "rms": 0.015762944100980947,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D010_P5S01_noise10",
+    "source_sha256": "073096ec4e262178c9a04e76143a562709621e713a0cb20feef9abd4d5f1d20c",
+    "duration_s": 7.68,
+    "rms": 0.01646310112528403,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G012_P5S01",
+    "source_sha256": "9654e70c7efe4f4a6d0dd1dd3e124e8a0ce940744b44d83240e173d99f949c51",
+    "duration_s": 4.2,
+    "rms": 0.016675669963003067,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D028_P5S01",
+    "source_sha256": "e05f540a6eaa5f373fb9f4a4f4c02fce61a969553ec059b42c08fab47b459429",
+    "duration_s": 7.26,
+    "rms": 0.017994006392847435,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D028_P5S01_noise20",
+    "source_sha256": "057f1207852e4c46f9d4271301926d204269f350f4c6207c4cf30172fd4a20ff",
+    "duration_s": 7.26,
+    "rms": 0.018083832950600346,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D028_P5S01_noise10",
+    "source_sha256": "057f1207852e4c46f9d4271301926d204269f350f4c6207c4cf30172fd4a20ff",
+    "duration_s": 7.26,
+    "rms": 0.018888949634419814,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D014_P5S01",
+    "source_sha256": "ce7921e629cdaf3003cd5aa97472bf670b888b26187c108e69a5de7f26ac3353",
+    "duration_s": 7.08,
+    "rms": 0.01489963781210032,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D014_P5S01_noise20",
+    "source_sha256": "9f6223e7264725319cd798a47fa7db672d70933bbddf7a3af49a7fbe7be9600a",
+    "duration_s": 7.08,
+    "rms": 0.014977807383141082,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D014_P5S01_noise10",
+    "source_sha256": "9f6223e7264725319cd798a47fa7db672d70933bbddf7a3af49a7fbe7be9600a",
+    "duration_s": 7.08,
+    "rms": 0.015616928339763443,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G011_P5S01",
+    "source_sha256": "3f804d78f47ca2085949b72c3c730bc39dc44f19c549b6305290da05cca096b6",
+    "duration_s": 4.62,
+    "rms": 0.014897385330248763,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D005_P5S01",
+    "source_sha256": "708534c9162ec020ac60f8af73fa36a80a89e96f04b13a21bc9a5c2dcf0ce359",
+    "duration_s": 5.64,
+    "rms": 0.016924349318414335,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D005_P5S01_noise20",
+    "source_sha256": "a21e41ddbb7320db40552782b4a87ebe06da0721bc9762711f0d95c204537f7c",
+    "duration_s": 5.64,
+    "rms": 0.017014562051732178,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D005_P5S01_noise10",
+    "source_sha256": "a21e41ddbb7320db40552782b4a87ebe06da0721bc9762711f0d95c204537f7c",
+    "duration_s": 5.64,
+    "rms": 0.017758719338729103,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D001_P5S01",
+    "source_sha256": "cf0f4ac864faa03e1dd497d764a99de24aaa0fb07741545e632bf829f54b1cf6",
+    "duration_s": 9.84,
+    "rms": 0.016431595569120872,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D001_P5S01_noise20",
+    "source_sha256": "eec3eacb7bbc51f5992264fe17e9101f92be99069de0d69634af6d7c873ab097",
+    "duration_s": 9.84,
+    "rms": 0.01650515994853903,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D001_P5S01_noise10",
+    "source_sha256": "eec3eacb7bbc51f5992264fe17e9101f92be99069de0d69634af6d7c873ab097",
+    "duration_s": 9.84,
+    "rms": 0.0172235837542145,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D015_P5S01",
+    "source_sha256": "092ac28742243ee53b120e66240e7ca177cd2931e27d7f9e5057e558651d6154",
+    "duration_s": 6.6,
+    "rms": 0.017675690584446766,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D015_P5S01_noise20",
+    "source_sha256": "ba8e22b52d6ccfd3d08a1e378c72aa2df513c888f85d3fc2e89eee0929ff568f",
+    "duration_s": 6.6,
+    "rms": 0.017757316204141095,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D015_P5S01_noise10",
+    "source_sha256": "ba8e22b52d6ccfd3d08a1e378c72aa2df513c888f85d3fc2e89eee0929ff568f",
+    "duration_s": 6.6,
+    "rms": 0.018562125632838565,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G006_P5S01",
+    "source_sha256": "5d015208bff600427aca1d86f4bfa69f64082ca8cd7b436a59a1df24dd55890c",
+    "duration_s": 2.76,
+    "rms": 0.014617849954283745,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G008_P5S01",
+    "source_sha256": "de770a56d657215ff43e7000a8e748950c59f0c5f0aa228dfc609b93cf90e024",
+    "duration_s": 3.6,
+    "rms": 0.014171851664054996,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D008_P5S01",
+    "source_sha256": "2ce4b4bf0dc9660df31ce4be444b5805396db9678a422262b1a3efa2eec11f43",
+    "duration_s": 6.06,
+    "rms": 0.016181908240990348,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D008_P5S01_noise20",
+    "source_sha256": "792fefb0c5800ec5e2e918ff90262c9dc567df0bf75e9dc58eed351c8eece0cb",
+    "duration_s": 6.06,
+    "rms": 0.01626565637883443,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D008_P5S01_noise10",
+    "source_sha256": "792fefb0c5800ec5e2e918ff90262c9dc567df0bf75e9dc58eed351c8eece0cb",
+    "duration_s": 6.06,
+    "rms": 0.016964831193170746,
+    "snr_db": 10.000000000000002,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D024_P5S01",
+    "source_sha256": "3dde3d821b8bfae1979f2e7ce39bfa5e32ece66e9bd11918e1e66b30eaa90271",
+    "duration_s": 6.42,
+    "rms": 0.016693805527480284,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D024_P5S01_noise20",
+    "source_sha256": "a3aca7a4c34e99e2c9571dba31fb6cd128ac3898b409b60e284d38fa26ae7e0f",
+    "duration_s": 6.42,
+    "rms": 0.016775716163914395,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D024_P5S01_noise10",
+    "source_sha256": "a3aca7a4c34e99e2c9571dba31fb6cd128ac3898b409b60e284d38fa26ae7e0f",
+    "duration_s": 6.42,
+    "rms": 0.0175234891663823,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D009_P5S01",
+    "source_sha256": "3a696f72520cb94751343325027a16509bec206c85af8c180381bfb70934344c",
+    "duration_s": 7.56,
+    "rms": 0.01634671139360168,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D009_P5S01_noise20",
+    "source_sha256": "7343a9c22ff42775872abef40d1be4978ca6327eda207a15b8ccdc47e9332ceb",
+    "duration_s": 7.56,
+    "rms": 0.016436146438438395,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D009_P5S01_noise10",
+    "source_sha256": "7343a9c22ff42775872abef40d1be4978ca6327eda207a15b8ccdc47e9332ceb",
+    "duration_s": 7.56,
+    "rms": 0.01717548175924505,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D018_P5S01",
+    "source_sha256": "baa3c88f24ed80b7766013b9f6cdd5df6ff1b5b0b39a8297ab1eb77ab544b90f",
+    "duration_s": 7.92,
+    "rms": 0.016687594450132345,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D018_P5S01_noise20",
+    "source_sha256": "2f4079e90f62414a0edc42fa9a363385a122590897b2a3bd4efe6006dd1da100",
+    "duration_s": 7.92,
+    "rms": 0.016772766559453058,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D018_P5S01_noise10",
+    "source_sha256": "2f4079e90f62414a0edc42fa9a363385a122590897b2a3bd4efe6006dd1da100",
+    "duration_s": 7.92,
+    "rms": 0.017493846132820606,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D017_P5S01",
+    "source_sha256": "e7fe23aacf7518f48101a084bf3c9a10d10ae9e2d0e0b2d48764b7eaec24b998",
+    "duration_s": 5.76,
+    "rms": 0.017601143483980536,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D017_P5S01_noise20",
+    "source_sha256": "132539938ee20f30ab3f5f0349706e65f387b691cc93096ea2bd57adc3012747",
+    "duration_s": 5.76,
+    "rms": 0.01769179454187387,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D017_P5S01_noise10",
+    "source_sha256": "132539938ee20f30ab3f5f0349706e65f387b691cc93096ea2bd57adc3012747",
+    "duration_s": 5.76,
+    "rms": 0.018475939915393414,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D013_P5S01",
+    "source_sha256": "abfd40222973328195d2600beb35e1829bd77e30d67bc3d3056e0cddfd9f0349",
+    "duration_s": 8.1,
+    "rms": 0.016168837438813984,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D013_P5S01_noise20",
+    "source_sha256": "bd7a2864dbb812a02f2ce0dd8feed89c1e7c446b2354d9e1f6c4d7925fd8b0d3",
+    "duration_s": 8.1,
+    "rms": 0.016238737852487365,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D013_P5S01_noise10",
+    "source_sha256": "bd7a2864dbb812a02f2ce0dd8feed89c1e7c446b2354d9e1f6c4d7925fd8b0d3",
+    "duration_s": 8.1,
+    "rms": 0.016980878417113116,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D016_P5S01",
+    "source_sha256": "0f1c1960c4b53064e185f61384c58f43e1cd7162e77b55d05c69160a1f7600a0",
+    "duration_s": 8.28,
+    "rms": 0.014826912944401742,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D016_P5S01_noise20",
+    "source_sha256": "a05b05f9a96110d1a85c23580fe5efa88adf8c5fc36b815af4f2f40e2741b042",
+    "duration_s": 8.28,
+    "rms": 0.014904213678714686,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D016_P5S01_noise10",
+    "source_sha256": "a05b05f9a96110d1a85c23580fe5efa88adf8c5fc36b815af4f2f40e2741b042",
+    "duration_s": 8.28,
+    "rms": 0.015531987303231382,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G005_P5S01",
+    "source_sha256": "9ea115e9417c665cdabc89b8d1b654f28c2bb55e04aa07cf83103d53e6fade9a",
+    "duration_s": 2.64,
+    "rms": 0.013852761223058875,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G002_P5S01",
+    "source_sha256": "cceda83741466e177de111acfee63a28591891729a5afab72fc4d4a1c1234f9d",
+    "duration_s": 2.16,
+    "rms": 0.012692077308898651,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G001_P5S01",
+    "source_sha256": "d519afae37dbc3516bd07a1f7a3705efc791a1c71ae3fcebf89eb46b404d88fb",
+    "duration_s": 2.16,
+    "rms": 0.015592463030743646,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G009_P5S01",
+    "source_sha256": "6d849d4a72464aa9bce6e53fae689f754dcb7ad777b3917a80ad26d0ed68306b",
+    "duration_s": 4.32,
+    "rms": 0.01469748379136065,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D030_P5S01",
+    "source_sha256": "5210b59dc6b6f9869bc28f03284edf31d3a124aa844d439e08b3e2c72be604e3",
+    "duration_s": 6.06,
+    "rms": 0.013535259254540705,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D030_P5S01_noise20",
+    "source_sha256": "091177759336cd712c7046923490426a13c2d4f9902534cc956a7eedde700775",
+    "duration_s": 6.06,
+    "rms": 0.013600168782317531,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D030_P5S01_noise10",
+    "source_sha256": "091177759336cd712c7046923490426a13c2d4f9902534cc956a7eedde700775",
+    "duration_s": 6.06,
+    "rms": 0.01418268133311804,
+    "snr_db": 10.000000000000002,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G004_P5S01",
+    "source_sha256": "46e682d9e32f63c4a65e8abd9740969d57516c860f940b64780cfaee1f702342",
+    "duration_s": 4.26,
+    "rms": 0.014365471443367066,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D021_P5S01",
+    "source_sha256": "f9047f9b34ea47f13feba7d46fdeb01336e4fbd3d5db59fd464c98c6a38da7b1",
+    "duration_s": 6.24,
+    "rms": 0.01529040382884086,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D021_P5S01_noise20",
+    "source_sha256": "0c0f74140df661016b2bcd5a16cf8651d2fd4887455559ca37f40bd593bc0b22",
+    "duration_s": 6.24,
+    "rms": 0.015378962921572826,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D021_P5S01_noise10",
+    "source_sha256": "0c0f74140df661016b2bcd5a16cf8651d2fd4887455559ca37f40bd593bc0b22",
+    "duration_s": 6.24,
+    "rms": 0.01606256003834259,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D003_P5S01",
+    "source_sha256": "09110b4ab216afa2fc9cdf8ed6c6d1699976f793fb929b26b60eb59ae1052cdd",
+    "duration_s": 5.94,
+    "rms": 0.014667218498401661,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D003_P5S01_noise20",
+    "source_sha256": "ce5a2e41ffc043b9e937e839cf7ada5d856c9911ce91c9dd92a8f9b7999eea53",
+    "duration_s": 5.94,
+    "rms": 0.014742778888934426,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D003_P5S01_noise10",
+    "source_sha256": "ce5a2e41ffc043b9e937e839cf7ada5d856c9911ce91c9dd92a8f9b7999eea53",
+    "duration_s": 5.94,
+    "rms": 0.015388983236711042,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D012_P5S01",
+    "source_sha256": "62c62a05962ffd8d09244d82ccebdd3d3c4ee43c709d3adfd564bd6aef6fa0c5",
+    "duration_s": 8.04,
+    "rms": 0.014209465321346223,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D012_P5S01_noise20",
+    "source_sha256": "1be6885a03411a5ff83db08abd7ebb8ba7af795c9dae34e2ee36834d7dafde16",
+    "duration_s": 8.04,
+    "rms": 0.014285424331280107,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D012_P5S01_noise10",
+    "source_sha256": "1be6885a03411a5ff83db08abd7ebb8ba7af795c9dae34e2ee36834d7dafde16",
+    "duration_s": 8.04,
+    "rms": 0.014899002906158284,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D025_P5S01",
+    "source_sha256": "a16566704a893f8ce0028c3bdd467085391935375ca27219a01d907cd9213fb2",
+    "duration_s": 6.36,
+    "rms": 0.014969162082834787,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D025_P5S01_noise20",
+    "source_sha256": "852df49d73f3e5d13ae4bf5bc8b4f79fd51513501f18ef26a4d09b2728e74687",
+    "duration_s": 6.36,
+    "rms": 0.015039375092033581,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D025_P5S01_noise10",
+    "source_sha256": "852df49d73f3e5d13ae4bf5bc8b4f79fd51513501f18ef26a4d09b2728e74687",
+    "duration_s": 6.36,
+    "rms": 0.015685525840734668,
+    "snr_db": 10.000000000000002,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D019_P5S01",
+    "source_sha256": "6a5ea47ec500f95e241a5939c63a8f3c7076d04ee5d9e2cd2e0757032b0120ae",
+    "duration_s": 7.92,
+    "rms": 0.015138492058616195,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D019_P5S01_noise20",
+    "source_sha256": "6b8955a1d4ea569b4c6ecb426d799f7e4adefeed9daf9930284548d15403555e",
+    "duration_s": 7.92,
+    "rms": 0.015213464285116142,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D019_P5S01_noise10",
+    "source_sha256": "6b8955a1d4ea569b4c6ecb426d799f7e4adefeed9daf9930284548d15403555e",
+    "duration_s": 7.92,
+    "rms": 0.01588871280444638,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D004_P5S01",
+    "source_sha256": "17b41ca74c2cb924d241b0b1106399b3cad179ef77e756413961d1d5b2bdab18",
+    "duration_s": 4.74,
+    "rms": 0.015448649295881366,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D004_P5S01_noise20",
+    "source_sha256": "ad8400f1a4e65080eff4499a196625bd0c9d06fdf0e83c98cbbcaa575d3d1042",
+    "duration_s": 4.74,
+    "rms": 0.015519994084098711,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D004_P5S01_noise10",
+    "source_sha256": "ad8400f1a4e65080eff4499a196625bd0c9d06fdf0e83c98cbbcaa575d3d1042",
+    "duration_s": 4.74,
+    "rms": 0.016188212350199675,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D026_P5S01",
+    "source_sha256": "c99d47d0c46067351b14cf2ff9d04ff1fc86aa39d10cfe96056d2c32b4f1fb01",
+    "duration_s": 5.34,
+    "rms": 0.01329737289745963,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D026_P5S01_noise20",
+    "source_sha256": "8e7d4cc8face1aa3e017ecb29683110e8d21893ed5b40c36246357b83818af18",
+    "duration_s": 5.34,
+    "rms": 0.01336715147772103,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D026_P5S01_noise10",
+    "source_sha256": "8e7d4cc8face1aa3e017ecb29683110e8d21893ed5b40c36246357b83818af18",
+    "duration_s": 5.34,
+    "rms": 0.013932090245389887,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D022_P5S01",
+    "source_sha256": "e3f2a054978ae0c05a71d480e33660078adcff4f70daea0ece04bd3dcb38810a",
+    "duration_s": 6.72,
+    "rms": 0.014454289229425304,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D022_P5S01_noise20",
+    "source_sha256": "1ba502553c1740bef3da04f415c8bc32f2b6eac8a9a6c5b87b3695be0e7da900",
+    "duration_s": 6.72,
+    "rms": 0.014522211583470364,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D022_P5S01_noise10",
+    "source_sha256": "1ba502553c1740bef3da04f415c8bc32f2b6eac8a9a6c5b87b3695be0e7da900",
+    "duration_s": 6.72,
+    "rms": 0.015149955359751416,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G007_P5S01",
+    "source_sha256": "e6e5f1646a257171804cce04829f2ded93a8bea6e5077a986604634d5fda15b9",
+    "duration_s": 3.0,
+    "rms": 0.013936993750465832,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D006_P5S01",
+    "source_sha256": "811251f67e90bacca3b44d6b43aa1424c8eb7007120cb4caa85468935d55e4ca",
+    "duration_s": 8.22,
+    "rms": 0.014340455079376119,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D006_P5S01_noise20",
+    "source_sha256": "365ef5bd3d07a3ac6de45569fdc370e21675115b72fe62c82dc2db920b5dd22f",
+    "duration_s": 8.22,
+    "rms": 0.01441710054954219,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D006_P5S01_noise10",
+    "source_sha256": "365ef5bd3d07a3ac6de45569fdc370e21675115b72fe62c82dc2db920b5dd22f",
+    "duration_s": 8.22,
+    "rms": 0.015029296902377937,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D026_P5S02",
+    "source_sha256": "bd346b2d9db9d930814bacaf0eee618f7c7d932f120602e024f92b87eed4157e",
+    "duration_s": 4.2,
+    "rms": 0.016658833865629174,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D026_P5S02_noise20",
+    "source_sha256": "d2865b194a89844cee81180e380d4371799a11276710bda9b53ab6c27a1b8b62",
+    "duration_s": 4.2,
+    "rms": 0.01674149029360051,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D026_P5S02_noise10",
+    "source_sha256": "d2865b194a89844cee81180e380d4371799a11276710bda9b53ab6c27a1b8b62",
+    "duration_s": 4.2,
+    "rms": 0.017480258630622914,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D002_P5S02",
+    "source_sha256": "8d7e1fe9f1987f16c301592c27f9ad7c240fd48a9309364335abe683336100b2",
+    "duration_s": 5.7,
+    "rms": 0.01443200051242068,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D002_P5S02_noise20",
+    "source_sha256": "e9911fa03156d9a33643c4e7984b18e25347ae38f89dba22095f9dee27ddb0b6",
+    "duration_s": 5.7,
+    "rms": 0.01450613928692867,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D002_P5S02_noise10",
+    "source_sha256": "e9911fa03156d9a33643c4e7984b18e25347ae38f89dba22095f9dee27ddb0b6",
+    "duration_s": 5.7,
+    "rms": 0.015145103761823882,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D008_P5S02",
+    "source_sha256": "6f7dca667450fb46b4032635b687126c2491e7f19d0f356a0c3af676e020963b",
+    "duration_s": 4.5,
+    "rms": 0.015983335396695487,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D008_P5S02_noise20",
+    "source_sha256": "be4efc3719bd0be80b11baf3ebc317b5ec5566a343e03a92fca9b9405f796f02",
+    "duration_s": 4.5,
+    "rms": 0.01606377603233775,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D008_P5S02_noise10",
+    "source_sha256": "be4efc3719bd0be80b11baf3ebc317b5ec5566a343e03a92fca9b9405f796f02",
+    "duration_s": 4.5,
+    "rms": 0.016784612536068732,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D012_P5S02",
+    "source_sha256": "88a10a1b356ea703dc33b68f39537fd7fbe88a822be73ed12f2a9f722e7fca0a",
+    "duration_s": 6.42,
+    "rms": 0.013335681058100799,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D012_P5S02_noise20",
+    "source_sha256": "dcedcc07794ad8b2ed5a5496fcd3060abd5e274a7bcd52ca02ac394d5ec3cfc7",
+    "duration_s": 6.42,
+    "rms": 0.013400984826889211,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D012_P5S02_noise10",
+    "source_sha256": "dcedcc07794ad8b2ed5a5496fcd3060abd5e274a7bcd52ca02ac394d5ec3cfc7",
+    "duration_s": 6.42,
+    "rms": 0.01399726341330026,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D023_P5S02",
+    "source_sha256": "6fe9bbad95bab39bed2c514fdf5171ddff39317d23387a03193e6b51f3e199cf",
+    "duration_s": 3.72,
+    "rms": 0.014061412124306644,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D023_P5S02_noise20",
+    "source_sha256": "3ba14a4632d0133e07f22098c992473bbf978d0fbf3eac2e598e4351e166c6f2",
+    "duration_s": 3.72,
+    "rms": 0.014135685685841934,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D023_P5S02_noise10",
+    "source_sha256": "3ba14a4632d0133e07f22098c992473bbf978d0fbf3eac2e598e4351e166c6f2",
+    "duration_s": 3.72,
+    "rms": 0.01473740913039827,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D011_P5S02",
+    "source_sha256": "3a26981b1c61a5e3e0a9aa08916770626aa6af74e5c2ad451130d0f22e301136",
+    "duration_s": 4.02,
+    "rms": 0.01394463210268191,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D011_P5S02_noise20",
+    "source_sha256": "b319010089b7c2c440200fd8fb8e12b104fc894e0a3348455d534920500c534a",
+    "duration_s": 4.02,
+    "rms": 0.014012000469501861,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D011_P5S02_noise10",
+    "source_sha256": "b319010089b7c2c440200fd8fb8e12b104fc894e0a3348455d534920500c534a",
+    "duration_s": 4.02,
+    "rms": 0.014630880720770716,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D024_P5S02",
+    "source_sha256": "e96b6c4d3ec31dc1f1b79b3b968acbe2c22b4883be53fd4c4afaba5ddd4081bf",
+    "duration_s": 4.38,
+    "rms": 0.014524492697743396,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D024_P5S02_noise20",
+    "source_sha256": "311fdb0610008a3597c817b4fce98c46500d752f72e554c89a25041af400acf1",
+    "duration_s": 4.38,
+    "rms": 0.014592152497406889,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D024_P5S02_noise10",
+    "source_sha256": "311fdb0610008a3597c817b4fce98c46500d752f72e554c89a25041af400acf1",
+    "duration_s": 4.38,
+    "rms": 0.01522408522395744,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D028_P5S02",
+    "source_sha256": "1861854f1198c5688438083ab8a5c10454f79f21411dee4194cbc545a8a164e1",
+    "duration_s": 4.56,
+    "rms": 0.012908234765505582,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D028_P5S02_noise20",
+    "source_sha256": "9f757bd46ad6944e4413d2371f9bab687080e8dcf8586991e8218b4f83a21aea",
+    "duration_s": 4.56,
+    "rms": 0.012966397353087992,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D028_P5S02_noise10",
+    "source_sha256": "9f757bd46ad6944e4413d2371f9bab687080e8dcf8586991e8218b4f83a21aea",
+    "duration_s": 4.56,
+    "rms": 0.013539054470475546,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G002_P5S02",
+    "source_sha256": "6475080542eaa3c673b4318bc51397e2b347af1bd2c13e559e45ccf712dffb43",
+    "duration_s": 1.74,
+    "rms": 0.012704624585870032,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G010_P5S02",
+    "source_sha256": "1a18a665d6c8cf0db9f2e47b5e768d224a44d5c99ed9b6a7f01d5408b2a01d21",
+    "duration_s": 1.68,
+    "rms": 0.009200822932387933,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D004_P5S02",
+    "source_sha256": "babc6833f26347b5eae7aaa35f2be853f14c92d5922c2b742098b2682ee7f033",
+    "duration_s": 4.56,
+    "rms": 0.014366077575350831,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D004_P5S02_noise20",
+    "source_sha256": "0e90c3360b42995989f1b6986e63574c76065e1451fca490f57d85092d32b35b",
+    "duration_s": 4.56,
+    "rms": 0.014436582143128715,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D004_P5S02_noise10",
+    "source_sha256": "0e90c3360b42995989f1b6986e63574c76065e1451fca490f57d85092d32b35b",
+    "duration_s": 4.56,
+    "rms": 0.015038987316049437,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D020_P5S02",
+    "source_sha256": "e57aa3cbe74e5894e0fcd9c9cbb12eb9506e6db1f01e3bc8be5bbe772db2f8a1",
+    "duration_s": 4.44,
+    "rms": 0.014391899626572542,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D020_P5S02_noise20",
+    "source_sha256": "e92d64f294b9c27ed8e508944bf0592b091fd6f54ff5061c2c05808ae4442160",
+    "duration_s": 4.44,
+    "rms": 0.014458190205740564,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D020_P5S02_noise10",
+    "source_sha256": "e92d64f294b9c27ed8e508944bf0592b091fd6f54ff5061c2c05808ae4442160",
+    "duration_s": 4.44,
+    "rms": 0.015093671530632383,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G006_P5S02",
+    "source_sha256": "d2b262e44479c57d6390394b38ae907d0561845bdbb85a836fca6124b403704d",
+    "duration_s": 2.16,
+    "rms": 0.013221717312357483,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G001_P5S02",
+    "source_sha256": "178fa45ac3aab3a07dfd7b53264ecb5ca0f4c111215c21c2a6ba70e2fc2937a0",
+    "duration_s": 1.5,
+    "rms": 0.014340417884379508,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D027_P5S02",
+    "source_sha256": "2c843fcb15d3cb1d6e7f781ea1f0378b8fb33ac2ae1ae2b3e45707a85fe7e116",
+    "duration_s": 6.0,
+    "rms": 0.014342880993382637,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D027_P5S02_noise20",
+    "source_sha256": "4cf0379b38ad64e66b63ee95bf447d181cd40c25898f26c248ba87344d8365aa",
+    "duration_s": 6.0,
+    "rms": 0.014416123609341342,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D027_P5S02_noise10",
+    "source_sha256": "4cf0379b38ad64e66b63ee95bf447d181cd40c25898f26c248ba87344d8365aa",
+    "duration_s": 6.0,
+    "rms": 0.015043643271565193,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D015_P5S02",
+    "source_sha256": "c7cc86e0c72b3ae2b9b71c487ba9cb12ff5bd07dd6b1655fd78d5e79f4898013",
+    "duration_s": 4.8,
+    "rms": 0.01541773733053809,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D015_P5S02_noise20",
+    "source_sha256": "fe13f78a59bab316e3673758c8f5d5d229f3d15656eba8767a05cb3c5e871d5d",
+    "duration_s": 4.8,
+    "rms": 0.015507527779021263,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D015_P5S02_noise10",
+    "source_sha256": "fe13f78a59bab316e3673758c8f5d5d229f3d15656eba8767a05cb3c5e871d5d",
+    "duration_s": 4.8,
+    "rms": 0.016201926757402015,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D009_P5S02",
+    "source_sha256": "26c66b4a012a2b16dd4796a4e2aa30add57ce15fb728ba6131fca2d0a0a6ae4e",
+    "duration_s": 5.76,
+    "rms": 0.014106916841603848,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D009_P5S02_noise20",
+    "source_sha256": "3f2c6e7c262d6ff260a152c96baa96d3b04a0d5f6d2f4d323ec51d5208da9cfb",
+    "duration_s": 5.76,
+    "rms": 0.014177615986006748,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D009_P5S02_noise10",
+    "source_sha256": "3f2c6e7c262d6ff260a152c96baa96d3b04a0d5f6d2f4d323ec51d5208da9cfb",
+    "duration_s": 5.76,
+    "rms": 0.014799586031337533,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G004_P5S02",
+    "source_sha256": "ee6399e46538a705882a9788c040ec838bce722101ee0c17e7851aad333ef1f3",
+    "duration_s": 4.08,
+    "rms": 0.013591688677927876,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D021_P5S02",
+    "source_sha256": "5b8cffa8da0ee7b6e331dfe387427eba7ade0277479bf990e00ee857e8125097",
+    "duration_s": 4.44,
+    "rms": 0.013157492342872133,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D021_P5S02_noise20",
+    "source_sha256": "ef7ad6f41056d6e7e66f7ec7cd9000e1706c5100456b43f7292b67b0c3afb6a9",
+    "duration_s": 4.44,
+    "rms": 0.013229707188986051,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D021_P5S02_noise10",
+    "source_sha256": "ef7ad6f41056d6e7e66f7ec7cd9000e1706c5100456b43f7292b67b0c3afb6a9",
+    "duration_s": 4.44,
+    "rms": 0.013799747872449745,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D006_P5S02",
+    "source_sha256": "56c391d17006573e096f4dc056434cff68f507015e85227e0715bac16babe975",
+    "duration_s": 7.8,
+    "rms": 0.012374750923822755,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D006_P5S02_noise20",
+    "source_sha256": "c3ccefb266368b72059ca20d9f5536961ebd6a04f7f88c5f9bb6f545a4684595",
+    "duration_s": 7.8,
+    "rms": 0.012442561356894173,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D006_P5S02_noise10",
+    "source_sha256": "c3ccefb266368b72059ca20d9f5536961ebd6a04f7f88c5f9bb6f545a4684595",
+    "duration_s": 7.8,
+    "rms": 0.012954260606643345,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D022_P5S02",
+    "source_sha256": "dad0a9ce68d1ddcd44b8536432c845cadb3c1390b8a4cf8c50026824514bc98e",
+    "duration_s": 6.0,
+    "rms": 0.012723085004840849,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D022_P5S02_noise20",
+    "source_sha256": "5a76d6effdf8e92d1729e2cb1ee7f0647d47300b9c674736ca20ece15902d5c0",
+    "duration_s": 6.0,
+    "rms": 0.012789722463944208,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D022_P5S02_noise10",
+    "source_sha256": "5a76d6effdf8e92d1729e2cb1ee7f0647d47300b9c674736ca20ece15902d5c0",
+    "duration_s": 6.0,
+    "rms": 0.013344847867013539,
+    "snr_db": 10.000000000000002,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G003_P5S02",
+    "source_sha256": "c103a90ae854e78ef4d058e51aa9106f460826fe5696246f58df888445fe1425",
+    "duration_s": 2.82,
+    "rms": 0.015283027192301533,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D005_P5S02",
+    "source_sha256": "21dd7e627fb68a49db2fd763f337cce55b6ddb328b26a40c1ab045bfd61eac51",
+    "duration_s": 4.26,
+    "rms": 0.014947324609018393,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D005_P5S02_noise20",
+    "source_sha256": "722f6ef45ac87063d1a371854b55d6b2b6033d3d60404e9e2bafe50551668a6d",
+    "duration_s": 4.26,
+    "rms": 0.015025997815276474,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D005_P5S02_noise10",
+    "source_sha256": "722f6ef45ac87063d1a371854b55d6b2b6033d3d60404e9e2bafe50551668a6d",
+    "duration_s": 4.26,
+    "rms": 0.01565984179491165,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G011_P5S02",
+    "source_sha256": "4e0c0a430956c1aca9a698af9c9f7a4d3a6ed23411423027bd4e151e46113334",
+    "duration_s": 3.78,
+    "rms": 0.01314791606425456,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G008_P5S02",
+    "source_sha256": "ffeadb1c116439b0846dc298402cbfc3e160eeb63149ef6472f5132355288ccc",
+    "duration_s": 2.82,
+    "rms": 0.012826710889453084,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D007_P5S02",
+    "source_sha256": "7571966c2591ec55ed95466d824effd26c03ed02447d181215dff171801a0a8f",
+    "duration_s": 8.22,
+    "rms": 0.014237612163325707,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D007_P5S02_noise20",
+    "source_sha256": "4a6e0502a1eab7daa24f378a9b3f993717823bdd1f826d3e6d9dc30ad25b847f",
+    "duration_s": 8.22,
+    "rms": 0.014308140180115971,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D007_P5S02_noise10",
+    "source_sha256": "4a6e0502a1eab7daa24f378a9b3f993717823bdd1f826d3e6d9dc30ad25b847f",
+    "duration_s": 8.22,
+    "rms": 0.014937529463331857,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G012_P5S02",
+    "source_sha256": "a15ab0a8f0327f1a3b775e62a3677488a13e97f01b798eb8585db28e3a545956",
+    "duration_s": 2.52,
+    "rms": 0.012472575081563334,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D014_P5S02",
+    "source_sha256": "c479b81f399ffe8af7495845263abf5a4a5191ef899a9cd5bfa47887c465d133",
+    "duration_s": 5.04,
+    "rms": 0.012919006625278855,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D014_P5S02_noise20",
+    "source_sha256": "b0640bd4ec9fd13b3afb7ac3da51c5671d909720ce5c2e96f1cfefda6d7ed435",
+    "duration_s": 5.04,
+    "rms": 0.012985767948111003,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D014_P5S02_noise10",
+    "source_sha256": "b0640bd4ec9fd13b3afb7ac3da51c5671d909720ce5c2e96f1cfefda6d7ed435",
+    "duration_s": 5.04,
+    "rms": 0.013544612758582947,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D016_P5S02",
+    "source_sha256": "887cd64f9713082d5dc7500206efbe36ce353e479a4cd877fc6914331b9ad692",
+    "duration_s": 6.66,
+    "rms": 0.012647817575149019,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D016_P5S02_noise20",
+    "source_sha256": "deb8b87bd4a11ff25e18875b3fd04d61fb7f151f0f8dd157678353162f2bd658",
+    "duration_s": 6.66,
+    "rms": 0.012715132590161377,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D016_P5S02_noise10",
+    "source_sha256": "deb8b87bd4a11ff25e18875b3fd04d61fb7f151f0f8dd157678353162f2bd658",
+    "duration_s": 6.66,
+    "rms": 0.013269089783481732,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D013_P5S02",
+    "source_sha256": "d81d3cf27e196b0cc17f0929d95fd8135708e730db0605f48b5a2d1800f7914a",
+    "duration_s": 6.9,
+    "rms": 0.012434541010128836,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D013_P5S02_noise20",
+    "source_sha256": "76e274730f65f53beada82a017be9478059e4035b4fff0b47fc6810724d5ec92",
+    "duration_s": 6.9,
+    "rms": 0.012498054698281408,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D013_P5S02_noise10",
+    "source_sha256": "76e274730f65f53beada82a017be9478059e4035b4fff0b47fc6810724d5ec92",
+    "duration_s": 6.9,
+    "rms": 0.013039408089779832,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G005_P5S02",
+    "source_sha256": "b37171b589802db335eeabde8d15748a425f767754460622a387c1343b5aa1f4",
+    "duration_s": 1.68,
+    "rms": 0.012428546299633131,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D017_P5S02",
+    "source_sha256": "4843f5075ebcc89c4752c5df1be7ecf0a52933cbf45f86e1911186808cc32248",
+    "duration_s": 4.92,
+    "rms": 0.013100184778453145,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D017_P5S02_noise20",
+    "source_sha256": "0840cebf9640f659208ef895e93d25d244d99ddda6f314af39666620d6bd37e0",
+    "duration_s": 4.92,
+    "rms": 0.013164664617232615,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D017_P5S02_noise10",
+    "source_sha256": "0840cebf9640f659208ef895e93d25d244d99ddda6f314af39666620d6bd37e0",
+    "duration_s": 4.92,
+    "rms": 0.013739074841512579,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D010_P5S02",
+    "source_sha256": "47cf1b8789735e8549eef7ec496fe3a7aca842311a3dd966cbd442850da55cfa",
+    "duration_s": 4.68,
+    "rms": 0.012930085078992544,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D010_P5S02_noise20",
+    "source_sha256": "587b13e50379cb00345ef641a3f1b3c34052342a5f5f635d4ab8d9f64f5f2f3c",
+    "duration_s": 4.68,
+    "rms": 0.012993282581372667,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D010_P5S02_noise10",
+    "source_sha256": "587b13e50379cb00345ef641a3f1b3c34052342a5f5f635d4ab8d9f64f5f2f3c",
+    "duration_s": 4.68,
+    "rms": 0.013542226241316919,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D030_P5S02",
+    "source_sha256": "b7986852034b3a826257e79e7da766dc3fa10bf9e039dad6b519335ac37670ff",
+    "duration_s": 6.06,
+    "rms": 0.012336188717311616,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D030_P5S02_noise20",
+    "source_sha256": "62826cc5263bea62d91e3c6585f31423b14cc064b45b829126cdac80e715de14",
+    "duration_s": 6.06,
+    "rms": 0.012391844907107657,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D030_P5S02_noise10",
+    "source_sha256": "62826cc5263bea62d91e3c6585f31423b14cc064b45b829126cdac80e715de14",
+    "duration_s": 6.06,
+    "rms": 0.012926441446945948,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D029_P5S02",
+    "source_sha256": "ed482608e087de00de3c1bb945467c5dac7e30292e6543021169fc03e1017028",
+    "duration_s": 4.68,
+    "rms": 0.013546484142658202,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D029_P5S02_noise20",
+    "source_sha256": "114410002ad0a8ddd1e7f88003fe3332d1de29ef75d706fc8574d947b57af176",
+    "duration_s": 4.68,
+    "rms": 0.013613678639264713,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D029_P5S02_noise10",
+    "source_sha256": "114410002ad0a8ddd1e7f88003fe3332d1de29ef75d706fc8574d947b57af176",
+    "duration_s": 4.68,
+    "rms": 0.014183258730061012,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D019_P5S02",
+    "source_sha256": "1bacde9e868345ba706e24d4d4b5f78796346ff7fdb0a82df633b279657a12e0",
+    "duration_s": 6.42,
+    "rms": 0.014885551685787392,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D019_P5S02_noise20",
+    "source_sha256": "3bd0f75faff40b991dbfd618ea56de24a0821f27791e993704b90895f6200e9f",
+    "duration_s": 6.42,
+    "rms": 0.01496247588565583,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D019_P5S02_noise10",
+    "source_sha256": "3bd0f75faff40b991dbfd618ea56de24a0821f27791e993704b90895f6200e9f",
+    "duration_s": 6.42,
+    "rms": 0.015627709033462715,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D003_P5S02",
+    "source_sha256": "368bbd1fb4b0f529059e88979896551b7fcc8c72ade150d42465fba127fee377",
+    "duration_s": 5.22,
+    "rms": 0.013506289265863242,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D003_P5S02_noise20",
+    "source_sha256": "b95ab60a252ff1dc7b81c51c7294aa86ff860ad3a9ddabb6253334c3e7c03e50",
+    "duration_s": 5.22,
+    "rms": 0.013572188244894232,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D003_P5S02_noise10",
+    "source_sha256": "b95ab60a252ff1dc7b81c51c7294aa86ff860ad3a9ddabb6253334c3e7c03e50",
+    "duration_s": 5.22,
+    "rms": 0.014174872232958076,
+    "snr_db": 10.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G009_P5S02",
+    "source_sha256": "c1678ed6f96d434931757bd5e791b03e7bb63393951361871d1733d1365b85df",
+    "duration_s": 3.78,
+    "rms": 0.012739210687410556,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D018_P5S02",
+    "source_sha256": "afe0fb33941050ffd5be53a9bfae567f3f2504094cfb361ee52c87c8b7672ba6",
+    "duration_s": 6.24,
+    "rms": 0.013214429770935551,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D018_P5S02_noise20",
+    "source_sha256": "ff1bae8e766e92becd928f18d362bf5c42357280690e05a8b75cf46ea78146bb",
+    "duration_s": 6.24,
+    "rms": 0.013273558825529658,
+    "snr_db": 19.999999999999996,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D018_P5S02_noise10",
+    "source_sha256": "ff1bae8e766e92becd928f18d362bf5c42357280690e05a8b75cf46ea78146bb",
+    "duration_s": 6.24,
+    "rms": 0.013889226944754323,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5G007_P5S02",
+    "source_sha256": "184440a9b990c77c36faf9122a4457fa07b56476cc782cfb942d65c5af1ecbd2",
+    "duration_s": 2.4,
+    "rms": 0.012626402465493092,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D001_P5S02",
+    "source_sha256": "3a0f21781d6900b25af7d26f18f37f003637749cba6d5e0bb530b5cf8f76d515",
+    "duration_s": 7.02,
+    "rms": 0.01367477009977499,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D001_P5S02_noise20",
+    "source_sha256": "d6d1ad4b991e8be9bcee60fcc3c79787ec212e48a198b0651d857b2cf4a624e3",
+    "duration_s": 7.02,
+    "rms": 0.01374130433711764,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D001_P5S02_noise10",
+    "source_sha256": "d6d1ad4b991e8be9bcee60fcc3c79787ec212e48a198b0651d857b2cf4a624e3",
+    "duration_s": 7.02,
+    "rms": 0.014343317975417942,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D025_P5S02",
+    "source_sha256": "408327f37efa3bbc495a1ca512f1e814cdb001807cac8f1d0a3b64289bbf6498",
+    "duration_s": 5.64,
+    "rms": 0.014513109372754027,
+    "snr_db": null,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D025_P5S02_noise20",
+    "source_sha256": "fd99161c17eab37be67b6e63c61cbe612c9e12397f6eb5e4b52eee035b682f31",
+    "duration_s": 5.64,
+    "rms": 0.014581417559255136,
+    "snr_db": 20.0,
+    "gain": 1.0
+  },
+  {
+    "audio_id": "P5D025_P5S02_noise10",
+    "source_sha256": "fd99161c17eab37be67b6e63c61cbe612c9e12397f6eb5e4b52eee035b682f31",
+    "duration_s": 5.64,
+    "rms": 0.015219605763437817,
+    "snr_db": 9.999999999999998,
+    "gain": 1.0
+  }
+]

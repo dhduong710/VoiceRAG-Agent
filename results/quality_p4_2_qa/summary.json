@@ -1,0 +1,69 @@
+{
+  "old_general": {
+    "n": 28,
+    "status": {
+      "ok": 28
+    },
+    "actions": {
+      "answer": 23,
+      "abstain": 5
+    },
+    "reasons": {
+      "general_generated": 23,
+      "incomplete_generation": 3,
+      "interrupted_recall_guard": 2
+    },
+    "p50_ms": 1753.203
+  },
+  "old_document": {
+    "n": 12,
+    "status": {
+      "ok": 12
+    },
+    "actions": {
+      "answer": 8,
+      "abstain": 4
+    },
+    "reasons": {
+      "accepted_structure": 8,
+      "no_evidence": 1,
+      "invalid_json_or_schema": 2,
+      "scoped_seed_conflict": 1
+    },
+    "p50_ms": 611.2585
+  },
+  "quality_general": {
+    "n": 28,
+    "status": {
+      "ok": 28
+    },
+    "actions": {
+      "answer": 25,
+      "abstain": 3
+    },
+    "reasons": {
+      "general_generated": 25,
+      "incomplete_generation": 1,
+      "interrupted_recall_guard": 2
+    },
+    "p50_ms": 1454.422
+  },
+  "quality_document": {
+    "n": 12,
+    "status": {
+      "ok": 12
+    },
+    "actions": {
+      "answer": 8,
+      "abstain": 4
+    },
+    "reasons": {
+      "accepted_structure": 8,
+      "no_evidence": 1,
+      "model_abstain": 1,
+      "scoped_seed_conflict": 1,
+      "invalid_json_or_schema": 1
+    },
+    "p50_ms": 803.828
+  }
+}

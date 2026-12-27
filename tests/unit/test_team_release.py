@@ -66,3 +66,14 @@ def test_model_paths():
     assert q4['revision']=='4edb920b6f14e3b9284d4502a6485103d72cde05'
     assert q17['revision']=='daeb8e2d528a760970442092f6bf1e55c3b659eb'
     assert p4!=p17
+
+
+def test_bundled_index_bootstraps_empty_checkout(tmp_path, monkeypatch):
+    target = tmp_path / 'index'
+    monkeypatch.setattr(a, 'INDEX', target)
+    assert a.ensure_index()['count'] == 660
+    assert a.ensure_index()['index_id'] == a.INDEX_ID
+    (target / 'mapping.jsonl').write_text('different content')
+    with pytest.raises(ValueError, match='checksum mismatch'):
+        a.ensure_index()
+    assert (target / 'mapping.jsonl').read_text() == 'different content'

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "status": "candidate_not_frozen",
+  "scope": "official",
+  "corpus_id": "corpus_v1",
+  "created_at_utc": "2026-12-13T04:34:07.715801+00:00",
+  "corpus_hash": "c6f1a207af795948bd95db57acfe7817191f8b7b7d0d9cf72cf5a0f644f5c475",
+  "registry_input_hash": "7a3290f20f4e7ffbba96ecab7c7443d7dfa1bb2958b0e5d2fadf639fb1210f9b",
+  "files": {
+    "audits/chunk_review.csv": "59c360f14487f102d3360c4d008dfa1d068a82819a90fbf1e6cfed7b2075a639",
+    "audits/page_audit.csv": "51a5e30afb29a31d1e035041b06b6047bc61cc4dab1a20e6673ffc1066734c38",
+    "corpus/chunks.jsonl": "e26ed4bfae1fa55c2ad415346f1f52b8d5f43f9adc4b83b5b60c3aafd2084fce",
+    "corpus/documents.jsonl": "660e79957e904c3cb86bd885433865411a0c188e190ae9f67f314dbe02826752",
+    "corpus/pages.jsonl": "d58d57743b07f7b40e930168521dbf252b82240080703d4e1e4cc2b2424ec8d2",
+    "sources/source_registry.csv": "914c86fa4cbd7cbd57f01dd5cd9cd4ab9b074bd32b7dfb4332b64b1ad4c40d5c"
+  },
+  "processing": {
+    "chunk_policy": {
+      "chunk_tokens": 350,
+      "overlap_tokens": 60,
+      "max_input_tokens": 512,
+      "prefix": "passage: ",
+      "model_id": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "strategy": "single_page_paragraph_token_v1"
+    },
+    "strip_repeated_margins": false,
+    "normalization": "nfc_horizontal_whitespace_v1",
+    "extractor": "pypdf_plain_position_margins_v1",
+    "page_quality": "recurrent_lines65pct_body_alpha25_heading_unverified_v1",
+    "versions": {
+      "pypdf": "6.14.2",
+      "transformers": "4.55.4",
+      "tokenizers": "0.21.4"
+    }
+  },
+  "stats": {
+    "documents": 11,
+    "pages": 658,
+    "chunks": 660,
+    "empty_pages": 0,
+    "low_body_text_pages": 112,
+    "flagged_pages": 658,
+    "max_chunk_tokens": 345
+  },
+  "gold_status": "not_supplied",
+  "manual_review_status": "pending",
+  "review_sample_size": 20
+}

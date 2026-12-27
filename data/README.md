@@ -1,6 +1,6 @@
-# Dataset layout (private by default)
+# Local dataset layout
 
-Do not commit actual lecture PDFs, personal audio, transcripts, test labels or restricted material. Share authorized data separately through a team-controlled private channel. Git tracks directories via `.gitkeep`. Review licensing before explicitly tracking any data.
+The published snapshot lives in [experiments](../experiments/), [materials](../materials/) and [results](../results/). Follow the [run guide](../docs/RUN_VI.md) to restore the working paths. Keep new recordings, personal chats, databases and local runs separate from those reviewed files.
 
 | File to be produced | Owner |
 |---|---|

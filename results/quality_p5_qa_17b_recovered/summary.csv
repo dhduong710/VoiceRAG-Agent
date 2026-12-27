@@ -1,0 +1,10 @@
+arm,category,n,ok,route_match,action_match,citation_membership
+B1_original,document_answerable,144,144,14,125,144
+B1_original,document_unanswerable,36,36,8,8,36
+B1_original,general,24,24,20,21,24
+B2_asr_upgrade,document_answerable,144,144,25,121,144
+B2_asr_upgrade,document_unanswerable,36,36,10,9,36
+B2_asr_upgrade,general,24,24,20,22,24
+B3_contextual,document_answerable,144,144,43,120,144
+B3_contextual,document_unanswerable,36,36,16,15,36
+B3_contextual,general,24,24,18,21,24

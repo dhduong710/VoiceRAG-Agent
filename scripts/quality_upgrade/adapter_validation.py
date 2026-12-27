@@ -22,7 +22,11 @@ def main():
     for path in (a.questions,a.audio,a.primary,a.config):
         if hashes.get(str(path))!=sha(path):raise ValueError(f'Prior input mismatch: {path}')
     chunks_path=s.corpus_dir/'corpus/chunks.jsonl'
-    if hashes.get(str(chunks_path))!=sha(chunks_path):raise ValueError('Prior corpus mismatch')
+    # The original run recorded an absolute corpus path on the training host.
+    suffix = '/corpus/chunks.jsonl'
+    expected = [v for k, v in hashes.items() if k.replace('\\', '/').endswith(suffix)]
+    if expected != [sha(chunks_path)]:
+        raise ValueError('Prior corpus mismatch')
     # Discard all non-train/validation records; do not consume test labels.
     qs=unique([q for q in read_jsonl(a.questions) if q['split'] in ('train','validation')],'question_id')
     train=[q for q in qs.values() if q['split']=='train']

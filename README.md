@@ -2,6 +2,8 @@
 
 VoiceRAG is a Vietnamese study assistant that runs on your computer. Ask a question by text or voice, expand a citation to check the lecture passage and page number, then follow up in the same conversation. All models run locally.
 
+[Hướng dẫn chạy bằng tiếng Việt](docs/RUN_VI.md) · [Experiment results](results/README.md) · [Report](report/VoiceRAG-Report.pdf) · [LaTeX](report/VoiceRAG-LaTeX.zip) · [Slides](presentation/VoiceRAG-Presentation.pdf) · [PowerPoint](presentation/VoiceRAG-Presentation.pptx) · [Speaker notes](presentation/VoiceRAG-Speaker-Notes-VI.pdf)
+
 ## Demo
 
 https://github.com/user-attachments/assets/9d2e69a2-e080-4c49-a9c2-a0fa93b89013
@@ -40,7 +42,7 @@ Open [localhost:8000](http://127.0.0.1:8000) and type **“Overfitting là gì?�
 | `lightweight` | Whisper small | Qwen3-1.7B | CPU |
 | `mock` | Fixed transcript | Sample answers | CPU |
 
-**Lecture index required.** Both model profiles check for a specific FAISS index at startup, even for general chat. The repository excludes the lecture PDFs and index. The launcher verifies the index contents, so a newly built index will fail that check. If you do not have access to the matching index, use the [quick start](#quick-start) to explore the interface.
+**The lecture index is included.** Both inference profiles install and verify the [660-passage FAISS index](experiments/lecture-index.zip) built from [11 lecture PDFs](materials/). Setup downloads the selected model weights. No separate index transfer or re-embedding step is needed.
 
 <details>
 <summary><strong>Set up a CPU or GPU profile</strong></summary>
@@ -51,16 +53,9 @@ From the repository root, install the build tools, select a profile and download
 
 ```bash
 sudo apt update
-sudo apt install -y build-essential cmake libcurl4-openssl-dev ffmpeg
+sudo apt install -y python3-dev python3-venv build-essential cmake libcurl4-openssl-dev ffmpeg
 profile=quality-gpu   # Use lightweight for CPU inference
 bash scripts/team_release/setup.sh "$profile" --install-deps
-```
-
-If the matching index is already in `artifacts/indexes/corpus_v1-m3-v1/`, skip the import. Otherwise, use an authorized copy of the index bundle and replace the example path below.
-
-```bash
-.venv/bin/python scripts/team_release/assets.py import-index \
-  /path/to/VoiceRAG-team-index.zip --authorized-team-share
 ```
 
 Set `LLAMA_SERVER` to the path of a compatible `llama-server` executable, or build the llama.cpp revision used for the demo. Run these commands in the same shell so the profile selection carries over.
@@ -95,10 +90,19 @@ The [voice evaluation](docs/quality_upgrade/P5.md) compared two configurations o
 | Metric | Whisper small + Qwen3-1.7B | Whisper Turbo with hotwords + Qwen3-4B |
 | --- | ---: | ---: |
 | Word error rate ↓ | 39.14% | 18.64% |
-| Annotated passage in the top 5 results ↑ | 32.64% | 67.36% |
+| Hit@5 with forced retrieval ↑ | 32.64% | 67.36% |
 | Strict answer correctness ↑ | 1.79% | 38.10% |
 
 The evaluation used two speakers, clean recordings and synthetic noise. Each answerable question had one annotated passage. The model and routing policy changed together, so these results describe the full configurations. Check the cited passage before relying on an answer.
+
+For the final configuration, forced retrieval found the annotated passage in **97 of 144** answerable speech cases. The router skipped search in **65 of those 97** cases. This gap explains why better transcripts alone did not guarantee grounded answers. Strict correctness uses 168 cases, including general questions.
+
+Browse [P1–P5 results and predictions](results/README.md) or [rerun the P5 evaluation](docs/quality_upgrade/P5.md). After installing either model profile, the following commands reproduce the report diagnostics and the six CPU adapter trials.
+
+```bash
+.venv/bin/python report/analysis.py
+bash scripts/team_release/train_adapter.sh
+```
 
 ## Local data
 

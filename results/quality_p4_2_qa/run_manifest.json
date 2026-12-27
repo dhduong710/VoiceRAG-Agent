@@ -1,0 +1,45 @@
+{
+  "protocol": "p4_2_fixed_route_v1",
+  "model_aliases": [
+    "qwen3-4b-instruct-2507"
+  ],
+  "config_hashes": {
+    "configs/quality_upgrade/llm_4b.yaml": "f992f9e6122850a82a5ed6f871a8b63809aa6ffc6ed52b11da1442eb83d4275e",
+    "configs/quality_upgrade/llm_4b_quality.yaml": "d3e9eeb8a2d7bbdee29107ed88d8c89d8e18e934960f7c2167d78ab257a1bb0d",
+    "evaluation/qa/general_pilot_v1.json": "901575e867f753ec0d1fa9b0896b448f08a4b5781262d1b059e57eebb9787f6b",
+    "evaluation/qa/document_pilot_v1.json": "6d39b04cb8f6f81aa33bbceeb5d5364ac09612675097c2cc9f79fa83b13a04ad",
+    "evaluation/qa/memory_pilot_v1.json": "54756bb0b8650819777dd6cf54f20301841c1d99e5fdb8017feb5aa6fe15d77d",
+    "evaluation/qa/service_pilot_v1.json": "3bd5503d01c505ef3a23d5d4746b7fe1dcf1bebece47e4de9fb0703b72180d6e"
+  },
+  "configs": {
+    "old": {
+      "base_url": "http://127.0.0.1:8080",
+      "model_alias": "qwen3-4b-instruct-2507",
+      "max_tokens": 256,
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 1.5,
+      "seed": 42,
+      "timeout_s": 120,
+      "enable_thinking": false
+    },
+    "quality": {
+      "base_url": "http://127.0.0.1:8080",
+      "model_alias": "qwen3-4b-instruct-2507",
+      "max_tokens": 256,
+      "temperature": 0.2,
+      "top_p": 0.8,
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 0.0,
+      "seed": 42,
+      "timeout_s": 120,
+      "enable_thinking": false
+    }
+  },
+  "seed": 2025,
+  "n_cases": 40,
+  "note": "Fixed explicit route; general and memory fixtures intentionally use General QA. Prompt + decoding bundle, no causal isolation. Human/AI review needed."
+}

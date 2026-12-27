@@ -1,0 +1,7 @@
+arm,category,n,ok,route_match,action_match,citation_membership
+B0_clean,document_answerable,24,24,10,21,24
+B0_clean,document_unanswerable,6,6,5,4,6
+B0_clean,general,12,12,11,12,12
+B4_final,document_answerable,144,144,53,87,144
+B4_final,document_unanswerable,36,36,17,17,36
+B4_final,general,24,24,21,23,24

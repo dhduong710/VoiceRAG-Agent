@@ -1,0 +1,11 @@
+{
+  "device_label": "gpu",
+  "repeats": 1,
+  "order_seed": 2025,
+  "profiles": [
+    "baseline_v1",
+    "general_v2"
+  ],
+  "warmups": 2,
+  "note": "Development pilot; operator device label, fixed generation config; no accuracy claim until review."
+}

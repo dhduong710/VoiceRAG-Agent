@@ -1,0 +1,26 @@
+{
+  "input_manifest": "/home/duong/VoiceRAG-Agent/runtime/quality_p5/audio/asr_manifest.csv",
+  "input_manifest_sha256": "38a32d9055142ab887bbde0533f2422d50cd2d62e16fe2fbad23fca9825d4c97",
+  "split": "test",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.3",
+    "numpy": "2.2.6",
+    "jiwer": "4.0.0"
+  },
+  "python": "3.10.12",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "processor": "x86_64",
+  "config": {
+    "model": "small",
+    "device": "cuda",
+    "compute_type": "int8_float16",
+    "language": "vi",
+    "beam_size": 5,
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "hotwords": null
+  },
+  "samples": 204,
+  "warmup_audio_id": "P5G003_P5S01",
+  "warmup_elapsed_ms": 4439.812
+}

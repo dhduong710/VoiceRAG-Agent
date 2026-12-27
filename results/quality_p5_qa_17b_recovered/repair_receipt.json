@@ -1,0 +1,40 @@
+{
+  "original_manifest_sha256": "a86afa130b9e9afb24e7b090be3fbe4686841148f78541d8cd7432ee5b5cce95",
+  "original_predictions_sha256": "7aa51a8f13e574390eecb69fae9e7e76cd3f0e0b545d64177d251f55652b35e3",
+  "original_success_rows": 464,
+  "original_error_rows": 148,
+  "original_failed_unique": 134,
+  "protocol": {
+    "protocol": "P5 actual routing replay",
+    "model": "17b",
+    "config": {
+      "base_url": "http://127.0.0.1:8080",
+      "model_alias": "qwen3-1.7b",
+      "max_tokens": 256,
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 1.5,
+      "seed": 42,
+      "timeout_s": 120,
+      "enable_thinking": false
+    },
+    "config_sha256": "8b49a2ddf911a6f9301399ea56bfc18bcf3b4e3d7074f19e4d1e0617e50ce61a",
+    "server_aliases": [
+      "qwen3-1.7b"
+    ],
+    "asr_inputs": {
+      "small": "ea572ecf3936ec308c5e47c9d957897d07f488a258ac51ee3af0e4400853ade8",
+      "turbo": "6e78b32352aab0d09232e8ede42a922c6caca6f3d3bd4ba4fa1d19f751fe80c9",
+      "turbo_hotwords": "9d53ee32e7a579c821a0e3483b3a334a2ac59ad9c1f6d57befa4a655c2e15346"
+    },
+    "asr_run_sha256": "bad7a39522be64e735fb3c5d59c28278692d338830bf01bae59eb8ad27fda8be",
+    "dataset_sha256": "4623ad17ffc63a0c222abc083df71c1e9d9b079f1522b3507240097195899974",
+    "audio_lock_sha256": "2901cdcf62b716f11abd42d2e4ad476ba10636b79b1a243dd5fcdcd4412f68a2",
+    "index_id": "295285d7092957c2a6c47fd20e78d11728938141cce5a6b2ccf12a865da2ece2",
+    "git_head": "bc1a16f40d091d2764d2fe0280bea6ffd9591d7e",
+    "jobs": 612,
+    "note": "No VAD/TTS; same transcript response reused within same model/policy, no latency claim; AI-assisted human-independent grading pending."
+  }
+}

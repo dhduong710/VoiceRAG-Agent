@@ -1,0 +1,90 @@
+% Compile with XeLaTeX until references and the table of contents stabilize.
+\documentclass[11pt,a4paper,oneside]{article}
+\usepackage[margin=27mm,top=25mm,bottom=26mm,footskip=12mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf,Ligatures=TeX]
+\setmonofont{lmmono10-regular.otf}[Scale=0.90]
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx}
+\usepackage[unicode,hidelinks,linktoc=all,bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=1,pdfdisplaydoctitle=true]{hyperref}
+\hypersetup{pdftitle={VoiceRAG-Agent | Evidence Retrieval and Routing for Vietnamese Spoken Question Answering},
+pdfauthor={Dang Hoang Duong, Ha Tuan Bao, Giang Thanh Binh, Nguyen Anh Duc, Nguyen Vu Anh Khoa, Vo Chien Huy},
+pdfsubject={IT3320E Introduction to Deep Learning, HUST}}
+\graphicspath{{figures/}}
+\setlength\parindent{1.4em}
+\setlength\parskip{0pt plus .4pt}
+\setlength\emergencystretch{1.7em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\renewcommand\arraystretch{1.14}
+\setlength\tabcolsep{5pt}
+\setlength\intextsep{12pt plus 2pt minus 2pt}
+\setlength\textfloatsep{15pt plus 2pt minus 2pt}
+\setlength\floatsep{14pt}
+\renewcommand{\topfraction}{.92}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\linespread{1.055}
+\clubpenalty=9000
+\widowpenalty=9000
+\raggedbottom
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-14pt plus -3pt minus -1pt}{6pt}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-11pt plus -2pt minus -1pt}{4pt}{\normalfont\large\bfseries}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{1.7em}{2.7em}}
+\long\def\@makecaption#1#2{\vskip\abovecaptionskip\small
+ \noindent\textbf{#1.}\enspace #2\par\vskip\belowcaptionskip}
+\makeatother
+\renewcommand{\thetable}{\arabic{table}}
+\newcommand{\fig}[4][1]{\begin{figure}[!htbp]\centering
+\includegraphics[width=#1\linewidth]{#2.pdf}
+\caption{#3 #4}\label{fig:#2}\end{figure}}
+\newcommand{\tabcap}[2]{\begin{table}[!htbp]\setlength\abovecaptionskip{0pt}\setlength\belowcaptionskip{6pt}\caption{#2}\label{tab:#1}\centering\small}
+\newenvironment{tbl}[1]{\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}}
+\newcommand{\lead}[1]{\textbf{#1}}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\pagenumbering{gobble}
+\thispagestyle{empty}
+\pdfbookmark[1]{Project report}{cover}
+\begin{center}
+{\large\bfseries HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY\par}
+\vspace{4pt}
+{\normalsize\bfseries SCHOOL OF INFORMATION AND COMMUNICATION TECHNOLOGY\par}
+\vspace{5mm}\hrule height .6pt
+\vspace{20mm}
+{\Large\bfseries PROJECT REPORT\par}
+\vspace{3mm}
+{\large IT3320E --- Introduction to Deep Learning\par}
+\vspace{20mm}
+{\fontsize{31}{36}\selectfont\bfseries VoiceRAG-Agent\par}
+\vspace{5mm}
+{\LARGE\bfseries Evidence Retrieval and Routing for\\[3pt]Vietnamese Spoken Question Answering\par}
+\vspace{5mm}
+{\large\itshape A Study of Deep Learning Lecture Materials\par}
+\vspace{20mm}
+{\large\renewcommand\arraystretch{1.32}
+\begin{tabular*}{.75\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+\textbf{Team member} & \textbf{Student ID}\\
+\midrule
+Dang Hoang Duong & 20235922\\
+Ha Tuan Bao & 20235897\\
+Giang Thanh Binh & 20235898\\
+Nguyen Anh Duc & 20235913\\
+Nguyen Vu Anh Khoa & 20235957\\
+Vo Chien Huy & 20215208\\
+\bottomrule
+\end{tabular*}}
+\vfill
+{\large Hanoi, December 2026}
+\end{center}
+\clearpage\pagenumbering{roman}\pagestyle{plain}
+\pdfbookmark[1]{Contents}{contents}
+{\linespread{.965}\selectfont\tableofcontents}
+\clearpage\pagenumbering{arabic}
+\input{paper}
+\input{results}
+\input{references}
+\input{appendix}
+\end{document}

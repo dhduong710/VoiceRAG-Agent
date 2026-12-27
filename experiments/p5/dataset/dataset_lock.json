@@ -1,0 +1,32 @@
+{
+  "protocol": "P5_candidate_v1",
+  "status": "AI-assisted annotations, not independently approved",
+  "corpus_hash": "c6f1a207af795948bd95db57acfe7817191f8b7b7d0d9cf72cf5a0f644f5c475",
+  "index_id": "295285d7092957c2a6c47fd20e78d11728938141cce5a6b2ccf12a865da2ece2",
+  "counts": {
+    "document": 30,
+    "answerable_document": 24,
+    "unanswerable_document": 6,
+    "general": 12,
+    "speakers": 2,
+    "raw": 84,
+    "document_conditions": 180,
+    "general_conditions": 24
+  },
+  "source_files": {
+    "runtime/tv4_step6c/reviewer_private/questions_candidate.jsonl": "efbf1f78f62d7d202bf4274a0db7dc15c1eb2db3202fb8bf0f9c332b42ab4f82",
+    "data/corpus/builds/corpus_v1-m2-candidate/corpus/chunks.jsonl": "e26ed4bfae1fa55c2ad415346f1f52b8d5f43f9adc4b83b5b60c3aafd2084fce",
+    "data/corpus/builds/corpus_v1-m2-candidate/corpus/documents.jsonl": "660e79957e904c3cb86bd885433865411a0c188e190ae9f67f314dbe02826752",
+    "data/corpus/builds/corpus_v1-m2-candidate/manifest.json": "b095571c51b614ca535c3772668da22a55712afc24a932e7864ca0668e57039b",
+    "artifacts/indexes/corpus_v1-m3-v1/mapping.jsonl": "378972b55e30494ee7a5243dc95700ad96ac46fadca13eff1bb688afb6407abd",
+    "artifacts/indexes/corpus_v1-m3-v1/manifest.json": "9c9f14c8eba7b7df98f5898718df89cc21346bb0475b85bf17ceaf0a8bde0b27"
+  },
+  "index_sha256": "c2abb7da33d84549b7876971f82f73611748e069e70613960c5726cfde46a944",
+  "dataset_files": {
+    "P5S02_recording.txt": "3913cce7269d0f50c222d59e7d5e07b7f2328fe9835d846a66ea75452b958ad1",
+    "recording_plan.csv": "1f0d8777c8d54be8028679f6664abedcdfb6a0cc8296b735151827df7b3474a5",
+    "P5S01_recording.txt": "1f21533b2ea85ccae66d7b89dfbd3ecd04e64d99483de0745bda41369749df14",
+    "questions.jsonl": "d59f702bdfe34d77c7f44767552a2fef5fda4f1393b30b2a11562395f8b0ce63"
+  },
+  "note": "Fixed fresh questions, no new corpus, no post-result tuning; overlap in course topics intentional. Positive labels sufficient annotated evidence, not exhaustive."
+}

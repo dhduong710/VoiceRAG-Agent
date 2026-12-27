@@ -24,4 +24,4 @@ if [[ "$option" == --install-deps ]]; then
 fi
 "$py" -m pip check
 "$py" scripts/team_release/assets.py models "$profile"
-echo 'Setup completed. For real profiles import the authorized RAG index, then run doctor.'
+echo "Setup complete. Start with: bash scripts/team_release/run.sh $profile"

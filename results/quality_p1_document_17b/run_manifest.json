@@ -1,0 +1,18 @@
+{
+  "arms": [
+    "general_control",
+    "document"
+  ],
+  "repeats": 1,
+  "order_seed": 2025,
+  "general_profile": "baseline_v1",
+  "document_profile": "document_v1",
+  "policy": {
+    "context_size": 4096,
+    "max_history_turns": 6,
+    "safety_tokens": 128
+  },
+  "synthetic_fixed_evidence": true,
+  "warmups": 2,
+  "note": "Entire document path vs general control; no retrieval/ASR or isolated prompt claim."
+}

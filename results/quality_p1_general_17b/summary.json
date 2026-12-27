@@ -1,0 +1,22 @@
+{
+  "baseline_v1": {
+    "attempts": 16,
+    "success": 16,
+    "errors": 0,
+    "length_stops": 0,
+    "p50_ms_success_only": 783.5031615013577,
+    "p95_ms_success_only": 1760.169164997933,
+    "mean_effective_tokens_s": 112.682026924289,
+    "mean_prompt_tokens": 76
+  },
+  "general_v2": {
+    "attempts": 16,
+    "success": 16,
+    "errors": 0,
+    "length_stops": 2,
+    "p50_ms_success_only": 1435.7030950013723,
+    "p95_ms_success_only": 2473.3427169994684,
+    "mean_effective_tokens_s": 112.11740605446269,
+    "mean_prompt_tokens": 285
+  }
+}

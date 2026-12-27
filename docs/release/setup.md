@@ -27,22 +27,12 @@ print('CTranslate2 CUDA devices:', ctranslate2.get_cuda_device_count())
 PY
 ```
 
-## 2. Models and private data
+## 2. Models and evaluation inputs
 
-Skip downloads for the already working machine. For a new installation:
+For the current application follow the [installation guide](../RUN_VI.md) or [README](../../README.md#running-the-models-locally). The remaining steps describe the earlier development launcher. Use `bash scripts/team_release/setup.sh lightweight --install-deps` for the original 1.7B model. Set `LLAMA_SERVER` to the compiled binary. To populate the historical data paths, run the following command after setup.
 
 ```bash
-python scripts/setup_models.py
-python scripts/smoke_rag_m1.py --download-model
-```
-
-The model manifest lists model identities and available hashes. The release LLM launcher verifies the GGUF hash before launch. Prepare a compatible CUDA llama-server executable separately; set `LLAMA_SERVER` to its path. `LLAMA_GPU_LAYERS=0` is an optional CPU LLM launch, not the measured GPU deployment profile.
-
-Obtain the authorized original TV3 bundle from the team. Keep the paths and checksums unchanged:
-
-```text
-data/corpus/builds/corpus_v1-m2-candidate/
-artifacts/indexes/corpus_v1-m3-v1/
+.venv/bin/python scripts/team_release/restore_experiments.py
 ```
 
 The reference corpus has 11 documents, 658 pages and 660 chunks. The index contains 660 384-dimensional normalized E5 vectors. `configs/rag.yaml` binds the original corpus hash. Check readiness:

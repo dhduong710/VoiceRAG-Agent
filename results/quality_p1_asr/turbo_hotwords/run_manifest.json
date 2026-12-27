@@ -1,0 +1,26 @@
+{
+  "input_manifest": "/home/duong/VoiceRAG-Agent/runtime/tv4_human/validation/asr_manifest.csv",
+  "input_manifest_sha256": "0986b8cfe84b3b11cdc6587e02a089509e8c563cc8edc22cbb686e3ef495ae01",
+  "split": "validation",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.3",
+    "numpy": "2.2.6",
+    "jiwer": "4.0.0"
+  },
+  "python": "3.10.12",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "processor": "x86_64",
+  "config": {
+    "model": "pyannoteAI/faster-whisper-large-v3-turbo",
+    "device": "cuda",
+    "compute_type": "int8_float16",
+    "language": "vi",
+    "beam_size": 5,
+    "revision": "c1c5edf3241dd6ed64c5957d08fb0652452c10a7",
+    "hotwords": "Deep Learning, neural network, backpropagation, gradient descent, CNN, convolution, kernel, stride, padding, pooling, ResNet, ReLU, sigmoid, batch normalization, dropout, Adam, overfitting, RNN, LSTM, GRU, attention, encoder, decoder, YOLO, Faster R-CNN, U-Net, segmentation, Word2Vec, CBOW, Skip-gram, autoencoder, VAE, GAN"
+  },
+  "samples": 240,
+  "warmup_audio_id": "Q001_S001_clean",
+  "warmup_elapsed_ms": 5892.482
+}

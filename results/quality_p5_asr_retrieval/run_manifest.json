@@ -1,0 +1,18 @@
+{
+  "protocol": "P5 candidate fixed ASR/dense replay",
+  "dataset_sha256": "4623ad17ffc63a0c222abc083df71c1e9d9b079f1522b3507240097195899974",
+  "audio_lock_sha256": "2901cdcf62b716f11abd42d2e4ad476ba10636b79b1a243dd5fcdcd4412f68a2",
+  "manifest_sha256": "38a32d9055142ab887bbde0533f2422d50cd2d62e16fe2fbad23fca9825d4c97",
+  "index_id": "295285d7092957c2a6c47fd20e78d11728938141cce5a6b2ccf12a865da2ece2",
+  "config_sha256": {
+    "configs/asr_small_interactive_cuda.yaml": "f31850f8b074bc491e0096c2aca420692c860bff189853c3277aff241274671f",
+    "configs/quality_upgrade/asr_turbo.yaml": "44c08069d0c27496a733817138baca174292820c2e2afb6075be9495547272a5",
+    "configs/quality_upgrade/asr_turbo_hotwords.yaml": "3174e6a326f593aa823ce4e5db4a5138ef2424cb5f81e5aac101aa77fdfe8097",
+    "configs/rag.yaml": "d0cd3228af90f68b8e741aa4b05741489fe32db4842126e5a1b74d0f14fc948f"
+  },
+  "counts": {
+    "audio": 204,
+    "asr_arms": 3
+  },
+  "note": "Fresh audio benchmark, not VAD/E2E; gold provisional, no selection on these data."
+}

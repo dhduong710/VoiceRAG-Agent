@@ -36,3 +36,21 @@ def test_staged_private_content_is_blocked(tmp_path, monkeypatch):
     report = audit.audit()
     assert report['status'] == 'fail'
     assert report['violations'][0]['path'] == 'runtime/secret.json'
+
+
+def test_published_file_requires_exact_staged_blob(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    subprocess.run(['git', 'init', '-q'], check=True)
+    path = Path('experiments/p5/audio/raw/fixture.wav')
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b'approved test bytes')
+    approved = Path(audit.APPROVED)
+    approved.parent.mkdir(parents=True)
+    oid = audit.git('hash-object', str(path)).decode().strip()
+    approved.write_text(f'{oid}  {path}\n')
+    audit.git('add', str(path), str(approved))
+    assert audit.audit()['status'] == 'pass'
+    path.write_bytes(b'changed bytes')
+    audit.git('add', str(path))
+    assert audit.audit()['status'] == 'fail'
+    assert audit.reason('runtime/recording.wav', '100644', 10, published=True)

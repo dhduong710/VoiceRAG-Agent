@@ -1,4 +1,4 @@
-"""Pinned model preparation and authorized team-only RAG bundle transfer."""
+"""Prepare pinned models and validate the bundled lecture index."""
 import argparse
 import hashlib
 import json
@@ -43,7 +43,7 @@ def verify_index(path):
 
 def export_index(out, *, authorized=False):
     if not authorized:
-        raise ValueError('Only export lecture-derived data if authorized for private team sharing')
+        raise ValueError('Only export an authorized index')
     verify_index(INDEX)
     with zipfile.ZipFile(out, 'x', compression=zipfile.ZIP_DEFLATED) as z:
         for name in NAMES:
@@ -52,7 +52,7 @@ def export_index(out, *, authorized=False):
 
 def import_index(bundle, *, authorized=False):
     if not authorized:
-        raise ValueError('Only import an authorized team bundle')
+        raise ValueError('Only import an authorized index bundle')
     INDEX.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=INDEX.parent) as tmp:
         stage = Path(tmp)/'index'; stage.mkdir()
@@ -72,6 +72,13 @@ def import_index(bundle, *, authorized=False):
             stage.rename(INDEX)
 
 
+def ensure_index():
+    """Install only into an absent directory. Never silently repair a changed index."""
+    if not INDEX.exists():
+        import_index(ROOT/'experiments/lecture-index.zip', authorized=True)
+    return verify_index(INDEX)
+
+
 def model_location(profile):
     info = QWEN4 if profile == 'quality-gpu' else QWEN17
     dest = Path('models/llm/quality_upgrade') if profile == 'quality-gpu' else Path('models/llm')
@@ -81,6 +88,7 @@ def model_location(profile):
 def prepare_models(profile):
     if profile == 'mock':
         print('Mock does not download model weights'); return
+    ensure_index()
     from huggingface_hub import hf_hub_download, snapshot_download
     from faster_whisper import download_model
     from voicerag.tts.voices import download_voice
@@ -124,7 +132,7 @@ def doctor(profile):
     info, dest = model_location(profile)
     if sha(dest/info['filename']) != info['sha256']:
         raise ValueError('GGUF mismatch')
-    verify_index(INDEX)
+    ensure_index()
     from voicerag.rag.service import RAGService
     from voicerag.rag.config import load_settings
     report = RAGService(load_settings(ROOT/'configs/rag.yaml')).readiness(warm_model=True)
@@ -141,12 +149,14 @@ def main():
     os.chdir(ROOT)
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest='cmd', required=True)
+    sub.add_parser('index')
     for cmd in ('models', 'doctor'):
         sub.add_parser(cmd).add_argument('profile', choices=PROFILES)
     for cmd in ('export-index','import-index'):
         a = sub.add_parser(cmd); a.add_argument('bundle', type=Path); a.add_argument('--authorized-team-share', action='store_true')
     args = p.parse_args()
-    if args.cmd == 'models': prepare_models(args.profile)
+    if args.cmd == 'index': print('Verified index:', ensure_index()['index_id'])
+    elif args.cmd == 'models': prepare_models(args.profile)
     elif args.cmd == 'doctor': doctor(args.profile)
     elif args.cmd == 'export-index': export_index(args.bundle, authorized=args.authorized_team_share)
     else: import_index(args.bundle, authorized=args.authorized_team_share)

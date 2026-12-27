@@ -1,0 +1,189 @@
+{
+  "profile": "baseline",
+  "status": "pass",
+  "protocol": "quality_p4_1_v1",
+  "samples": [
+    {
+      "audio_id": "Q019_S001_clean",
+      "sha256": "85b1044a9cfd3604f3cec6e32d8d3a2fdb0a1575b44bfde503741505aab076bb",
+      "reference": "Zero padding trong convolution là gì?",
+      "condition": "clean-original",
+      "audio_ms": 3392.0
+    },
+    {
+      "audio_id": "Q001_S001_clean",
+      "sha256": "9289b9b33ca01e3908199adbe552efcfd6e970a5b5b88c7a5009e4d5b0d11d14",
+      "reference": "Deep Learning học đặc trưng từ dữ liệu như thế nào?",
+      "condition": "clean-original",
+      "audio_ms": 4040.0
+    },
+    {
+      "audio_id": "Q006_S001_clean_noise20",
+      "sha256": "7e24c9bf54a315dd0dec615bf844cf50a7d61309c9ea79c9279d86a69e90f762",
+      "reference": "Miền giá trị của sigmoid là gì?",
+      "condition": "noisy-light",
+      "audio_ms": 2989.3125
+    },
+    {
+      "audio_id": "Q027_S001_clean",
+      "sha256": "5f6eb63a62d862b4e5d56fdab672728154da86aa93893ee58e1c9b40c85ba331",
+      "reference": "Với ảnh 7x7, kernel 3x3 và stride 1, thêm padding 1 làm thay đổi kích thước output ra sao?",
+      "condition": "clean-original",
+      "audio_ms": 6469.3125
+    },
+    {
+      "audio_id": "Q061_S001_clean_noise10",
+      "sha256": "5d6b5575a698613a99cc37ad3e6ae93cf9073d709d7678439c78ef2641991021",
+      "reference": "Vì sao dropout có thể giảm overfitting và cần xử lý khác ở test?",
+      "condition": "noisy-hard",
+      "audio_ms": 4192.0
+    },
+    {
+      "audio_id": "Q149_S001_clean",
+      "sha256": "5c8902b1a5704068ea87bccfc6a0ac7e42e17a95396ad69f6d3d9fe0e29c8e29",
+      "reference": "Autoencoder học biểu diễn đặc trưng bằng kiểu học nào?",
+      "condition": "clean-original",
+      "audio_ms": 3200.0
+    },
+    {
+      "audio_id": "Q149_S001_clean_noise20",
+      "sha256": "93a08617c980d4e70719a7cf741281bd4a4b171b08370648d9b703272c41df0a",
+      "reference": "Autoencoder học biểu diễn đặc trưng bằng kiểu học nào?",
+      "condition": "noisy-light",
+      "audio_ms": 3200.0
+    }
+  ],
+  "repeats": 2,
+  "manifest_sha256": "0986b8cfe84b3b11cdc6587e02a089509e8c563cc8edc22cbb686e3ef495ae01",
+  "asr_config": {
+    "backend": "faster-whisper",
+    "model": "small",
+    "device": "cuda",
+    "compute_type": "int8_float16",
+    "language": "vi",
+    "beam_size": 5,
+    "revision": "536b0662742c02347bc0e980a01041f333bce120"
+  },
+  "llm_config": {
+    "backend": "llama.cpp",
+    "model": "Qwen3-1.7B",
+    "quantization": "Q4_K_M",
+    "model_path": "models/llm/Qwen3-1.7B-Q4_K_M.gguf",
+    "base_url": "http://127.0.0.1:8080",
+    "model_alias": "qwen3-1.7b",
+    "context_size": 4096,
+    "max_tokens": 256,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "min_p": 0.0,
+    "presence_penalty": 1.5,
+    "seed": 42,
+    "timeout_s": 120,
+    "enable_thinking": false
+  },
+  "requested_gpu_layers": 99,
+  "config_hashes": {
+    "configs/asr_small_interactive_cuda.yaml": "f31850f8b074bc491e0096c2aca420692c860bff189853c3277aff241274671f",
+    "configs/llm.yaml": "8b49a2ddf911a6f9301399ea56bfc18bcf3b4e3d7074f19e4d1e0617e50ce61a",
+    "configs/rag.yaml": "d0cd3228af90f68b8e741aa4b05741489fe32db4842126e5a1b74d0f14fc948f",
+    "configs/app.yaml": "57e6b31d5b3d1c0a9955bdb8b71ede5e77e50bc129a46d4c975d65c9ece73424"
+  },
+  "gpu_baseline": {
+    "total_mib": 6144,
+    "used_mib": 1689,
+    "free_mib": 4306
+  },
+  "note": "Whole WAV / end_input to first audio event; simulated ACK, not microphone-to-speaker. No accuracy claim.",
+  "server_models": [
+    "qwen3-1.7b"
+  ],
+  "warmup": {
+    "status": "completed",
+    "transcript": "Zero batting trong convolution là gì?",
+    "route": "document",
+    "answer_text": "Zero batting là một kỹ thuật trong convolution để giảm số lượng lớp (block depth) bằng cách sử dụng một conv 1x1 để giảm kích thước feature map.",
+    "errors": [],
+    "chunks": 1,
+    "first_audio_ms": 2212.774,
+    "answer_ms": 1029.835,
+    "stage_timings_ms": {
+      "vad": 134.119,
+      "asr": 196.109,
+      "prepare_query": 0.984,
+      "retrieve": 14.418,
+      "respond": 678.961,
+      "tts": 1176.525,
+      "playback": 14.539
+    },
+    "completed_ms": 2221.511,
+    "pass": true
+  },
+  "interrupt": {
+    "status": "interrupted",
+    "transcript": "Zero batting trong convolution là gì?",
+    "route": "document",
+    "answer_text": "Zero batting là một lớp lọc nhỏ dùng để giảm số lượng tham số trong mạng CNN bằng cách sử dụng 1x1 convolution để giảm độ sâu.",
+    "errors": [],
+    "chunks": 1,
+    "first_audio_ms": 1089.134,
+    "answer_ms": 837.98,
+    "stage_timings_ms": {
+      "vad": 107.979,
+      "asr": 217.346,
+      "prepare_query": 0.656,
+      "retrieve": 17.46,
+      "respond": 490.134,
+      "tts": 247.236,
+      "playback": 6.868
+    },
+    "completed_ms": 1103.84,
+    "pass": true
+  },
+  "recovery": {
+    "status": "completed",
+    "transcript": "Zero batting trong convolution là gì?",
+    "route": "document",
+    "answer_text": "Zero batting là một lớp lọc nhỏ dùng để giảm số lượng tham số trong mạng CNN bằng cách sử dụng 1x1 convolution để giảm độ sâu.",
+    "errors": [],
+    "chunks": 1,
+    "first_audio_ms": 1030.556,
+    "answer_ms": 790.731,
+    "stage_timings_ms": {
+      "vad": 110.093,
+      "asr": 210.722,
+      "prepare_query": 0.63,
+      "retrieve": 14.759,
+      "respond": 442.138,
+      "tts": 235.088,
+      "playback": 12.001
+    },
+    "completed_ms": 1038.341,
+    "pass": true
+  },
+  "summary": {
+    "expected": 12,
+    "passed": 12,
+    "failed": 0,
+    "first_audio_ms": {
+      "p50": 1903.657,
+      "p95": 3730.5
+    },
+    "answer_ms": {
+      "p50": 1293.056,
+      "p95": 2774.774
+    },
+    "completed_ms": {
+      "p50": 1924.937,
+      "p95": 3768.623
+    },
+    "asr_ms": {
+      "p50": 312.483,
+      "p95": 404.526
+    }
+  },
+  "wer": 0.39436619718309857,
+  "gpu_sample_count": 66,
+  "gpu_peak_sampled_mib": 2206,
+  "gpu_min_free_sampled_mib": 3789
+}

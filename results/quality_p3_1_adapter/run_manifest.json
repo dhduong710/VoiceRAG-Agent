@@ -1,0 +1,89 @@
+{
+  "status": "complete",
+  "scope": "historical validation only; candidate gold; no test claims",
+  "inputs_sha256": {
+    "runtime/tv4_step6c/reviewer_private/questions_candidate.jsonl": "efbf1f78f62d7d202bf4274a0db7dc15c1eb2db3202fb8bf0f9c332b42ab4f82",
+    "runtime/tv4_human/validation/asr_manifest.csv": "0986b8cfe84b3b11cdc6587e02a089509e8c563cc8edc22cbb686e3ef495ae01",
+    "artifacts/runs/quality_p1_asr/turbo_hotwords/asr_outputs.jsonl": "cb558577b7c2fdd5dfd1f784f1b144ef9795ae217486b2711f7eddd7b48d9084",
+    "configs/rag.yaml": "d0cd3228af90f68b8e741aa4b05741489fe32db4842126e5a1b74d0f14fc948f",
+    "/home/duong/VoiceRAG-Agent/data/corpus/builds/corpus_v1-m2-candidate/corpus/chunks.jsonl": "e26ed4bfae1fa55c2ad415346f1f52b8d5f43f9adc4b83b5b60c3aafd2084fce",
+    "artifacts/runs/quality_p2_2_repair/run_manifest.json": "d92372f75ca0baea321c55877a5cd691c54e1f60c08eda4daaea889cee85bd6f",
+    "artifacts/runs/quality_p2_2_repair/predictions.jsonl": "af3bd7fadfb194debdbf60fc4598a3ef6a99b28d9059f6872782b02d54de5f6b",
+    "/home/duong/VoiceRAG-Agent/scripts/quality_upgrade/adapter_validation.py": "05c89e567b41c1e27166ce300ca9fc5209f88dc8d1c2a80c19d48fc27a0ee360",
+    "/home/duong/VoiceRAG-Agent/scripts/quality_upgrade/adapter_core.py": "2ac5865ecb49bdf878e217fd3f5a87efd74baa30e7003e9891c66e07cbe3297a"
+  },
+  "rag": {
+    "loaded": true,
+    "index_load_ms": 161.914569001965,
+    "model_load_ms": 4268.21466399997,
+    "last_timings": {},
+    "index_id": "295285d7092957c2a6c47fd20e78d11728938141cce5a6b2ccf12a865da2ece2",
+    "corpus_status": "candidate_not_frozen",
+    "rows": 660,
+    "state": "ready",
+    "model_checked": true,
+    "device": "cpu",
+    "elapsed_ms": 4454.4660940009635,
+    "dimension": 384,
+    "embedding": {
+      "implementation": "sentence_transformers_e5_v1",
+      "model_id": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "dimension": 384,
+      "device": "cpu",
+      "max_input_tokens": 512,
+      "query_prefix": "query: ",
+      "passage_prefix": "passage: ",
+      "normalized": true,
+      "dtype": "float32",
+      "weight_loading": "safetensors_pread_meta_v1",
+      "snapshot_sha256": {
+        "model.safetensors": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+        "config.json": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959",
+        "modules.json": "c6e29747481e8b5dd2b58401966aeac910de39092f90cda9a704b1545f902b04",
+        "1_Pooling/config.json": "987f7a67a38fa564c849bb5d277c52ab9088a84368fc0be31a354125aebb12a0",
+        "sentence_bert_config.json": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529",
+        "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+        "special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7",
+        "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+        "tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+      },
+      "versions": {
+        "torch": "2.11.0+cpu",
+        "sentence-transformers": "5.1.2",
+        "transformers": "4.55.4",
+        "numpy": "2.2.6",
+        "safetensors": "0.8.0"
+      }
+    }
+  },
+  "train_answerable": 80,
+  "train_rows": 320,
+  "distinct_train_queries": 312,
+  "variants_changed": 232,
+  "validation_audio": 240,
+  "predictions": 3600,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "epochs": 12,
+  "batch": 16,
+  "lr": 0.001,
+  "temperature": 0.05,
+  "anchor": 1.0,
+  "augmentation_seed": 2025,
+  "trainable_params": 24992,
+  "negatives": "all non-gold indexed passages, weak negatives; may include unlabeled evidence",
+  "noise": "synthetic text proxies only; no train ASR audio",
+  "checkpoint_sha256": {
+    "clean_adapter_s44.pt": "6b12890d3aeb871711001cdbf04e9fb9ed3805d4eb01a0f3d57fa013a077106f",
+    "noisy_adapter_s42.pt": "829e08555aea7eec5e53bab495651381640547a2c52ac414525564a92bb6e3b5",
+    "clean_adapter_s43.pt": "83b8d975f514bb89d5c86c5390d05209338185647ea3b72b837767f27ebafbb2",
+    "clean_adapter_s42.pt": "0666a4329a4cbcc674af57cee5ae7555ebd0d06d782c6035305e5081ea364692",
+    "noisy_adapter_s44.pt": "dd514b9cfa8df598f44731a2f9921e7ea4f0c0312b6aa051fdd5aa0aa3f4d929",
+    "noisy_adapter_s43.pt": "7fbce82faa95d2d4067dd0a3d3a785c8a5c2d68140d625903768f3e0bba40dfd"
+  },
+  "torch_version": "2.11.0+cpu"
+}

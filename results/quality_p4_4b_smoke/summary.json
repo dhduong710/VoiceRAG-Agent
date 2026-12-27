@@ -1,0 +1,24 @@
+{
+  "mode": "real",
+  "asr_config": "configs/quality_upgrade/asr_turbo_hotwords.yaml",
+  "wav": "runtime/tv4_human/validation/raw/Q001_S001_clean.wav",
+  "checks": {
+    "text_document_request": true,
+    "voice_and_shared_history": true,
+    "interrupt_before_ack": true,
+    "recovery": true
+  },
+  "note": "Immediate playback ACK; no real browser playback, no automatic barge-in or semantic accuracy claim.",
+  "server_models": [
+    "qwen3-4b-instruct-2507"
+  ],
+  "quality_policy": true,
+  "tts_quality": true,
+  "config_hashes": {
+    "configs/quality_upgrade/asr_turbo_hotwords.yaml": "3174e6a326f593aa823ce4e5db4a5138ef2424cb5f81e5aac101aa77fdfe8097",
+    "configs/quality_upgrade/llm_4b_quality.yaml": "d3e9eeb8a2d7bbdee29107ed88d8c89d8e18e934960f7c2167d78ab257a1bb0d",
+    "configs/rag.yaml": "d0cd3228af90f68b8e741aa4b05741489fe32db4842126e5a1b74d0f14fc948f",
+    "configs/app.yaml": "57e6b31d5b3d1c0a9955bdb8b71ede5e77e50bc129a46d4c975d65c9ece73424"
+  },
+  "status": "pass"
+}

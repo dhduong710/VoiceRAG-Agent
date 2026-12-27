@@ -52,3 +52,12 @@ venv/
 /*.zip
 /*.patch
 *:Zone.Identifier
+
+# Final project files and reproducible evaluation inputs
+!/report/VoiceRAG-Report.pdf
+!/report/figures/*.pdf
+!/presentation/VoiceRAG-*.pdf
+!/materials/L*_en*.pdf
+!/experiments/p5/audio/raw/P5*.wav
+!/experiments/validation/raw/Q*.wav
+!/experiments/validation/augmented/Q*.wav

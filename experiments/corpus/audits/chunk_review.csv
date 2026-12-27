@@ -1,0 +1,187 @@
+chunk_id,doc_id,page_start,source_hash,token_count,text,review_status,reviewer,notes
+doc_dl_l01_2e2da12e818bc8cc_p0015_f857538d9e5a7147_c0001_5ea85194546d,doc_dl_l01_2e2da12e818bc8cc,15,01fb15bfcc36dff07d0b93ea1a418bd57cccb4d59068509920d9ac59ecdcdb92,28,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Activation function
+15",pending,,
+doc_dl_l01_2e2da12e818bc8cc_p0032_f857538d9e5a7147_c0001_66db8b3428fe,doc_dl_l01_2e2da12e818bc8cc,32,01fb15bfcc36dff07d0b93ea1a418bd57cccb4d59068509920d9ac59ecdcdb92,209,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+◼ The gradient of E (denoted E) is a vector
+❑ where N is the total number of weights (links) in the network
+◼ The gradient E determines the direction that causes the fastest
+increase in the error value E
+◼ Therefore, the direction that causes the fastest decrease is the
+direction opposite to the gradient of E .
+w = -.E(w);
+◼ Requirement: The action functions used in the network must have
+continuous derivatives
+Minimize Errors with Gradient
+32
+
+
+
+
+
+
+
+
+
+
+
+=
+Nw
+E
+w
+E
+w
+EE ,...,,)(
+21
+w
+Niw
+Ew
+i
+i ..1 , =
+−= ",pending,,
+doc_dl_l01_2e2da12e818bc8cc_p0034_f857538d9e5a7147_c0001_23184f8fc70f,doc_dl_l01_2e2da12e818bc8cc,34,01fb15bfcc36dff07d0b93ea1a418bd57cccb4d59068509920d9ac59ecdcdb92,29,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Back propagation algorithm
+35",pending,,
+doc_dl_l02_6c1cee7ebb13980f_p0002_f857538d9e5a7147_c0001_0446101248a1,doc_dl_l02_6c1cee7ebb13980f,2,6eefa9e1adc3b6fae9d5753e3e4c727c2529957c6fef6e57b0ee8015112826e8,43,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Outline
+• Introduction
+• CNN history
+• CNN layers
+• Common CNN architectures
+2",pending,,
+doc_dl_l02_6c1cee7ebb13980f_p0013_f857538d9e5a7147_c0001_a4f2be9eabe4,doc_dl_l02_6c1cee7ebb13980f,13,6eefa9e1adc3b6fae9d5753e3e4c727c2529957c6fef6e57b0ee8015112826e8,63,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+• In 2012, CNNs made a big splash when they won
+the ILSRC 2012 competition, far surpassing the 2nd
+method of the traditional computer vision approach.
+CNN history (3)
+13",pending,,
+doc_dl_l02_6c1cee7ebb13980f_p0019_f857538d9e5a7147_c0001_97444b0c95fc,doc_dl_l02_6c1cee7ebb13980f,19,6eefa9e1adc3b6fae9d5753e3e4c727c2529957c6fef6e57b0ee8015112826e8,54,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+…
+• Stride = 1
+• Input size 7x7, neuron size 3x3
+• Output size 5x5
+19
+Conv layer",pending,,
+doc_dl_l04_ecfd7f75c44b3ae8_p0018_f857538d9e5a7147_c0001_92747e2a8542,doc_dl_l04_ecfd7f75c44b3ae8,18,942a1a143fcd0beeb05a526da93e74d24b92f758c2fd5b46c3b213554de24b02,108,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Activation function recap
+• In practice
+- Use ReLU. Be careful with your learning rates
+- Try out Leaky ReLU / Maxout / ELU / SELU
+- To squeeze out some marginal gains
+- Don’t use sigmoid or tanh
+• Some new activation functions
+- ReLU6 = min(6, ReLU(x))
+- Swish
+- Mish
+18",pending,,
+doc_dl_l05_f2c4eb5a2c036e36_p0032_f857538d9e5a7147_c0001_58d7ce68eede,doc_dl_l05_f2c4eb5a2c036e36,32,9e7abe6388406181f9a6fa95291af515df0862899c4a0be9f75e659f1c801ffc,29,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Learning rate schedules
+32",pending,,
+doc_dl_l05_f2c4eb5a2c036e36_p0044_f857538d9e5a7147_c0001_e44225ad4ee4,doc_dl_l05_f2c4eb5a2c036e36,44,9e7abe6388406181f9a6fa95291af515df0862899c4a0be9f75e659f1c801ffc,45,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Regularization: Dropout
+• Example forward pass with a 3-layer network
+using dropout
+44",pending,,
+doc_dl_l05_f2c4eb5a2c036e36_p0059_f857538d9e5a7147_c0001_946609910e5c,doc_dl_l05_f2c4eb5a2c036e36,59,9e7abe6388406181f9a6fa95291af515df0862899c4a0be9f75e659f1c801ffc,32,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Choosing hyperparameters
+59",pending,,
+doc_dl_l06_56c470b0624c6fbc_p0029_f857538d9e5a7147_c0001_52d01a71aaa5,doc_dl_l06_56c470b0624c6fbc,29,ef6636294fc3bae857c8c99c04e403a88e7913180de5e41002eda2f49f90eef6,50,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+PyTorch: nn
+• Higher-level
+wrapper to
+work with
+neural
+networks
+• Make
+programming
+easier
+29",pending,,
+doc_dl_l07_9ab645c0ee495352_p0009_f857538d9e5a7147_c0001_698512621b4d,doc_dl_l07_9ab645c0ee495352,9,1a16e0b5c197f6704a6dd034d4e822fece50291b6089559919c6f4b8fa9dd9f3,60,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Objectives of computer vision
+• Bridges between numerically represented pixels
+with semantics
+9
+What we see What the computer sees
+Source: S. Narasimhan",pending,,
+doc_dl_l08_992905d0e54e8830_p0048_f857538d9e5a7147_c0001_4f4d66a9635b,doc_dl_l08_992905d0e54e8830,48,b28e0ac471f9c907ef243c80cf83da3c380141ea651c9ac5ab3420e9fb657bf1,83,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+GRU (2)
+49
+rt Reset Gate
+xt ht-1
+
+W
+Wf
+xt
+h’t
+𝑟𝑡 = 𝜎 𝑊𝑟
+𝑥𝑡
+ℎ𝑡−1
++ 𝑏𝑡
+ℎ𝑡′ = tanh 𝑊 𝑥𝑡
+𝑟𝑡 ⨀ ℎ𝑡−1
+ht-1
+.",pending,,
+doc_dl_l08_992905d0e54e8830_p0061_f857538d9e5a7147_c0001_65a41a0057fe,doc_dl_l08_992905d0e54e8830,61,b28e0ac471f9c907ef243c80cf83da3c380141ea651c9ac5ab3420e9fb657bf1,149,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+References
+• 1. http://cs231n.stanford.edu
+• 2.
+http://web.stanford.edu/class/cs224n/slides/c
+s224n-2020-lecture06-rnnlm.pdf
+• http://web.stanford.edu/class/cs224n/slides/c
+s224n-2020-lecture07-fancy-rnn.pdf
+• 3. Training RNNs:
+http://www.cs.toronto.edu/~rgrosse/csc321/le
+c10.pdf
+62",pending,,
+doc_dl_l09_e639671067e3d0bd_p0007_f857538d9e5a7147_c0001_70586cc71b5d,doc_dl_l09_e639671067e3d0bd,7,313116c0f7f26ae36c4df8c0297052e292afd341f959dda1798867d5b63ffb5b,48,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Rule based translation
+7
+© https://www.coroflot.com/tuyenduong/machine-translation",pending,,
+doc_dl_l10_950a7e61d8ef2abe_p0044_f857538d9e5a7147_c0001_20f93ae6cf5c,doc_dl_l10_950a7e61d8ef2abe,44,5c34eb51ba3feabeb893479d3bba85bdf1380fdcc493c9b7b51e9ec66e772e55,30,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Results
+9/19/2025 45",pending,,
+doc_dl_l11_6e90cd63b69f132b_p0022_f857538d9e5a7147_c0001_332f6ebc6272,doc_dl_l11_6e90cd63b69f132b,22,587e9d50e14110dc6fc45eb7f4efa4a8edb6d4037e3725dbec7a58a5e13c108f,120,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Representing a word by its context
+• Distributed semantics: The meaning of a word
+is determined by the words that often appear
+near it “You shall know a word by the company it keeps”
+(J. R. Firth 1957: 11)
+• When a word appears in text, its context is the
+set of words that appear next to it (in a fixed -
+size window).
+• Use different contexts of a word to build its
+meaning
+22",pending,,
+doc_dl_l11_6e90cd63b69f132b_p0048_f857538d9e5a7147_c0001_4388275c74e0,doc_dl_l11_6e90cd63b69f132b,48,587e9d50e14110dc6fc45eb7f4efa4a8edb6d4037e3725dbec7a58a5e13c108f,27,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Gensim
+48",pending,,
+doc_dl_l12_b811499ea3a3e6c5_p0018_f857538d9e5a7147_c0001_5341d1810ab1,doc_dl_l12_b811499ea3a3e6c5,18,e7c6189dd0604b5e9bd65487659e9f3d46d966cc37a5b8ac4825f1bb6a3e8fa6,64,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Decoder in VAEs
+• When decoding from the hidden state, take a
+random sample from the distribution of each
+hidden attribute to generate the input vector
+for the decoder.
+18",pending,,
+doc_dl_l12_b811499ea3a3e6c5_p0058_f857538d9e5a7147_c0001_f1863e3ac825,doc_dl_l12_b811499ea3a3e6c5,58,e7c6189dd0604b5e9bd65487659e9f3d46d966cc37a5b8ac4825f1bb6a3e8fa6,37,"TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG
+School of Information and Communication Technology
+Progressive growing of GANs (NVIDIA)
+61",pending,,

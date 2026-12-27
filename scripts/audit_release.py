@@ -17,18 +17,27 @@ BLOCKED_EXT = {'.zip', '.patch', '.pdf', '.wav', '.mp3', '.flac', '.ogg', '.sqli
 MOCK_AUDIO = {f'src/voicerag/agent/mock_{name}.ogg' for name in ('abstain','clarify','general','no_evidence','overfitting')}
 
 
-def reason(path, mode, size):
+# Exceptions are pinned to the exact reviewed Git objects, not whole directories.
+APPROVED = 'docs/release/published-files.txt'
+RELEASE_ROOTS = {'experiments', 'results', 'materials', 'report', 'presentation'}
+
+
+def reason(path, mode, size, *, published=False):
     p = PurePosixPath(path)
     if mode not in ('100644', '100755'):
         return 'unexpected Git file mode (symlink/submodule/conflict)'
     if p.parts[0] in PRIVATE_ROOTS and path not in MARKERS and not (p.name == '.gitkeep' and size == 0):
         return 'private data/model/runtime root'
-    if p.name.lower() in PRIVATE_NAMES or ':Zone.Identifier' in path:
+    if (p.name.lower() in PRIVATE_NAMES and not published) or ':Zone.Identifier' in path:
         return 'private experiment output or download metadata'
     if any(part in {'.venv','venv','__pycache__','.pytest_cache'} for part in p.parts):
         return 'local environment/cache'
     if (p.name == '.env' or p.name.startswith('.env.')) and p.name != '.env.example':
         return 'local environment secrets'
+    if published and p.parts[0] in RELEASE_ROOTS and p.suffix.lower() in {
+        '.zip', '.pdf', '.pptx', '.wav', '.jsonl',
+    } and size <= 10 * 1024 * 1024:
+        return None
     if p.suffix.lower() in BLOCKED_EXT and path not in MOCK_AUDIO:
         return 'blocked artifact extension'
     if size > 5 * 1024 * 1024:
@@ -55,9 +64,14 @@ def audit():
         for line in out.decode().splitlines():
             oid, kind, size = line.split()
             sizes[oid] = int(size)
+    approved = {}
+    if any(name == APPROVED for _, _, _, name in parsed):
+        for line in git('show', ':' + APPROVED).decode().splitlines():
+            oid, name = line.split('  ', 1)
+            approved[name] = oid
     violations = []
     for mode, oid, stage, name in parsed:
-        why = 'unmerged index entry' if stage != '0' else reason(name, mode, sizes[oid])
+        why = 'unmerged index entry' if stage != '0' else reason(name, mode, sizes[oid], published=approved.get(name) == oid)
         if why:
             violations.append({'path': name, 'reason': why})
     diff_ok = subprocess.run(['git','diff','--cached','--check'], capture_output=True).returncode == 0

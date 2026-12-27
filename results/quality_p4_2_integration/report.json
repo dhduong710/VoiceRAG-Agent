@@ -1,0 +1,190 @@
+{
+  "profile": "quality",
+  "status": "pass",
+  "protocol": "quality_p4_1_v1",
+  "samples": [
+    {
+      "audio_id": "Q019_S001_clean",
+      "sha256": "85b1044a9cfd3604f3cec6e32d8d3a2fdb0a1575b44bfde503741505aab076bb",
+      "reference": "Zero padding trong convolution là gì?",
+      "condition": "clean-original",
+      "audio_ms": 3392.0
+    },
+    {
+      "audio_id": "Q001_S001_clean",
+      "sha256": "9289b9b33ca01e3908199adbe552efcfd6e970a5b5b88c7a5009e4d5b0d11d14",
+      "reference": "Deep Learning học đặc trưng từ dữ liệu như thế nào?",
+      "condition": "clean-original",
+      "audio_ms": 4040.0
+    },
+    {
+      "audio_id": "Q006_S001_clean_noise20",
+      "sha256": "7e24c9bf54a315dd0dec615bf844cf50a7d61309c9ea79c9279d86a69e90f762",
+      "reference": "Miền giá trị của sigmoid là gì?",
+      "condition": "noisy-light",
+      "audio_ms": 2989.3125
+    },
+    {
+      "audio_id": "Q027_S001_clean",
+      "sha256": "5f6eb63a62d862b4e5d56fdab672728154da86aa93893ee58e1c9b40c85ba331",
+      "reference": "Với ảnh 7x7, kernel 3x3 và stride 1, thêm padding 1 làm thay đổi kích thước output ra sao?",
+      "condition": "clean-original",
+      "audio_ms": 6469.3125
+    },
+    {
+      "audio_id": "Q061_S001_clean_noise10",
+      "sha256": "5d6b5575a698613a99cc37ad3e6ae93cf9073d709d7678439c78ef2641991021",
+      "reference": "Vì sao dropout có thể giảm overfitting và cần xử lý khác ở test?",
+      "condition": "noisy-hard",
+      "audio_ms": 4192.0
+    },
+    {
+      "audio_id": "Q149_S001_clean",
+      "sha256": "5c8902b1a5704068ea87bccfc6a0ac7e42e17a95396ad69f6d3d9fe0e29c8e29",
+      "reference": "Autoencoder học biểu diễn đặc trưng bằng kiểu học nào?",
+      "condition": "clean-original",
+      "audio_ms": 3200.0
+    },
+    {
+      "audio_id": "Q149_S001_clean_noise20",
+      "sha256": "93a08617c980d4e70719a7cf741281bd4a4b171b08370648d9b703272c41df0a",
+      "reference": "Autoencoder học biểu diễn đặc trưng bằng kiểu học nào?",
+      "condition": "noisy-light",
+      "audio_ms": 3200.0
+    }
+  ],
+  "repeats": 2,
+  "manifest_sha256": "0986b8cfe84b3b11cdc6587e02a089509e8c563cc8edc22cbb686e3ef495ae01",
+  "asr_config": {
+    "backend": "faster-whisper",
+    "model": "pyannoteAI/faster-whisper-large-v3-turbo",
+    "device": "cuda",
+    "compute_type": "int8_float16",
+    "language": "vi",
+    "beam_size": 5,
+    "revision": "c1c5edf3241dd6ed64c5957d08fb0652452c10a7",
+    "hotwords": "Deep Learning, neural network, backpropagation, gradient descent, CNN, convolution, kernel, stride, padding, pooling, ResNet, ReLU, sigmoid, batch normalization, dropout, Adam, overfitting, RNN, LSTM, GRU, attention, encoder, decoder, YOLO, Faster R-CNN, U-Net, segmentation, Word2Vec, CBOW, Skip-gram, autoencoder, VAE, GAN"
+  },
+  "llm_config": {
+    "backend": "llama.cpp",
+    "model": "Qwen3-4B-Instruct-2507",
+    "quantization": "Q4_K_M",
+    "model_path": "models/llm/quality_upgrade/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "base_url": "http://127.0.0.1:8080",
+    "model_alias": "qwen3-4b-instruct-2507",
+    "context_size": 4096,
+    "max_tokens": 256,
+    "temperature": 0.2,
+    "top_p": 0.8,
+    "top_k": 20,
+    "min_p": 0.0,
+    "presence_penalty": 0.0,
+    "seed": 42,
+    "timeout_s": 120,
+    "enable_thinking": false
+  },
+  "requested_gpu_layers": 99,
+  "config_hashes": {
+    "configs/quality_upgrade/asr_turbo_hotwords.yaml": "3174e6a326f593aa823ce4e5db4a5138ef2424cb5f81e5aac101aa77fdfe8097",
+    "configs/quality_upgrade/llm_4b_quality.yaml": "d3e9eeb8a2d7bbdee29107ed88d8c89d8e18e934960f7c2167d78ab257a1bb0d",
+    "configs/rag.yaml": "d0cd3228af90f68b8e741aa4b05741489fe32db4842126e5a1b74d0f14fc948f",
+    "configs/app.yaml": "57e6b31d5b3d1c0a9955bdb8b71ede5e77e50bc129a46d4c975d65c9ece73424"
+  },
+  "gpu_baseline": {
+    "total_mib": 6144,
+    "used_mib": 3171,
+    "free_mib": 2824
+  },
+  "note": "Whole WAV / end_input to first audio event; simulated ACK, not microphone-to-speaker. No accuracy claim.",
+  "server_models": [
+    "qwen3-4b-instruct-2507"
+  ],
+  "warmup": {
+    "status": "completed",
+    "transcript": "Zero Padding trong Convolution là gì?",
+    "route": "document",
+    "answer_text": "Zero Padding trong Convolution là việc thêm các giá trị 0 vào biên của đầu vào để giữ nguyên kích thước đầu ra của lớp convolutions. Ví dụ, với đầu vào kích thước 7x7 và bộ lọc 3x3, nếu dùng padding chiều rộng 1 thì đầu ra vẫn là 7x7.",
+    "errors": [],
+    "chunks": 2,
+    "first_audio_ms": 4967.13,
+    "answer_ms": 3634.545,
+    "stage_timings_ms": {
+      "vad": 286.213,
+      "asr": 554.369,
+      "prepare_query": 1.174,
+      "retrieve": 28.4,
+      "respond": 2757.234,
+      "tts": 1325.523,
+      "playback": 26.053
+    },
+    "completed_ms": 4986.849,
+    "pass": true
+  },
+  "interrupt": {
+    "status": "interrupted",
+    "transcript": "Zero Padding trong Convolution là gì?",
+    "route": "document",
+    "answer_text": "Zero Padding trong Convolution là việc thêm các giá trị 0 vào biên của đầu vào để giữ nguyên kích thước đầu ra của lớp convolutions. Ví dụ, với đầu vào kích thước 7x7 và bộ lọc 3x3, nếu dùng padding chiều rộng 1 thì đầu ra vẫn là 7x7.",
+    "errors": [],
+    "chunks": 1,
+    "first_audio_ms": 2776.897,
+    "answer_ms": 2393.391,
+    "stage_timings_ms": {
+      "vad": 125.006,
+      "asr": 410.43,
+      "prepare_query": 0.596,
+      "retrieve": 10.959,
+      "respond": 1840.377,
+      "tts": 379.258,
+      "playback": 6.664
+    },
+    "completed_ms": 2783.946,
+    "pass": true
+  },
+  "recovery": {
+    "status": "completed",
+    "transcript": "Zero Padding trong Convolution là gì?",
+    "route": "document",
+    "answer_text": "Zero Padding trong Convolution là việc thêm các giá trị 0 vào biên của đầu vào để giữ nguyên kích thước đầu ra của lớp convolutions. Ví dụ, với đầu vào kích thước 7x7 và bộ lọc 3x3, nếu dùng padding chiều rộng 1 thì đầu ra vẫn là 7x7.",
+    "errors": [],
+    "chunks": 2,
+    "first_audio_ms": 2670.06,
+    "answer_ms": 2244.838,
+    "stage_timings_ms": {
+      "vad": 94.361,
+      "asr": 378.983,
+      "prepare_query": 0.371,
+      "retrieve": 18.336,
+      "respond": 1747.032,
+      "tts": 420.877,
+      "playback": 19.033
+    },
+    "completed_ms": 2685.001,
+    "pass": true
+  },
+  "summary": {
+    "expected": 12,
+    "passed": 12,
+    "failed": 0,
+    "first_audio_ms": {
+      "p50": 2130.112,
+      "p95": 4285.13
+    },
+    "answer_ms": {
+      "p50": 2001.55,
+      "p95": 3674.162
+    },
+    "completed_ms": {
+      "p50": 2137.462,
+      "p95": 4303.415
+    },
+    "asr_ms": {
+      "p50": 426.626,
+      "p95": 532.109
+    }
+  },
+  "wer": 0.014084507042253521,
+  "gpu_sample_count": 98,
+  "gpu_peak_sampled_mib": 4332,
+  "gpu_min_free_sampled_mib": 1663
+}

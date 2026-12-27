@@ -1,0 +1,126 @@
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+Spoken question answering over lecture notes requires both accurate automatic speech recognition (ASR) and a decision about when to consult the material. We study the effect of these decisions on evidence retrieval in VoiceRAG-Agent, a Vietnamese assistant with a local index of 660 lecture passages. Two speakers recorded 42 questions each. For 24 answerable lecture questions, we compare retrieval across speakers and three acoustic conditions, yielding 144 paired observations. Replacing Whisper Small with large-v3-turbo increases Hit@5 from 32.64\% to 63.89\%. A fixed vocabulary prompt raises Hit@5 to 67.36\%, although the confidence interval for this incremental improvement includes zero. When retrieval is invoked on every transcript, the annotated passage appears in the top five for 97 inputs. The deployed router bypasses search on 65 of these inputs, leaving 32 successful searches and 30 responses that cite the target passage. A residual query adapter trained on a separate development corpus reduces mean reciprocal rank across all six runs. These results identify routing as a major source of evidence loss even when the transcript supports a successful search.
+
+\section{Introduction}
+A student asking about a deep learning lecture may use Vietnamese syntax and English terminology in the same utterance. In one recording from our evaluation, a speech recognizer transcribed \emph{U-Net} as \emph{Unit}. The surrounding words still placed the annotated slide first in a dense retrieval ranking. The assistant, however, classified the question as general conversation and never consulted the slide. Measuring only the transcription error or the rank of the slide would miss this failure.
+
+Retrieval-augmented generation (RAG) gives a language model access to an external collection of documents \cite{rag}. In an assistant that also answers general questions, access to this collection depends on the routing policy. A term substitution can affect both the representation of a question and the decision to search. These effects need not coincide. A dense encoder may recover the topic from its context, while a rule that relies on an exact lexical cue may fail.
+
+We examine this distinction in VoiceRAG-Agent, a local Vietnamese assistant for a deep learning course. Students can ask questions by text or speech, inspect a cited passage and continue in the same conversation. We use the text interface between recognition and retrieval to repeat each search under controlled conditions. We then match each result to the route and citations observed when the application processes the same transcript.
+
+Our study addresses three questions. First, how much of the gap between written and spoken queries can a stronger recognizer and a course vocabulary prompt recover? Second, how often does an available passage reach the generator and appear in the response? Third, can a post-recognition rewrite or a learned transformation of the query embedding improve the ranking? We answer the first two questions on the same two-speaker evaluation set and use a separate question bank for the third.
+
+\section{Related work}
+\paragraph{Spoken question answering.}
+Whisper learns a multilingual speech encoder and autoregressive text decoder from large-scale weak supervision \cite{whisper}. Its output provides an explicit representation that a retrieval system can index or rewrite. Faustini et al.\ \cite{surf} studied the reformulation of unsuccessful spoken questions and distinguished the quality of a rewrite from the relevance of the resulting answer. We evaluate a related intervention at the level of passage rankings, where a rewrite can both recover missing evidence and displace a relevant result.
+
+Bao \cite{bao} observed that multi-hop retrieval methods can improve absolute answer quality while increasing sensitivity to transcription errors. In a different approach, VoxRAG \cite{vox} retrieves spoken material without first generating a transcript. Our collection consists of written lecture slides. We retain an explicit transcript so that spoken and typed questions share an encoder and we can measure the effect of bypassing retrieval on individual turns.
+
+\paragraph{Dense retrieval and attribution.}
+Dense passage retrieval represents a question and a passage as vectors and scores their compatibility by inner product \cite{dpr}. Nguyen and Quan \cite{vietir} compare retrieval methods across Vietnamese domains. Our setting poses a narrower problem involving mixed-language queries and short slide fragments. We use multilingual E5 \cite{e5} with a fixed passage index so that all interventions operate on the query side.
+
+Gao et al.\ \cite{alce} evaluate the quality of generated responses and the citations that support them. We distinguish three events in a single-turn system. The annotated passage can be retrieved from the transcript, the application actually retrieves it, and the response cites it. We measure answer correctness separately because a citation can identify the expected passage even if the answer misinterprets it.
+
+\section{Problem formulation}
+Let $a_i$ be an utterance, $q_i$ its transcript and $g_i$ the annotated passage for an answerable lecture question. We denote the top five passages obtained by searching with $q_i$ by $D_i$. We record three binary variables for each input,
+\begin{align}
+ h_i &= \mathbf{1}[g_i \in D_i], &
+ r_i &= \mathbf{1}[\text{the router requests retrieval}], &
+ c_i &= \mathbf{1}[\text{the response cites }g_i].
+\end{align}
+We use the same transcript and index in both evaluations and restrict citations to the passages returned by a search. Under these conditions $c_i\leq r_i h_i\leq h_i$. We can therefore partition the inputs without a target citation into three disjoint outcomes,
+\begin{equation}\label{eq:losses}
+ 1-c_i = \underbrace{(1-h_i)}_{\text{search miss}}
+ +\underbrace{h_i(1-r_i)}_{\text{available but skipped}}
+ +\underbrace{(r_i h_i-c_i)}_{\text{retrieved but uncited}} .
+\end{equation}
+We assign an input to the first term whenever a forced search would miss, including cases in which the router also skips retrieval. The second term counts only inputs for which changing the routing decision would expose the annotated passage to the generator. This decomposition describes evidence availability under a fixed ranking. It leaves open whether an alternative answer would be correct.
+
+\clearpage
+\section{System architecture}
+\subsection{Conditional retrieval}
+Figure~\ref{fig:pipeline} illustrates the paths through VoiceRAG-Agent. The browser submits typed questions over HTTP and streams microphone frames over a WebSocket. The conversation service receives a text representation in both cases. A rule-based policy selects one of three routes. Document questions trigger retrieval, general requests go directly to the language model, and ambiguous references can trigger a clarification request.
+
+\fig{pipeline}{VoiceRAG-Agent inference pipeline.}{The router receives the current question and conversation context. Only the document path accesses the lecture index. A playback acknowledgement (ACK) confirms which parts of a spoken answer the client has played.}
+
+Explicit references to a lecture and combinations of technical terms influence this decision. For example, a question asking for the output size of a convolution given the kernel and stride can trigger document search. The same word \emph{kernel} in an operating-system question favors general conversation. For recognized follow-up patterns, the policy examines up to 12 recent messages and can prepend a completed user question to the retrieval query. The evaluation in Section~\ref{sec:design} uses single turns with an empty history.
+
+\subsection{Speech detection and transcription}
+The browser sends signed 16-bit mono samples at 16 kHz. The speech service divides the stream into 512-sample windows and normalizes amplitudes by $2^{15}$. The 16 kHz branch of the deployed Silero voice activity detector (VAD) applies a short-time Fourier transform, four convolutional blocks, an LSTM cell and a sigmoid output layer \cite{silero}. A threshold of 0.5 converts the speech probability into a binary decision (Figure~\ref{fig:speech}).
+
+\fig{speech}{Speech processing in the deployed configuration.}{The detector operates on successive 32 ms windows. The recognizer receives an utterance after endpoint detection. Layer counts refer to the Turbo checkpoint.}
+
+The endpoint detector requires 128 ms of consecutive speech and buffers approximately 250 ms of preceding audio. A silence threshold of 600 ms corresponds to 19 inactive windows. The service retains a 128 ms tail and limits the segment to 32 seconds. The offline recognition experiments operate on presegmented recordings, which removes endpoint timing as a source of variation.
+
+Whisper converts the log-Mel spectrum into a sequence of acoustic states using convolutions and a Transformer encoder. The decoder attends to the acoustic states and previously generated text tokens \cite{whisper}. Figure~\ref{fig:whisper} shows the original architecture and the token format that supports multiple tasks. We use Vietnamese transcription throughout. The large-v3-turbo checkpoint retains 32 encoder blocks and reduces the decoder to four blocks \cite{turbo}. We decode with beam width five.
+
+\fig[.93]{whisper}{Whisper architecture and multitask token format.}{Reproduced from Radford et al.~\cite[Fig.~1]{whisper}. The original model supports multiple tasks. Our implementation uses the transcription path with the Vietnamese language token.}
+
+To test contextual biasing, we provide a fixed vocabulary list through the recognizer's \texttt{hotwords} option. The list includes \emph{stride}, \emph{backpropagation}, \emph{U-Net} and \emph{Word2Vec}. We keep the list constant across all questions and conditions. For each waveform we compare the resulting transcript with one decoded by the same model without the list.
+
+\subsection{Lecture representation and retrieval}
+The collection contains 658 pages from 11 lecture PDFs. We extract the text layer with pypdf and normalize Unicode and horizontal whitespace. A paragraph-aware splitter respects page boundaries and uses a 350-token limit with 60 tokens of overlap for long pages. This procedure yields 660 passages, each with a document identifier and page number. The longest passage contains 345 tokens. The corpus audit identifies 112 pages with little body text. Diagrams and mathematical notation on these pages may contain information missing from the index.
+
+\fig{retrieval}{Offline passage indexing and online query encoding.}{Both branches use the same multilingual E5-small checkpoint \cite{e5}. The diagram shows the pooling, normalization and search operations used in this study.}
+
+As illustrated in Figure~\ref{fig:retrieval}, the passage and query encoders share weights. For a sequence $x$, let $h_i$ denote the final hidden state at position $i$ and let $m_i$ indicate whether that position contains a non-padding token. We compute
+\begin{equation}
+ u(x)=\frac{\sum_i m_i h_i}{\sum_i m_i},\qquad
+ e(x)=\frac{u(x)}{\lVert u(x)\rVert_2}\in\mathbb{R}^{384}.
+\end{equation}
+The 12-layer encoder processes the question with the prefix \texttt{query:} and each lecture passage with \texttt{passage:} \cite{e5}. FAISS \code{IndexFlatIP} ranks the normalized passage vectors $p_j$ by $e(q)^\top p_j$, equivalent to cosine similarity. The full float32 matrix occupies approximately 0.97 MiB. At this scale we can score every passage exactly. The five highest-scoring passages enter the document prompt. We do not impose a similarity threshold, so the generator must also handle cases in which none of the five passages supplies sufficient evidence.
+
+\subsection{Answer generation and citation validation}
+We serve the Q4\_K\_M quantization of Qwen3-4B-Instruct-2507 using llama.cpp. We use a context of 4,096 tokens, a maximum of 256 output tokens and temperature 0.2. Each of the 36 causal Transformer blocks uses grouped-query attention with 32 query heads and eight key/value heads \cite{qwen}. Four query heads thus share a pair of key and value representations (Figure~\ref{fig:gqa}).
+
+\fig[.87]{gqa}{Key and value sharing in attention layers.}{Reproduced from Ainslie et al.~\cite[Fig.~2]{gqa}. The center panel illustrates the grouped-query mechanism. The head counts in this schematic are illustrative.}
+
+For query, key and value matrices $Q$, $K$ and $V$, a head of width $d_k$ computes \cite{transformer}
+\begin{equation}
+ \operatorname{Attention}(Q,K,V)=\operatorname{softmax}
+ \left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V.
+\end{equation}
+The mask $M$ prevents the decoder from attending to future positions. Unlike the cross-attention in Whisper, where the keys and values come from acoustic states, the language model attends to a serialized prefix containing the question, conversation context and any retrieved passages. Sharing keys and values reduces the cache for these tensors by a factor of four relative to independent heads of the same width and precision.
+
+The document prompt assigns local identifiers E1 through E5 to the retrieved passages. It requests a structured response containing an action, the answer and a list of cited identifiers. A complete answer must cite at least one passage. The parser rejects duplicate or unknown identifiers, malformed output and truncated generations. In these cases the system abstains. The parser establishes which passages the model could cite. Whether a passage supports the answer is a separate evaluation question.
+
+\subsection{Vietnamese speech synthesis}
+The speech service expands selected technical terms and dimensions before phonemization. For example, the English term \emph{overfitting} is read as \emph{quá khớp}. This transformation applies to the speech input only. The transcript and citation text preserve the original spelling.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{.39\linewidth}
+\centering\includegraphics[width=.96\linewidth]{vits.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.55\linewidth}
+\caption{Inference in VITS, reproduced from Kim et al.~\cite[Fig.~1(b)]{vits}. The duration predictor determines how many acoustic frames correspond to each phoneme. The decoder reconstructs the waveform from latent frames after the inverse flow.}\label{fig:vits}
+\end{minipage}
+\end{figure}
+
+Piper uses the Vietnamese VAIS1000 medium voice \cite{piper}. Its VITS-based synthesis path (Figure~\ref{fig:vits}) models phoneme duration and waveform generation jointly. The application buffers the resulting 22.05 kHz audio for each sentence before transmission. Appendix~\ref{app:demo} describes playback and interruption.
+
+\section{Query adaptation}
+\subsection{Rewriting and rank fusion}
+We compare three ways of modifying the input to retrieval. First, a dictionary replaces recurrent recognition errors with aliases identified on the development set. Second, rank fusion combines dense retrieval with character-based search or with a second decoding of the same waveform. Third, Qwen3-4B rewrites the transcript using the fixed term list. It has no access to the reference question, answer or annotated passage.
+
+For rank fusion, each passage receives a score $\sum_{j} w_j/(60+r_j)$ over the top-20 lists in which it appears, where $r_j$ is its one-based rank. The dense and character lists have equal weight. For two transcripts, the alternate list receives half the primary weight. A gated variant uses duration-weighted segment log probabilities to decide whether to combine disagreeing transcripts.
+
+\subsection{Residual query adapter}
+To learn a query transformation without rebuilding the index, we freeze the encoder and all passage vectors. The adapter in Figure~\ref{fig:adapter} maps a unit query vector $x$ to
+\begin{equation}
+ z=x+0.2\left[W_2\,\mathrm{GELU}(W_1 x+b_1)+b_2\right],
+ \qquad y=z/\lVert z\rVert_2 .
+\end{equation}
+\fig{adapter}{Residual adapter for the query embedding.}{The up-projection starts at zero, giving the identity transformation at initialization. The adapter is evaluated offline.}
+
+For annotated positives $P_i$ and the set $\mathcal D$ of 660 indexed passages, the per-query loss is
+\begin{equation}
+\mathcal L_i=-\frac{1}{|P_i|}\sum_{j\in P_i}
+\log\frac{\exp(y_i^\top p_j/\tau)}
+{\sum_{k\in\mathcal D}\exp(y_i^\top p_k/\tau)}
++\lambda(1-y_i^\top x_i).
+\end{equation}
+The first term assigns equal weight to each annotated positive. All other passages act as weak negatives, including any relevant alternatives that lack an annotation. The second term penalizes departure from the original embedding. We set $\tau=0.05$ and $\lambda=1$.
+
+The training set contains 80 answerable questions. We repeat each clean question four times in the control condition. In the augmented condition we pair each question with three synthetic variants produced by removing accents, editing characters and deleting or joining tokens. Both conditions contain 320 examples per epoch. We use AdamW for 12 epochs with batch size 16, learning rate $10^{-3}$, weight decay 0.01 and gradient norm clipping at 1.0. We evaluate the final checkpoint of every run with seeds 42, 43 and 44.

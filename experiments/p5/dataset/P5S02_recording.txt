@@ -1,0 +1,125 @@
+01. P5D026_P5S02.wav
+Theo slide về Keras, tập ảnh riêng dùng trong bài thực hành của nhóm gồm bao nhiêu ảnh?
+
+02. P5D002_P5S02.wav
+Trong mạng nơ ron nhân tạo, khi đầu ra của một nút quay lại làm đầu vào của nút cùng lớp thì kết nối này được gọi là gì?
+
+03. P5D008_P5S02.wav
+Batch Normalization giúp việc chọn learning rate và độ nhạy với khởi tạo trọng số thay đổi như thế nào?
+
+04. P5D012_P5S02.wav
+Vì sao static computational graph có thể chạy lại mà không cần giữ mã đã xây dựng đồ thị, còn dynamic graph thì không?
+
+05. P5D023_P5S02.wav
+Ma trận co-occurrence có vấn đề gì khi số lượng từ tăng và slide đề xuất giải pháp nào?
+
+06. P5D011_P5S02.wav
+Keras đóng vai trò gì đối với TensorFlow trong phần framework của môn học?
+
+07. P5D024_P5S02.wav
+Generative model có thể hỗ trợ phát hiện sự kiện hiếm bằng cách học thông tin gì từ dữ liệu?
+
+08. P5D028_P5S02.wav
+Trong bài dịch máy, tài liệu có ghi số tiền chi cho việc dịch và gán nhãn corpus tiếng Việt của nhóm không?
+
+09. P5G002_P5S02.wav
+Một giờ rưỡi bằng bao nhiêu phút?
+
+10. P5G010_P5S02.wav
+Tác phẩm Truyện Kiều do ai sáng tác?
+
+11. P5D004_P5S02.wav
+Max pooling giúp CNN bớt nhạy với những biến đổi nhỏ nào của ảnh đầu vào?
+
+12. P5D020_P5S02.wav
+U-Net được slide nhắc đến là được sử dụng rộng rãi trong lĩnh vực ảnh nào?
+
+13. P5G006_P5S02.wav
+Trong CSS, padding là khoảng cách ở đâu?
+
+14. P5G001_P5S02.wav
+Thủ đô của Canada là thành phố nào?
+
+15. P5D027_P5S02.wav
+Theo lecture CNN, model GoogLeNet của nhóm đã đạt accuracy bao nhiêu trên tập ảnh tự thu thập?
+
+16. P5D015_P5S02.wav
+LSTM có đảm bảo loại bỏ hoàn toàn vanishing gradient và exploding gradient không?
+
+17. P5D009_P5S02.wav
+Khi thêm nhiều hyperparameter cần tìm kiếm, vì sao grid search trở nên tốn kém và random search khác ở điểm nào?
+
+18. P5G004_P5S02.wav
+CNN là một kênh tin tức hay một tổ chức thể thao trong ngữ cảnh truyền hình?
+
+19. P5D021_P5S02.wav
+Vì sao WordNet gặp khó khăn khi biểu diễn từ mới về công nghệ và tính độ tương đồng giữa hai từ?
+
+20. P5D006_P5S02.wav
+Trong kiến trúc ResNet được mô tả, khi số bộ lọc tăng gấp đôi định kỳ thì độ phân giải được giảm bằng phép tích chập có stride bao nhiêu?
+
+21. P5D022_P5S02.wav
+Một ô của term-document matrix lưu giá trị gì, và vector của mỗi tài liệu được biểu diễn như thế nào?
+
+22. P5G003_P5S02.wav
+Trong hệ điều hành Linux, kernel có nhiệm vụ chính gì?
+
+23. P5D005_P5S02.wav
+Theo cấu hình GoogLeNet trong bài CNN, mạng có bao nhiêu lớp và khoảng bao nhiêu tham số?
+
+24. P5G011_P5S02.wav
+Trong bóng đá, mỗi đội có tối đa bao nhiêu cầu thủ trên sân khi bắt đầu trận đấu?
+
+25. P5G008_P5S02.wav
+Nước ở áp suất khí quyển tiêu chuẩn sôi ở bao nhiêu độ C?
+
+26. P5D007_P5S02.wav
+Với Xavier initialization, nếu số đầu vào là một trăm và số đầu ra là ba trăm thì phương sai trọng số theo công thức trung bình trong slide bằng bao nhiêu?
+
+27. P5G012_P5S02.wav
+Trong tiếng Anh, từ decoder dịch sang tiếng Việt thông thường là gì?
+
+28. P5D014_P5S02.wav
+SSD mở rộng các lớp sau backbone bằng loại lớp nào để phát hiện đối tượng ở nhiều mức trong mạng?
+
+29. P5D016_P5S02.wav
+Trong beam search dịch máy, khi một giả thuyết sinh token kết thúc thì xử lý thế nào và toàn bộ quá trình có thể dừng theo những điều kiện nào?
+
+30. P5D013_P5S02.wav
+Sau bước chia nhỏ ảnh trong Selective Search, các vùng kề nhau được ghép theo tiêu chí gì và bounding box được đưa vào đâu?
+
+31. P5G005_P5S02.wav
+Adam Smith nổi tiếng trong lĩnh vực nào?
+
+32. P5D017_P5S02.wav
+Ta có thể quan sát đại lượng nào của attention để biết decoder đang tập trung vào phần nào của câu nguồn?
+
+33. P5D010_P5S02.wav
+Trong model ensemble cho phân loại, slide hướng dẫn kết hợp các phân phối xác suất dự đoán của nhiều mạng như thế nào?
+
+34. P5D030_P5S02.wav
+Theo lecture về WordNet, giảng viên đã dùng bao nhiêu giờ để gán nhãn bộ từ vựng tiếng Việt riêng của lớp?
+
+35. P5D029_P5S02.wav
+Theo tài liệu môn học, đường dẫn đến checkpoint U-Net do nhóm huấn luyện nằm ở đâu?
+
+36. P5D019_P5S02.wav
+Trong segmentation, slide về area-based objective functions liệt kê những chỉ số và hàm loss nào?
+
+37. P5D003_P5S02.wav
+Structure learning khác parameter learning ở chỗ nó thay đổi những yếu tố cấu trúc nào của mạng nơ ron?
+
+38. P5G009_P5S02.wav
+Nếu mua ba quyển vở mỗi quyển mười hai nghìn đồng thì hết bao nhiêu tiền?
+
+39. P5D018_P5S02.wav
+Theo bài dịch máy, vì sao việc chuyển hệ thống statistical machine translation sang một cặp ngôn ngữ khác lại tốn công?
+
+40. P5G007_P5S02.wav
+Dịch từ attention sang tiếng Việt trong ngữ cảnh thông thường.
+
+41. P5D001_P5S02.wav
+Trong perceptron, thêm bias vào tổng có trọng số giúp mô hình làm được điều gì mà trường hợp chỉ có trọng số nhân đầu vào không làm được?
+
+42. P5D025_P5S02.wav
+Theo tài liệu môn học, file cấu hình chính thức của bài thực hành sử dụng Xavier initialization có tên gì?
